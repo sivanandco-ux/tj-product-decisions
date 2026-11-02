@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tara Jagannathan · Product Decisions</title>
+<meta name="description" content="Four market decisions, each tested with real users and built with Claude Code.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232f5bea'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='16' fill='white' text-anchor='middle'%3ETJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<style>
+  :root {
+    --bg: #f7f6f3; --surface: #ffffff; --fg: #17181b; --muted: #5b5f66; --subtle: #868a91;
+    --border: #e4e2dc; --accent: #2f5bea; --accent-soft: #e8eeff;
+    --pivot: #b45309; --pivot-soft: #fdf1e3; --stop: #b42318; --stop-soft: #fdecea;
+    --stay: #0f7a55; --stay-soft: #e3f5ec; --proto: #2f5bea; --proto-soft: #e8eeff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111214; --surface: #1a1b1e; --fg: #ececee; --muted: #a4a7ad; --subtle: #7d8087;
+      --border: #2b2d31; --accent: #7d9bff; --accent-soft: #1f2840;
+      --pivot: #f0a957; --pivot-soft: #33261a; --stop: #f08a80; --stop-soft: #361d1b;
+      --stay: #5ccf9f; --stay-soft: #16302a; --proto: #7d9bff; --proto-soft: #1f2840;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.55 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 20px; }
+
+  header { padding: 64px 0 32px; }
+  .name { font-size: 15px; font-weight: 600; margin: 0 0 4px; }
+  .role { font-size: 14px; color: var(--muted); margin: 0; }
+  h1 { font-size: clamp(30px, 5.5vw, 44px); line-height: 1.12; letter-spacing: -0.02em; margin: 40px 0 14px; font-weight: 700; }
+  h1 span { color: var(--accent); }
+  .lede { font-size: 18px; color: var(--muted); max-width: 600px; margin: 0; }
+
+  .pattern { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 28px 0 0; padding: 0; list-style: none; font-size: 14px; color: var(--muted); }
+  .pattern li { display: flex; align-items: center; gap: 8px; }
+  .pattern li + li::before { content: "→"; color: var(--subtle); }
+  .pattern b { color: var(--fg); font-weight: 600; }
+
+  main { padding: 16px 0 40px; display: grid; gap: 20px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 28px; }
+  .card-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+  .badge { font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 999px; }
+  .proto { color: var(--proto); background: var(--proto-soft); }
+  .pivot { color: var(--pivot); background: var(--pivot-soft); }
+  .stay  { color: var(--stay);  background: var(--stay-soft); }
+  .stop  { color: var(--stop);  background: var(--stop-soft); }
+  .when { font-size: 13px; color: var(--subtle); }
+  h2 { font-size: 22px; letter-spacing: -0.01em; margin: 12px 0 4px; }
+  .decision { font-size: 16px; color: var(--muted); margin: 0 0 20px; }
+
+  dl { margin: 0; display: grid; grid-template-columns: 96px 1fr; gap: 12px 20px; }
+  dt { font-size: 14px; font-weight: 600; color: var(--subtle); padding-top: 1px; }
+  dd { margin: 0; font-size: 15px; }
+  @media (max-width: 560px) {
+    .card { padding: 22px 18px; }
+    dl { grid-template-columns: 1fr; gap: 2px; }
+    dd { margin-bottom: 12px; }
+  }
+
+  .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; text-decoration: none; padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border); color: var(--fg); background: var(--surface); }
+  .btn:hover { border-color: var(--subtle); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  @media (prefers-color-scheme: dark) { .btn.primary { color: #0d1020; } }
+  .btn.primary:hover { filter: brightness(1.06); }
+  .note { font-size: 13px; color: var(--subtle); margin: 14px 0 0; }
+
+  footer { border-top: 1px solid var(--border); padding: 28px 0 56px; font-size: 14px; color: var(--muted); }
+  footer p { margin: 0 0 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="name">Tara Jagannathan</p>
+    <p class="role">Product leader · 0-to-1 ventures and AI-enabled services</p>
+    <h1>Market decisions,<br><span>built with Claude Code.</span></h1>
+    <p class="lede">20+ years in product at Cisco and Zoom. Now I test ideas with real users, make the call, and build fast with AI.</p>
+    <ul class="pattern" aria-label="How each project is told">
+      <li><b>Signal</b></li><li><b>Decision</b></li><li><b>Built</b></li><li><b>Result</b></li>
+    </ul>
+  </header>
+
+  <main>
+    <article class="card" aria-labelledby="p1">
+      <div class="card-top"><span class="badge proto">Prototype</span><span class="when">Concept · 2026</span></div>
+      <h2 id="p1">Live Q&amp;A Copilot</h2>
+      <p class="decision">Decision: where AI should not act alone.</p>
+      <dl>
+        <dt>Signal</dt><dd>Webinar Q&amp;A floods with duplicate questions. Speakers miss the ones that matter.</dd>
+        <dt>Decision</dt><dd>AI groups and ranks. A human approves everything. No moderator, no Copilot. AI never answers pricing, partner terms or roadmap.</dd>
+        <dt>Built</dt><dd>A clickable concept for Zoom Webinars: moderator, speaker and attendee views, plus a follow-up dashboard. Offline AI by default, live Claude optional.</dd>
+        <dt>Result</dt><dd>Runs end to end in about 2 minutes at 4x speed. Lighthouse 100 for accessibility.</dd>
+      </dl>
+      <div class="links">
+        <a class="btn primary" href="https://live-qa-copilot.vercel.app">Try the demo ↗</a>
+      </div>
+      <p class="note">Portfolio concept. Not affiliated with Zoom. All data is invented.</p>
+    </article>
+
+    <article class="card" aria-labelledby="p2">
+      <div class="card-top"><span class="badge pivot">Pivot</span><span class="when">Sivan Cooks · 2026</span></div>
+      <h2 id="p2">Sivan Cooks</h2>
+      <p class="decision">Decision: from marketplace to planning tool.</p>
+      <dl>
+        <dt>Signal</dt><dd>Matching clients with home cooks made the platform liable for possibly unpermitted food sales, even with vetting.</dd>
+        <dt>Decision</dt><dd>Drop the marketplace. Build a free calculator: is selling food worth it in your state, before you buy permits?</dd>
+        <dt>Built</dt><dd>A two-step AI evaluation pipeline that routes uncertain cases to a second check, and RAG assistants with visible confidence scores.</dd>
+        <dt>Result</dt><dd>Live and free. No signup.</dd>
+      </dl>
+      <div class="links">
+        <a class="btn primary" href="https://cookmatch-flame.vercel.app/plan">Plan a gig ↗</a>
+      </div>
+    </article>
+
+    <article class="card" aria-labelledby="p3">
+      <div class="card-top"><span class="badge stay">Stay small</span><span class="when">Sivan Spices · 2026</span></div>
+      <h2 id="p3">Sivan Spices &amp; Sivan Ops</h2>
+      <p class="decision">Decision: grow sustainably, not with outside money.</p>
+      <dl>
+        <dt>Signal</dt><dd>2,000+ units sold. 7 of 59 wholesale prospects became paying customers in 4 months. The CPG model wouldn't fund growth without raising.</dd>
+        <dt>Decision</dt><dd>Stay small on purpose and hand day-to-day operations to family.</dd>
+        <dt>Built</dt><dd>Sivan Ops: invoicing, payments and pipeline on PostgreSQL. Built in one day for under $10, versus $600–800 a year for off-the-shelf tools.</dd>
+        <dt>Result</dt><dd>Stable and growing under family operators.</dd>
+      </dl>
+      <div class="links">
+        <a class="btn" href="https://sivanspices.com">Visit Sivan Spices ↗</a>
+      </div>
+      <p class="note">Sivan Ops is internal and holds real customer data, so there's no public demo.</p>
+    </article>
+
+    <article class="card" aria-labelledby="p4">
+      <div class="card-top"><span class="badge stop">Stop</span><span class="when">Sivan Properties · 2024–2025</span></div>
+      <h2 id="p4">Sivan Properties</h2>
+      <p class="decision">Decision: wind down the pilot.</p>
+      <dl>
+        <dt>Signal</dt><dd>6 sales and rentals closed through referral realtors. But scale depended on trusted local experts, long closing cycles and no open pricing data.</dd>
+        <dt>Decision</dt><dd>Growth needed a dedicated local lead. Stop the pilot instead.</dd>
+        <dt>Built</dt><dd>Figma prototype, then a website, then rebuilt with Claude Code: listings, a prospect pipeline and compliance tasks for NRI owners.</dd>
+        <dt>Result</dt><dd>Pilot wound down after 6 closed deals.</dd>
+      </dl>
+      <div class="links">
+        <a class="btn" href="https://sivanproperties.vercel.app/listings/cmtrx1zpz000004jzcdpgeugl">See a sample listing ↗</a>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <p><a href="https://www.linkedin.com/in/tarajagan">LinkedIn ↗</a></p>
+    <p>Each project was built with Claude Code.</p>
+  </footer>
+</div>
+</body>
+</html>
