@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tara Jagannathan · Product Decisions</title>
-<meta name="description" content="Four market decisions, each tested with real users and built with Claude Code.">
+<meta name="description" content="Five market decisions, each tested with real users and built with Claude Code.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
@@ -95,6 +95,22 @@
   </header>
 
   <main>
+    <article class="card" aria-labelledby="p0">
+      <div class="card-top"><span class="badge proto">Prototype</span><span class="when">Concept · 2026</span></div>
+      <h2 id="p0">VPN Outage to Resolution</h2>
+      <p class="decision">Decision: fix the cause, not each ticket.</p>
+      <dl>
+        <dt>Signal</dt><dd>One failing VPN gateway can send 40+ tickets to the service desk in minutes. Each is worded differently and triaged by hand.</dd>
+        <dt>Decision</dt><dd>The agent links the tickets to one incident, updates every employee and runs the fix. A person approves when the agent isn't confident.</dd>
+        <dt>Built</dt><dd>A clickable simulation: network alerts, the service desk queue, the incident lifecycle and the data model, side by side.</dd>
+        <dt>Result</dt><dd>A Monday-morning outage, from first alert to closed incident, in a 1-minute demo.</dd>
+      </dl>
+      <div class="links">
+        <a class="btn primary" href="/vpn-outage/">Try the demo</a>
+      </div>
+      <p class="note">Portfolio concept. Not affiliated with any vendor. All data is invented.</p>
+    </article>
+
     <article class="card" aria-labelledby="p1">
       <div class="card-top"><span class="badge proto">Prototype</span><span class="when">Concept · 2026</span></div>
       <h2 id="p1">Live Q&amp;A Copilot</h2>

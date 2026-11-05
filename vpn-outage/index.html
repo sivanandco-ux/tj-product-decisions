@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VPN Outage to Resolution · Tara Jagannathan</title>
+<meta name="description" content="A clickable simulation: an AI service desk agent turns a VPN ticket storm into one incident, keeps employees informed, and fixes the cause with a person approving risky steps.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232f5bea'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='16' fill='white' text-anchor='middle'%3ETJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<style>
+  :root {
+    --bg: #f7f6f3; --surface: #ffffff; --surface-2: #fbfaf8; --fg: #17181b; --muted: #5b5f66; --subtle: #868a91;
+    --border: #e4e2dc; --accent: #2f5bea; --accent-soft: #e8eeff;
+    --bad: #b42318; --bad-soft: #fdecea; --warn: #b45309; --warn-soft: #fdf1e3;
+    --ok: #0f7a55; --ok-soft: #e3f5ec;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111214; --surface: #1a1b1e; --surface-2: #16171a; --fg: #ececee; --muted: #a4a7ad; --subtle: #7d8087;
+      --border: #2b2d31; --accent: #7d9bff; --accent-soft: #1f2840;
+      --bad: #f08a80; --bad-soft: #361d1b; --warn: #f0a957; --warn-soft: #33261a;
+      --ok: #5ccf9f; --ok-soft: #16302a;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 16px; }
+
+  /* Header */
+  header { padding: 28px 0 8px; }
+  .back { font-size: 14px; text-decoration: none; }
+  h1 { font-size: clamp(26px, 4.4vw, 36px); line-height: 1.15; letter-spacing: -0.02em; margin: 14px 0 8px; }
+  .lede { color: var(--muted); font-size: 16px; max-width: 720px; margin: 0; }
+  .why { margin: 18px 0 0; background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 12px; padding: 14px 16px; max-width: 820px; font-size: 14px; }
+  .why b { display: block; margin-bottom: 4px; font-size: 13px; color: var(--subtle); text-transform: uppercase; letter-spacing: .04em; }
+  .why p { margin: 0; }
+
+  /* Control bar */
+  .bar { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 14px 0 12px; margin-top: 14px; border-bottom: 1px solid var(--border); }
+  .bar-row { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+  .steps { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; }
+  .steps li { font-size: 12px; font-weight: 600; color: var(--subtle); padding: 4px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); }
+  .steps li.done { color: var(--ok); border-color: transparent; background: var(--ok-soft); }
+  .steps li.now { color: #fff; background: var(--accent); border-color: var(--accent); }
+  @media (prefers-color-scheme: dark) { .steps li.now { color: #0d1020; } }
+  .clock { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 14px; margin-left: auto; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); }
+  .btn:hover:not(:disabled) { border-color: var(--subtle); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  @media (prefers-color-scheme: dark) { .btn.primary { color: #0d1020; } }
+  .btn.ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+  @media (prefers-color-scheme: dark) { .btn.ok { color: #0d1a14; } }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--surface); }
+  .seg button { border: 0; background: transparent; padding: 7px 11px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+  .seg button:disabled { cursor: default; }
+  .lbl { font-size: 13px; color: var(--subtle); }
+  .auto { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); }
+  @media (max-width: 720px) { .bar { position: static; } }
+  .caption { margin: 10px 0 0; font-size: 15px; min-height: 45px; }
+  .caption b { color: var(--accent); }
+
+  /* Board */
+  .board { display: grid; grid-template-columns: 300px 1fr 330px; gap: 14px; padding: 16px 0 12px; align-items: start; }
+  @media (max-width: 1100px) { .board { grid-template-columns: 1fr 1fr; } .col-desk { grid-column: 1 / -1; order: -1; } }
+  @media (max-width: 720px) { .board { grid-template-columns: 1fr; } }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; min-width: 0; }
+  .col { display: grid; gap: 14px; min-width: 0; }
+  .panel h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--subtle); margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+  .panel h2 .count { margin-left: auto; text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--muted); font-weight: 600; }
+
+  .chip { font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+  .chip.ok { color: var(--ok); background: var(--ok-soft); }
+  .chip.bad { color: var(--bad); background: var(--bad-soft); }
+  .chip.warn { color: var(--warn); background: var(--warn-soft); }
+  .chip.info { color: var(--accent); background: var(--accent-soft); }
+  .chip.mute { color: var(--muted); background: var(--surface-2); border: 1px solid var(--border); }
+
+  /* Gateways */
+  .gw { border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px; background: var(--surface-2); transition: border-color .3s; }
+  .gw.bad { border-color: var(--bad); }
+  .gw-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .gw-name { font-weight: 600; font-size: 13.5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .gw-region { font-size: 12px; color: var(--subtle); }
+  .gw-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+  .gw-stats div { font-size: 11.5px; color: var(--subtle); }
+  .gw-stats b { display: block; font-size: 14px; color: var(--fg); font-variant-numeric: tabular-nums; }
+  .gw-stats b.bad { color: var(--bad); }
+  .cap { height: 6px; background: var(--border); border-radius: 99px; margin-top: 8px; overflow: hidden; }
+  .cap i { display: block; height: 100%; background: var(--ok); border-radius: 99px; transition: width .8s, background .3s; }
+  .cap-l { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--subtle); margin-top: 3px; }
+
+  .alerts { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .alerts li { font-size: 13px; border-left: 3px solid var(--bad); padding: 4px 8px; background: var(--bad-soft); border-radius: 0 8px 8px 0; animation: pop .35s ease; }
+  .alerts li.cleared { border-color: var(--ok); background: var(--ok-soft); }
+  .alerts time { font-size: 11.5px; color: var(--subtle); display: block; font-variant-numeric: tabular-nums; }
+  .empty { font-size: 13px; color: var(--subtle); margin: 0; }
+
+  /* Desk */
+  .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+  @media (max-width: 560px) { .metrics { grid-template-columns: repeat(2, 1fr); } }
+  .metric { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
+  .metric span { font-size: 11.5px; color: var(--subtle); display: block; }
+  .metric b { font-size: 20px; font-variant-numeric: tabular-nums; }
+
+  .incident { border: 1.5px solid var(--accent); border-radius: 12px; padding: 12px; margin-bottom: 12px; background: var(--accent-soft); animation: pop .4s ease; }
+  .incident.closed { border-color: var(--ok); background: var(--ok-soft); }
+  .inc-top { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+  .inc-id { font-family: ui-monospace, Menlo, monospace; font-size: 13px; font-weight: 600; }
+  .inc-title { font-weight: 600; font-size: 15px; margin: 6px 0 2px; }
+  .inc-sub { font-size: 13px; color: var(--muted); margin: 0; }
+  .inc-block { margin-top: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 13.5px; animation: pop .35s ease; }
+  .inc-block h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--subtle); margin: 0 0 6px; display: flex; gap: 8px; align-items: center; }
+  .msg { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px 10px 10px 2px; padding: 8px 10px; margin: 4px 0 0; }
+  .runbook { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .runbook li { display: flex; gap: 8px; align-items: flex-start; }
+  .runbook li::before { content: "○"; color: var(--subtle); width: 14px; flex: none; }
+  .runbook li.run::before { content: "◐"; color: var(--accent); }
+  .runbook li.done::before { content: "✓"; color: var(--ok); font-weight: 700; }
+  .conf { display: flex; align-items: center; gap: 10px; margin: 8px 0 4px; }
+  .conf-bar { flex: 1; height: 8px; border-radius: 99px; background: var(--border); position: relative; overflow: visible; }
+  .conf-bar i { display: block; height: 100%; border-radius: 99px; transition: width .8s; }
+  .conf-bar s { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--fg); left: 85%; text-decoration: none; }
+  .conf b { font-variant-numeric: tabular-nums; }
+  .why-list { margin: 4px 0 0; padding-left: 18px; color: var(--muted); }
+  .approve { margin-top: 10px; padding: 10px; border-radius: 10px; background: var(--warn-soft); border: 1px solid var(--warn); }
+  .approve p { margin: 0 0 8px; }
+
+  .qhead { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--subtle); margin: 4px 0 6px; display: flex; justify-content: space-between; }
+  .tickets { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px; max-height: 420px; overflow-y: auto; overscroll-behavior: contain; }
+  .tickets.nested { max-height: 260px; }
+  .t { border: 1px solid var(--border); border-radius: 9px; background: var(--surface); animation: pop .3s ease; }
+  .t > button { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; align-items: center; width: 100%; text-align: left; background: transparent; border: 0; padding: 7px 10px; }
+  .t-id { font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; color: var(--subtle); }
+  .t-text { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .t-who { grid-column: 2; font-size: 12px; color: var(--subtle); }
+  .t .chip { grid-row: 1 / span 2; grid-column: 3; }
+  .t.linked { border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); }
+  .t-why { padding: 0 10px 10px 10px; font-size: 13px; color: var(--muted); }
+  .t-why ul { margin: 4px 0 0; padding-left: 18px; }
+  .t-why .note { margin: 6px 0 0; padding: 6px 8px; background: var(--surface-2); border-radius: 8px; border: 1px solid var(--border); }
+  .more { font-size: 13px; background: none; border: 0; color: var(--accent); padding: 4px 0; font-weight: 600; }
+  .hint { font-size: 12.5px; color: var(--subtle); margin: 0 0 8px; }
+
+  /* State machine */
+  .sm { display: grid; grid-template-columns: 1fr; gap: 0; }
+  .sm-row { display: flex; align-items: center; gap: 8px; }
+  .st { flex: 1; min-width: 0; text-align: center; font-size: 13px; font-weight: 600; padding: 7px 8px; border-radius: 9px; border: 1.5px solid var(--border); background: var(--surface-2); color: var(--muted); transition: all .3s; }
+  .st.visited { border-color: var(--ok); color: var(--ok); background: var(--ok-soft); }
+  .st.now { border-color: var(--accent); color: #fff; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+  @media (prefers-color-scheme: dark) { .st.now { color: #0d1020; } }
+  .st.side { flex: 1.1; font-size: 12.5px; }
+  .st.side.skipped { opacity: .45; border-style: dashed; }
+  .side-arrow { font-size: 11px; color: var(--subtle); flex: 0 1 78px; min-width: 0; text-align: center; line-height: 1.2; }
+  .edge { font-size: 11.5px; color: var(--subtle); padding: 3px 0 3px 22px; position: relative; line-height: 1.3; }
+  .edge::before { content: "↓"; position: absolute; left: 6px; top: 2px; color: var(--subtle); }
+  .edge.lit { color: var(--ok); }
+  .edge.lit::before { color: var(--ok); }
+  .edge.back::before { content: "↺"; }
+  .sm-note { font-size: 12px; color: var(--subtle); margin: 10px 0 0; }
+
+  /* Data model */
+  .dm { display: grid; gap: 6px; }
+  .ent { border: 1px solid var(--border); border-radius: 9px; padding: 7px 10px; background: var(--surface-2); transition: all .3s; }
+  .ent.has { border-color: var(--accent); background: var(--surface); }
+  .ent.flash { box-shadow: 0 0 0 3px var(--accent-soft); }
+  .ent-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .ent-name { font-weight: 600; font-size: 13.5px; }
+  .ent-n { font-variant-numeric: tabular-nums; font-size: 13px; font-weight: 600; color: var(--subtle); }
+  .ent.has .ent-n { color: var(--accent); }
+  .ent-f { font-size: 11.5px; color: var(--subtle); font-family: ui-monospace, Menlo, monospace; margin-top: 2px; }
+  .rel { font-size: 11.5px; color: var(--subtle); padding-left: 12px; }
+  .indent { margin-left: 16px; }
+
+  /* Outcome strip */
+  .outcome { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 4px 0 8px; }
+  @media (max-width: 720px) { .outcome { grid-template-columns: repeat(2, 1fr); } }
+  .out { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+  .out span { font-size: 12.5px; color: var(--subtle); display: block; }
+  .out b { font-size: 24px; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+  .out small { display: block; font-size: 12.5px; color: var(--muted); }
+  footer { padding: 14px 0 48px; font-size: 13px; color: var(--subtle); }
+  footer p { margin: 0 0 6px; }
+
+  @keyframes pop { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="/">← All projects</a>
+    <h1>VPN Outage to Resolution</h1>
+    <p class="lede">On a Monday morning a VPN gateway starts failing and 40 tickets arrive in minutes. Watch an AI service desk agent turn them into one incident, keep employees informed, and fix the cause, with a person approving when the agent isn't sure. About 1 minute.</p>
+    <div class="why">
+      <b>Why I built this</b>
+      <p>At Cisco I built network management tools that turned alerts into tickets and fixed routine problems automatically, for networks of up to 120,000 devices. This prototype asks what that looks like when an AI agent sits between the network and the service desk, and fixes the cause instead of answering each ticket.</p>
+    </div>
+  </header>
+
+  <div class="bar">
+    <div class="bar-row">
+      <ol class="steps" id="steps" aria-label="Demo steps"></ol>
+      <span class="clock" id="clock" aria-label="Simulated time">Mon 9:00 AM</span>
+    </div>
+    <div class="bar-row" style="margin-top:10px">
+      <div class="controls">
+        <button class="btn primary" id="next">Start demo</button>
+        <button class="btn" id="restart">Restart</button>
+        <label class="auto"><input type="checkbox" id="auto" checked> Play automatically</label>
+      </div>
+      <div class="controls">
+        <span class="lbl" id="conf-lbl">Agent confidence in the fix:</span>
+        <div class="seg" role="group" aria-labelledby="conf-lbl">
+          <button id="m-high" aria-pressed="true">High: fixes on its own</button>
+          <button id="m-low" aria-pressed="false">Borderline: asks a person</button>
+        </div>
+      </div>
+    </div>
+    <p class="caption" id="caption" aria-live="polite"></p>
+  </div>
+
+  <div class="board">
+    <div class="col col-net">
+      <section class="panel" aria-labelledby="h-net">
+        <h2 id="h-net">Network <span class="count" id="net-status"></span></h2>
+        <div id="gws"></div>
+      </section>
+      <section class="panel" aria-labelledby="h-al">
+        <h2 id="h-al">Alerts <span class="count" id="al-count">0</span></h2>
+        <ul class="alerts" id="alerts"></ul>
+        <p class="empty" id="al-empty">No alerts. All gateways normal.</p>
+      </section>
+    </div>
+
+    <div class="col col-desk">
+      <section class="panel" aria-labelledby="h-desk">
+        <h2 id="h-desk">Service desk</h2>
+        <div class="metrics">
+          <div class="metric"><span>Tickets in</span><b id="k-in">0</b></div>
+          <div class="metric"><span>Linked to one cause</span><b id="k-linked">0</b></div>
+          <div class="metric"><span>Answered, no human</span><b id="k-auto">0</b></div>
+          <div class="metric"><span>Human touches</span><b id="k-human">0</b></div>
+        </div>
+        <div id="incident"></div>
+        <div id="queue"></div>
+      </section>
+    </div>
+
+    <div class="col col-model">
+      <section class="panel" aria-labelledby="h-sm">
+        <h2 id="h-sm">Incident lifecycle</h2>
+        <div class="sm" id="sm"></div>
+        <p class="sm-note">Each arrow is a rule. The incident moves only when its rule is met.</p>
+      </section>
+      <section class="panel" aria-labelledby="h-dm">
+        <h2 id="h-dm">Data model</h2>
+        <div class="dm" id="dm"></div>
+      </section>
+    </div>
+  </div>
+
+  <section aria-labelledby="h-out">
+    <h2 id="h-out" style="font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--subtle);margin:4px 0 8px">Outcome</h2>
+    <div class="outcome">
+      <div class="out"><span>Tickets closed with no human</span><b id="o-auto">–</b><small id="o-auto-s">of 43 received</small></div>
+      <div class="out"><span>Human touches</span><b id="o-human">–</b><small id="o-human-s">&nbsp;</small></div>
+      <div class="out"><span>Time to resolve</span><b id="o-time">–</b><small>Typical manual: 2–3 hours*</small></div>
+      <div class="out"><span>SLA breaches</span><b id="o-sla">–</b><small>40 tickets were at risk</small></div>
+    </div>
+  </section>
+
+  <footer>
+    <p>*Illustrative estimate. Portfolio concept by <a href="https://www.linkedin.com/in/tarajagan">Tara Jagannathan</a>. Not affiliated with any vendor. All people, systems and data are invented, and nothing here calls a live AI model.</p>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+  const STEP_NAMES = ['Signal', 'Ticket storm', 'Correlate', 'Inform', 'Fix', 'Resolve'];
+  const CAPTIONS = [
+    'Monday, 9:00 AM. Three VPN gateways are healthy. Press <b>Start demo</b>. Pick the agent\'s confidence first if you want to see the approval path.',
+    '<b>Signal.</b> At 9:02 the US West gateway starts dropping sessions. The network monitor raises alerts before anyone files a ticket.',
+    '<b>Ticket storm.</b> Remote employees start filing tickets. Each is worded differently, and many never mention the VPN. Triaged by hand, that is 43 tickets × 6 minutes each.',
+    '<b>Correlate.</b> The agent matches tickets to the alert using each person\'s VPN session, the timing and the wording. 40 tickets become 1 incident. 3 unrelated tickets stay in the normal queue. Tap any ticket to see why.',
+    '<b>Inform.</b> Every affected employee gets a status update and a workaround right away. Nobody waits in a queue to hear "we\'re looking into it."',
+    '', // set per mode
+    '<b>Resolve.</b> Health checks pass, so the incident resolves. All 40 linked tickets close with a note, and the agent drafts a knowledge article so the next one is faster.',
+  ];
+  const FIX_CAPTION = {
+    high: '<b>Fix.</b> The agent matched a known runbook. Confidence is above the 85% threshold, so it runs the fix on its own: move sessions to US Central, restart the failing tunnel service, then check.',
+    low:  '<b>Fix.</b> Same runbook, but the backup gateway would reach 94% capacity, which the agent hasn\'t seen before. Confidence is below 85%, so it asks the on-call engineer. <b>You are the engineer: approve the fix.</b>',
+  };
+
+  // ---------- Data ----------
+  const PEOPLE = ['Maya R.','Daniel K.','Aisha M.','Tom W.','Priya S.','Luis G.','Hannah B.','Kenji T.','Olivia P.','Marcus J.','Sara L.','Ravi N.','Emma C.','Jamal H.','Chloe D.','Arjun V.','Nora F.','Ben A.','Lena Z.','Omar Q.','Grace Y.','Ethan O.','Fatima E.','Noah I.','Zoe U.','Victor M.','Isla R.','Sam T.','Mei L.','Diego S.','Ruth K.','Alex P.','Tara G.','Chris N.','Yuki H.','Leo B.','Ana C.','Kofi D.','Iris W.','Jon F.'];
+  const LINKED_TEXT = [
+    ['VPN keeps disconnecting every few minutes', 'text'], ["Can't reach Jira", 'session'], ['Kicked off VPN twice this morning', 'text'],
+    ['git push timing out', 'session'], ['Confluence won\'t load', 'session'], ['VPN says "gateway unreachable"', 'text'],
+    ['Internal dashboard spinning forever', 'session'], ['Everything is super slow', 'session'], ['VPN login fails, then works, then drops', 'text'],
+    ["Grafana won't open", 'session'], ['Build server unreachable', 'session'], ['Lost connection mid-deploy', 'session'],
+    ['VPN client stuck on "connecting"', 'text'], ['HR portal timing out', 'session'], ['Data warehouse queries failing', 'session'],
+    ['Wiki pages half-loading', 'session'], ['Disconnected from VPN, can\'t reconnect', 'text'], ['Code review tool is down?', 'session'],
+  ];
+  const UNRELATED = [
+    { text: 'Password reset for payroll app', who: 'Ines V.', reason: 'Different request type. No network symptom. Routed to the normal access queue.', chip: 'Normal queue' },
+    { text: 'New laptop for a new hire', who: 'Paul S.', reason: 'Hardware request. No link to any alert. Routed to the normal queue.', chip: 'Normal queue' },
+    { text: 'VPN not connecting', who: 'Elise M.', reason: 'Mentions the VPN, but this person is in Europe on vpn-gw-euw-01, which is healthy. Kept separate so it isn\'t closed by mistake.', chip: 'Kept separate' },
+  ];
+  const UNRELATED_AT = [11, 24, 35]; // positions in the arrival order
+
+  function buildTickets() {
+    const list = []; let id = 18201, li = 0, ui = 0;
+    for (let i = 0; i < 43; i++) {
+      if (UNRELATED_AT.includes(i)) {
+        const u = UNRELATED[ui++];
+        list.push({ id: 'TCK-' + id++, text: u.text, who: u.who, region: u.text.startsWith('VPN') ? 'Europe' : 'US West', related: false, reason: u.reason, chip: u.chip });
+      } else {
+        const [text, kind] = LINKED_TEXT[li % LINKED_TEXT.length];
+        const who = PEOPLE[li];
+        const min = 3 + Math.floor(li / 6);
+        const conf = kind === 'text' ? 97 - (li % 3) : 91 - (li % 4);
+        const evidence = [
+          'Their VPN session was on <b>vpn-gw-usw-02</b> and dropped at 9:0' + Math.min(2 + (li % 3), 9) + ' AM (connection log).',
+          'Ticket opened at 9:' + String(min).padStart(2, '0') + ' AM, within 10 minutes of the first alert.',
+          kind === 'text' ? 'Describes a VPN disconnect, matching the alert.' : 'Describes a timeout on an internal app that is only reachable over VPN. The ticket never mentions the VPN.',
+        ];
+        list.push({ id: 'TCK-' + id++, text, who, region: 'US West', related: true, evidence, conf, minute: min });
+        li++;
+      }
+    }
+    return list;
+  }
+
+  // ---------- State ----------
+  let S;
+  function fresh(mode) {
+    return {
+      gen: (S ? S.gen + 1 : 1), step: 0, mode: mode || 'high', busy: false, waitApprove: null,
+      clock: 0, tickets: [], all: buildTickets(), alerts: [],
+      linked: 0, auto: 0, human: 0, open: new Set(), showAll: false,
+      inc: null, // {state, blocks:{...}}
+      visited: new Set(), smNow: null, skippedApproval: false,
+      gw: {
+        usw: { name: 'vpn-gw-usw-02', region: 'US West', sessions: 1840, drops: 2, lat: 42, cap: 61, status: 'ok' },
+        usc: { name: 'vpn-gw-usc-01', region: 'US Central', sessions: 1210, drops: 1, lat: 39, cap: mode === 'low' ? 58 : 34, status: 'ok' },
+        euw: { name: 'vpn-gw-euw-01', region: 'Europe', sessions: 960, drops: 1, lat: 44, cap: 29, status: 'ok' },
+      },
+      dm: { signal: 0, incident: 0, ticket: 0, notification: 0, remediation: 0, article: 0 },
+      outcome: null,
+    };
+  }
+
+  const sleep = ms => { const g = S.gen; return new Promise((res, rej) => setTimeout(() => (g === S.gen ? res() : rej('stale')), ms)); };
+  const fmtClock = m => { const h = 9 + Math.floor(m / 60), mm = m % 60; return 'Mon ' + (h > 12 ? h - 12 : h) + ':' + String(mm).padStart(2, '0') + (h >= 12 ? ' PM' : ' AM'); };
+
+  // ---------- Render ----------
+  function renderSteps() {
+    $('steps').innerHTML = STEP_NAMES.map((n, i) => {
+      const s = i + 1, cls = S.step > s ? 'done' : S.step === s ? 'now' : '';
+      return `<li class="${cls}">${s}. ${n}</li>`;
+    }).join('');
+    $('clock').textContent = fmtClock(S.clock);
+    const cap = S.step === 5 ? FIX_CAPTION[S.mode] : CAPTIONS[S.step];
+    if (S.step === 6 && S.outcome) $('caption').innerHTML = CAPTIONS[6] + ' <b>Done.</b> Try it again with the other confidence setting.';
+    else $('caption').innerHTML = cap;
+  }
+
+  function renderNet() {
+    const g = S.gw;
+    $('gws').innerHTML = ['usw', 'usc', 'euw'].map(k => {
+      const x = g[k];
+      const chip = x.status === 'bad' ? '<span class="chip bad">Degraded</span>' : x.status === 'drain' ? '<span class="chip warn">Draining</span>' : x.status === 'restart' ? '<span class="chip warn">Restarting</span>' : '<span class="chip ok">Normal</span>';
+      const capColor = x.cap >= 90 ? 'var(--bad)' : x.cap >= 75 ? 'var(--warn)' : 'var(--ok)';
+      return `<div class="gw ${x.status === 'bad' ? 'bad' : ''}">
+        <div class="gw-top"><div><div class="gw-name">${x.name}</div><div class="gw-region">${x.region}</div></div>${chip}</div>
+        <div class="gw-stats">
+          <div><b>${x.sessions.toLocaleString()}</b>sessions</div>
+          <div><b class="${x.drops > 10 ? 'bad' : ''}">${x.drops}/min</b>drops</div>
+          <div><b class="${x.lat > 200 ? 'bad' : ''}">${x.lat} ms</b>latency</div>
+        </div>
+        <div class="cap"><i style="width:${x.cap}%;background:${capColor}"></i></div>
+        <div class="cap-l"><span>Capacity</span><span>${x.cap}%</span></div>
+      </div>`;
+    }).join('');
+    const bad = Object.values(g).some(x => x.status !== 'ok');
+    $('net-status').innerHTML = bad ? '<span class="chip bad">1 issue</span>' : '<span class="chip ok">Healthy</span>';
+    $('alerts').innerHTML = S.alerts.map(a => `<li class="${a.cleared ? 'cleared' : ''}"><time>${fmtClock(a.t)}${a.cleared ? ' · cleared' : ''}</time>${a.text}</li>`).join('');
+    $('al-empty').hidden = S.alerts.length > 0;
+    $('al-count').textContent = S.alerts.filter(a => !a.cleared).length;
+  }
+
+  function ticketHTML(t) {
+    let chip;
+    if (t.status === 'closed') chip = '<span class="chip ok">Closed</span>';
+    else if (t.linked) chip = t.informed ? '<span class="chip info">Updated</span>' : '<span class="chip info">Linked</span>';
+    else if (t.routed) chip = `<span class="chip mute">${esc(t.chip)}</span>`;
+    else chip = '<span class="chip warn">New</span>';
+    const open = S.open.has(t.id);
+    let why = '';
+    if (open) {
+      if (t.linked) why = `<div class="t-why">Linked to INC-4102 with ${t.conf}% confidence because:<ul>${t.evidence.map(e => `<li>${e}</li>`).join('')}</ul>${t.status === 'closed' ? '<div class="note">Closed: "The US West VPN gateway is fixed. Reconnect and you\'re all set. Reply if it\'s still not working and this reopens."</div>' : ''}</div>`;
+      else if (t.routed) why = `<div class="t-why">Not linked. ${esc(t.reason)}</div>`;
+      else why = `<div class="t-why">Waiting for the agent to triage.</div>`;
+    }
+    return `<li class="t ${t.linked ? 'linked' : ''}"><button aria-expanded="${open}" data-id="${t.id}">
+      <span class="t-id">${t.id}</span><span class="t-text">${esc(t.text)}</span>${chip}
+      <span class="t-who">${esc(t.who)} · ${esc(t.region)}</span></button>${why}</li>`;
+  }
+
+  function renderDesk() {
+    $('k-in').textContent = S.tickets.length;
+    $('k-linked').textContent = S.linked;
+    $('k-auto').textContent = S.auto;
+    $('k-human').textContent = S.human;
+
+    const inc = S.inc;
+    if (inc) {
+      const b = inc.blocks;
+      const stateChip = inc.state === 'Closed' ? '<span class="chip ok">Closed</span>' : inc.state === 'Awaiting approval' ? '<span class="chip warn">Awaiting approval</span>' : `<span class="chip info">${inc.state}</span>`;
+      let html = `<div class="incident ${inc.state === 'Closed' ? 'closed' : ''}">
+        <div class="inc-top"><span class="inc-id">INC-4102</span><span class="chip bad">Major · P1</span>${stateChip}</div>
+        <p class="inc-title">US West VPN gateway dropping sessions</p>
+        <p class="inc-sub">Cause: vpn-gw-usw-02 · ${S.linked} linked tickets · opened 9:09 AM by the agent</p>`;
+      if (b.inform) html += `<div class="inc-block"><h3>Update sent to ${S.linked} people <span class="chip ok">Automatic</span></h3>
+        <div class="msg">We know the US West VPN is dropping connections and we're fixing it now. For now, switch your VPN client to <b>US Central</b>. We'll update this ticket as soon as it's fixed. You don't need to do anything else.</div></div>`;
+      if (b.fix) {
+        const c = S.mode === 'high' ? 93 : 71;
+        const color = c >= 85 ? 'var(--ok)' : 'var(--warn)';
+        const reasons = S.mode === 'high'
+          ? ['Matches runbook "VPN tunnel service hang" (resolved 6 times before)', 'US Central has room: 34% now, 71% after the move', 'Can be undone in one step']
+          : ['Matches runbook "VPN tunnel service hang" (resolved 6 times before)', '<b>Risk:</b> US Central is at 58% and would reach 94% after the move, a load not seen before', 'Can be undone in one step'];
+        html += `<div class="inc-block"><h3>Proposed fix</h3>
+          <div class="conf"><span class="lbl">Confidence</span><div class="conf-bar" title="Threshold 85%"><i style="width:${b.confShown ? c : 0}%;background:${color}"></i><s aria-hidden="true"></s></div><b>${b.confShown ? c + '%' : '…'}</b></div>
+          <ul class="why-list">${reasons.map(r => `<li>${r}</li>`).join('')}</ul>
+          <ol class="runbook" style="margin-top:8px">${b.runbook.map(r => `<li class="${r.s}">${r.t}</li>`).join('')}</ol>
+          ${b.approve === 'ask' ? `<div class="approve"><p><b>Approval needed.</b> On-call engineer (you): the agent is below its 85% threshold.</p><button class="btn ok" id="approve-btn">Approve fix</button></div>` : ''}
+          ${b.approve === 'done' ? `<p class="hint" style="margin:8px 0 0">Approved by the on-call engineer at ${fmtClock(b.approvedAt)}. One human touch.</p>` : ''}
+          ${b.approve === 'auto' ? `<p class="hint" style="margin:8px 0 0">Above threshold, so it ran without asking. The engineer is notified for review.</p>` : ''}
+        </div>`;
+      }
+      if (b.kb) html += `<div class="inc-block"><h3>Knowledge article drafted <span class="chip mute">Needs review</span></h3>
+        <b>"VPN keeps disconnecting? How to switch gateways"</b><br><span class="lbl">Symptoms, the workaround and the fix, written from this incident. It will answer the next one before a ticket is filed.</span></div>`;
+      const linked = S.tickets.filter(t => t.linked);
+      const shown = S.showAll ? linked : linked.slice(0, 5);
+      html += `<div class="qhead" style="margin-top:12px"><span>Linked tickets</span><span>${linked.length}</span></div>
+        <ul class="tickets nested">${shown.map(ticketHTML).join('')}</ul>
+        ${linked.length > 5 ? `<button class="more" id="show-all">${S.showAll ? 'Show fewer' : 'Show all ' + linked.length}</button>` : ''}
+      </div>`;
+      $('incident').innerHTML = html;
+    } else $('incident').innerHTML = '';
+
+    const rest = S.tickets.filter(t => !t.linked);
+    if (!S.tickets.length) { $('queue').innerHTML = '<p class="empty">Queue is empty.</p>'; return; }
+    const title = S.inc ? 'Not linked' : 'Incoming queue';
+    $('queue').innerHTML = rest.length ? `<div class="qhead"><span>${title}</span><span>${rest.length}</span></div>
+      ${S.tickets.length && S.step >= 2 ? '<p class="hint">Tap a ticket to see how the agent handled it.</p>' : ''}
+      <ul class="tickets">${rest.slice().reverse().map(ticketHTML).join('')}</ul>` : '';
+  }
+
+  const SM = [
+    { s: 'New', edge: 'Tickets match one alert (5 or more)' },
+    { s: 'Correlated', edge: 'Runbook matched' },
+    { s: 'Remediating', side: 'Awaiting approval', sideIn: 'confidence < 85%', sideOut: 'approved', edge: 'Runbook steps done' },
+    { s: 'Verifying', back: 'Checks fail: retry once, then page on-call', edge: 'Healthy for 5 minutes' },
+    { s: 'Resolved', edge: 'Linked tickets closed, article drafted' },
+    { s: 'Closed' },
+  ];
+  function renderSM() {
+    const v = S.visited, now = S.smNow;
+    const cls = s => (now === s ? 'now' : v.has(s) ? 'visited' : '');
+    $('sm').innerHTML = SM.map((r, i) => {
+      let row = `<div class="sm-row"><div class="st ${cls(r.s)}">${r.s}</div>`;
+      if (r.side) {
+        const skipped = S.skippedApproval ? 'skipped' : '';
+        row += `<div class="side-arrow">${r.sideIn} →<br>← ${r.sideOut}</div><div class="st side ${cls(r.side)} ${skipped}">${r.side}</div>`;
+      }
+      row += '</div>';
+      if (r.back) row += `<div class="edge back">${r.back}</div>`;
+      if (r.edge) {
+        const next = SM[i + 1].s;
+        row += `<div class="edge ${v.has(next) || now === next ? 'lit' : ''}">${r.edge}</div>`;
+      }
+      return row;
+    }).join('');
+  }
+
+  const DM = [
+    { k: 'signal', n: 'Signal', f: 'source, device, metric, value, time', rel: '' },
+    { k: 'incident', n: 'Incident', f: 'id, state, priority, cause_signal_ids, owner', rel: 'caused by 1+ Signals' },
+    { k: 'ticket', n: 'Ticket', f: 'id, requester, text, parent_incident_id, link_confidence, evidence', rel: 'many per Incident', ind: 1 },
+    { k: 'notification', n: 'Notification', f: 'ticket_id, channel, message, sent_at', rel: 'one per affected Ticket', ind: 1 },
+    { k: 'remediation', n: 'Remediation', f: 'incident_id, runbook, confidence, approved_by, steps[]', rel: '1 per Incident attempt', ind: 1 },
+    { k: 'article', n: 'Knowledge article', f: 'source_incident_id, symptoms, fix, status', rel: 'drafted from Incident', ind: 1 },
+  ];
+  let lastDM = {};
+  function renderDM() {
+    $('dm').innerHTML = DM.map(e => {
+      const n = S.dm[e.k], flash = n !== (lastDM[e.k] || 0) ? 'flash' : '';
+      return `<div class="ent ${n ? 'has' : ''} ${flash} ${e.ind ? 'indent' : ''}">
+        <div class="ent-top"><span class="ent-name">${e.n}</span><span class="ent-n">× ${n}</span></div>
+        <div class="ent-f">${e.f}</div>${e.rel ? `<div class="ent-f" style="font-family:inherit">↳ ${e.rel}</div>` : ''}</div>`;
+    }).join('');
+    lastDM = { ...S.dm };
+  }
+
+  function renderOutcome() {
+    const o = S.outcome;
+    $('o-auto').textContent = o ? o.auto : '–';
+    $('o-human').textContent = o ? o.human : '–';
+    $('o-human-s').textContent = o ? (o.human !== '0' ? 'One approval of a risky fix' : 'The agent was confident, so no one was paged') : ' ';
+    $('o-time').textContent = o ? o.time : '–';
+    $('o-sla').textContent = o ? '0' : '–';
+  }
+
+  function renderControls() {
+    const nb = $('next');
+    if (S.step === 0) { nb.textContent = 'Start demo'; nb.disabled = false; }
+    else if (S.step >= 6 && !S.busy) { nb.textContent = 'Replay with ' + (S.mode === 'high' ? 'borderline' : 'high') + ' confidence'; nb.disabled = false; }
+    else if (S.busy) { nb.textContent = S.waitApprove ? 'Waiting for your approval' : 'Running…'; nb.disabled = true; }
+    else { nb.textContent = 'Next: ' + STEP_NAMES[S.step]; nb.disabled = false; }
+    ['m-high', 'm-low'].forEach(id => { $(id).disabled = S.step === 5 || (S.step === 6 && S.busy); });
+    $('m-high').setAttribute('aria-pressed', S.mode === 'high');
+    $('m-low').setAttribute('aria-pressed', S.mode === 'low');
+  }
+
+  function render() { renderSteps(); renderNet(); renderDesk(); renderSM(); renderDM(); renderOutcome(); renderControls(); }
+
+  // ---------- Steps ----------
+  const setSM = s => { if (S.smNow) S.visited.add(S.smNow); S.smNow = s; if (S.inc) S.inc.state = s; };
+
+  async function step1() {
+    S.clock = 2; const g = S.gw.usw;
+    g.status = 'bad'; g.drops = 14; g.lat = 310; render(); await sleep(700);
+    S.alerts.unshift({ t: 2, text: '<b>vpn-gw-usw-02</b>: session drops 38/min (normal is 2)' }); S.dm.signal = 1; g.drops = 38; render(); await sleep(900);
+    S.alerts.unshift({ t: 2, text: '<b>vpn-gw-usw-02</b>: latency 640 ms (normal is 42)' }); S.dm.signal = 2; g.lat = 640; render(); await sleep(900);
+    S.alerts.unshift({ t: 3, text: '<b>vpn-gw-usw-02</b>: 12% of logins failing' }); S.dm.signal = 3; S.clock = 3; g.sessions = 1410; render();
+    await sleep(600);
+  }
+
+  async function step2() {
+    for (let i = 0; i < S.all.length; i++) {
+      const t = { ...S.all[i] };
+      S.tickets.push(t); S.dm.ticket = S.tickets.length;
+      S.clock = 3 + Math.floor(i / 7);
+      if (i % 4 === 0) S.gw.usw.sessions = Math.max(380, S.gw.usw.sessions - 120);
+      render();
+      await sleep(i < 6 ? 260 : 110);
+    }
+    S.clock = 9; render(); await sleep(500);
+  }
+
+  async function step3() {
+    S.inc = { state: 'New', blocks: {} }; S.dm.incident = 1; setSM('New'); S.clock = 9; render();
+    await sleep(1100);
+    const order = S.tickets.slice();
+    for (const t of order) {
+      if (t.related) { t.linked = true; S.linked++; } else { t.routed = true; }
+      renderDesk(); $('k-linked').textContent = S.linked;
+      await sleep(70);
+    }
+    setSM('Correlated'); S.clock = 10; render();
+    await sleep(700);
+  }
+
+  async function step4() {
+    S.inc.blocks.inform = true; render();
+    for (const t of S.tickets) {
+      if (!t.linked) continue;
+      t.informed = true; S.auto++; S.dm.notification++;
+      renderDesk(); renderDM();
+      await sleep(45);
+    }
+    S.clock = 10; render(); await sleep(600);
+  }
+
+  async function step5() {
+    S.clock = 11;
+    const rb = [
+      { t: 'Move sessions from vpn-gw-usw-02 to vpn-gw-usc-01', s: '' },
+      { t: 'Restart the tunnel service on vpn-gw-usw-02', s: '' },
+      { t: 'Run health checks and move sessions back', s: '' },
+    ];
+    S.inc.blocks.fix = true; S.inc.blocks.runbook = rb; S.dm.remediation = 1;
+    setSM('Remediating'); render(); await sleep(700);
+    S.inc.blocks.confShown = true; render(); await sleep(1300);
+
+    if (S.mode === 'low') {
+      setSM('Awaiting approval'); S.inc.state = 'Awaiting approval'; S.inc.blocks.approve = 'ask'; S.clock = 12; render();
+      await new Promise((res, rej) => { const g = S.gen; S.waitApprove = () => (g === S.gen ? res() : rej('stale')); renderControls(); });
+      S.waitApprove = null; S.human = 1; S.clock = 13; S.inc.blocks.approve = 'done'; S.inc.blocks.approvedAt = 13;
+      setSM('Remediating'); S.inc.state = 'Remediating'; render(); await sleep(600);
+    } else {
+      S.skippedApproval = true; S.inc.blocks.approve = 'auto'; render(); await sleep(700);
+    }
+    S.inc.state = 'Remediating';
+    const usw = S.gw.usw, usc = S.gw.usc;
+    rb[0].s = 'run'; usw.status = 'drain'; render(); await sleep(600);
+    const moved = usw.sessions, target = S.mode === 'low' ? 94 : 71;
+    for (let k = 1; k <= 5; k++) {
+      usw.sessions = Math.round(moved * (1 - k / 5)); usc.sessions = 1210 + Math.round(moved * k / 5);
+      usc.cap = Math.round(usc.cap + (target - usc.cap) * (k / 5)); render(); await sleep(260);
+    }
+    usc.cap = target; rb[0].s = 'done'; rb[1].s = 'run'; usw.status = 'restart'; usw.drops = 0; usw.lat = 0; S.clock += 1; render(); await sleep(1300);
+    rb[1].s = 'done'; render(); await sleep(500);
+  }
+
+  async function step6() {
+    const rb = S.inc.blocks.runbook, usw = S.gw.usw, usc = S.gw.usc;
+    setSM('Verifying'); S.inc.state = 'Verifying'; rb[2].s = 'run'; S.clock += 1; render(); await sleep(900);
+    usw.status = 'ok'; usw.drops = 2; usw.lat = 41; render(); await sleep(500);
+    for (let k = 1; k <= 4; k++) {
+      const back = Math.round((usc.sessions - 1210) / (5 - k));
+      usc.sessions -= back; usw.sessions += back; usc.cap = Math.max(S.mode === 'low' ? 58 : 34, usc.cap - Math.round((usc.cap - (S.mode === 'low' ? 58 : 34)) / (5 - k)));
+      render(); await sleep(250);
+    }
+    usw.sessions = 1790; usc.sessions = 1210; usc.cap = S.mode === 'low' ? 58 : 34;
+    S.alerts.forEach(a => (a.cleared = true)); rb[2].s = 'done'; S.clock = S.mode === 'low' ? 16 : 15; render(); await sleep(1000);
+    setSM('Resolved'); S.inc.state = 'Resolved'; render(); await sleep(700);
+    for (const t of S.tickets) { if (!t.linked) continue; t.status = 'closed'; renderDesk(); await sleep(40); }
+    S.inc.blocks.kb = true; S.dm.article = 1; render(); await sleep(900);
+    setSM('Closed'); S.visited.add('Closed'); S.inc.state = 'Closed'; S.clock += 2;
+    const mins = S.clock - 2;
+    S.outcome = { auto: '40', human: String(S.human), time: mins + ' min' };
+    render();
+  }
+
+  const RUN = [null, step1, step2, step3, step4, step5, step6];
+
+  async function advance() {
+    if (S.busy) return;
+    if (S.step >= 6) { start(S.mode === 'high' ? 'low' : 'high', true); return; }
+    S.step++; S.busy = true; render();
+    const g = S.gen;
+    try {
+      await RUN[S.step]();
+      S.busy = false; render();
+      if ($('auto').checked && S.step < 6) { await sleep(3800); if (g === S.gen && !S.busy) advance(); }
+    } catch (e) { if (e !== 'stale') throw e; }
+  }
+
+  function start(mode, go) {
+    S = fresh(mode); lastDM = {}; render();
+    if (go) advance();
+  }
+
+  // ---------- Events ----------
+  $('next').addEventListener('click', advance);
+  $('restart').addEventListener('click', () => start(S.mode, false));
+  $('m-high').addEventListener('click', () => { if (S.step === 0 || S.step >= 6) start('high', false); else { S.mode = 'high'; S.gw.usc.cap = 34; render(); } });
+  $('m-low').addEventListener('click', () => { if (S.step === 0 || S.step >= 6) start('low', false); else { S.mode = 'low'; S.gw.usc.cap = 58; render(); } });
+  $('auto').addEventListener('change', e => { if (e.target.checked && !S.busy && S.step > 0 && S.step < 6) advance(); });
+  document.addEventListener('click', e => {
+    if (e.target.id === 'approve-btn' && S.waitApprove) { S.waitApprove(); return; }
+    if (e.target.id === 'show-all') { S.showAll = !S.showAll; renderDesk(); return; }
+    const b = e.target.closest('.t > button');
+    if (b) { const id = b.dataset.id; S.open.has(id) ? S.open.delete(id) : S.open.add(id); renderDesk(); }
+  });
+
+  start('high', false);
+})();
+</script>
+</body>
+</html>
