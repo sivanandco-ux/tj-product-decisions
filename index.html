@@ -99,11 +99,11 @@
     <article class="card" aria-labelledby="p0">
       <div class="card-top"><span class="badge proto">Prototype · in progress</span><span class="when">Concept · 2026</span></div>
       <h2 id="p0">VPN Outage to Resolution</h2>
-      <p class="decision">Decision: fix the cause, not each ticket.</p>
+      <p class="decision">Fix the cause, not each ticket.</p>
       <dl>
         <dt>Problem</dt><dd>One failing VPN gateway can send 40+ tickets to the service desk in minutes. Each is worded differently and triaged by hand.</dd>
-        <dt>Elegant solution</dt><dd>The agent links the tickets to one incident, updates every employee and runs the fix. A person approves when the agent isn't confident.</dd>
-        <dt>Proposed approach</dt><dd>A clickable simulation: network alerts, the service desk queue, the incident lifecycle and the data model, side by side.</dd>
+        <dt>Elegant solution</dt><dd>Treat the flood as one incident. Fix the cause once and keep everyone affected informed.</dd>
+        <dt>Proposed approach</dt><dd>An agent links the tickets to one incident, updates every employee and runs the fix. A person approves when the agent isn't confident. Shown as a clickable simulation of network alerts, the service desk queue, the incident lifecycle and the data model.</dd>
         <dt>Result</dt><dd>A Monday-morning outage, from first alert to closed incident, in a 1-minute demo.</dd>
       </dl>
       <div class="links">
@@ -115,11 +115,11 @@
     <article class="card" aria-labelledby="p0b">
       <div class="card-top"><span class="badge proto">Prototype · in progress</span><span class="when">Concept · 2026</span></div>
       <h2 id="p0b">Analyst Brief Assistant</h2>
-      <p class="decision">Decision: AI drafts it, rules decide what can go out.</p>
+      <p class="decision">AI drafts it, rules decide what can go out.</p>
       <dl>
         <dt>Problem</dt><dd>Analyst briefings pull facts from specs, chat threads, sales decks and roadmaps. One wrong number or leaked customer name ends up in a published report.</dd>
-        <dt>Elegant solution</dt><dd>Draft only from approved documents. Check every sentence before export: source, numbers, freshness, confidentiality and wording. A person signs off.</dd>
-        <dt>Proposed approach</dt><dd>A Glean-style work search over 63 documents from a fictional chip company, with access by role, and an agent that drafts a 20-question analyst questionnaire with a review screen.</dd>
+        <dt>Elegant solution</dt><dd>Let AI draft only from approved documents, and check every sentence before anything leaves the company.</dd>
+        <dt>Proposed approach</dt><dd>A Glean-style work search over 63 documents from a fictional chip company, with access by role. An agent drafts the 20-question analyst questionnaire with a source for every sentence. Checks for numbers, freshness, confidentiality and wording run before export, and a person signs off.</dd>
         <dt>Result</dt><dd>All 20 questions drafted and checked in under 2 minutes for about $0.35. Six questions with no approved source went to an owner instead of being guessed. Nothing confidential reached the draft.</dd>
       </dl>
       <div class="links">
@@ -132,11 +132,11 @@
     <article class="card" aria-labelledby="p1">
       <div class="card-top"><span class="badge proto">Prototype</span><span class="when">Concept · 2026</span></div>
       <h2 id="p1">Live Q&amp;A Copilot</h2>
-      <p class="decision">Decision: where AI should not act alone.</p>
+      <p class="decision">Where AI should not act alone.</p>
       <dl>
         <dt>Problem</dt><dd>Webinar Q&amp;A floods with duplicate questions. Speakers miss the ones that matter.</dd>
-        <dt>Elegant solution</dt><dd>AI groups and ranks. A human approves everything. AI never answers pricing, partner terms or roadmap.</dd>
-        <dt>Proposed approach</dt><dd>A clickable concept for Zoom Webinars: moderator, speaker and attendee views, plus a follow-up dashboard. Offline AI by default, live Claude optional.</dd>
+        <dt>Elegant solution</dt><dd>AI sorts the questions; people answer them. AI never answers pricing, partner terms or roadmap.</dd>
+        <dt>Proposed approach</dt><dd>AI groups duplicate questions and ranks them, and a moderator approves everything. A clickable concept for Zoom Webinars with moderator, speaker and attendee views, plus a follow-up dashboard. Offline AI by default, live Claude optional.</dd>
         <dt>Result</dt><dd>A full webinar, from first question to follow-up, in a 2-minute demo.</dd>
       </dl>
       <div class="links">
@@ -148,11 +148,11 @@
     <article class="card" aria-labelledby="p2">
       <div class="card-top"><span class="badge pivot">Pivot</span><span class="when">Sivan Cooks · 2026</span></div>
       <h2 id="p2">Sivan Cooks</h2>
-      <p class="decision">Decision: from marketplace to planning tool.</p>
+      <p class="decision">From marketplace to planning tool.</p>
       <dl>
         <dt>Problem</dt><dd>Matching clients with home cooks made the platform liable for possibly unpermitted food sales, even with vetting.</dd>
-        <dt>Elegant solution</dt><dd>Drop the marketplace. Build a free calculator: is selling food worth it in your state, before you buy permits?</dd>
-        <dt>Proposed approach</dt><dd>A two-step AI evaluation pipeline that routes uncertain cases to a second check, and RAG assistants with visible confidence scores.</dd>
+        <dt>Elegant solution</dt><dd>Drop the marketplace. Offer a free calculator instead: is selling food worth it in your state, before you buy permits?</dd>
+        <dt>Proposed approach</dt><dd>A two-step AI evaluation that sends uncertain cases to a second check, and assistants that answer from source documents and show how confident they are.</dd>
         <dt>Result</dt><dd>Live and free. No signup.</dd>
       </dl>
       <div class="links">
@@ -163,11 +163,11 @@
     <article class="card" aria-labelledby="p3">
       <div class="card-top"><span class="badge stay">Stay small</span><span class="when">Sivan Spices · 2026</span></div>
       <h2 id="p3">Sivan Spices &amp; Sivan Ops</h2>
-      <p class="decision">Decision: grow sustainably, not with outside money.</p>
+      <p class="decision">Grow sustainably, not with outside money.</p>
       <dl>
-        <dt>Problem</dt><dd>2,000+ units sold. 7 of 59 wholesale prospects became paying customers in 4 months. The CPG model wouldn't fund growth without raising.</dd>
+        <dt>Problem</dt><dd>2,000+ units sold, and 7 of 59 wholesale prospects became paying customers in 4 months. But the CPG model wouldn't fund growth without raising money.</dd>
         <dt>Elegant solution</dt><dd>Stay small on purpose and hand day-to-day operations to family.</dd>
-        <dt>Proposed approach</dt><dd>Sivan Ops: invoicing, payments and pipeline on PostgreSQL. Built in one day for under $10, versus $600–800 a year for off-the-shelf tools.</dd>
+        <dt>Proposed approach</dt><dd>Give the family a simple operations tool. Sivan Ops handles invoicing, payments and pipeline on PostgreSQL, built in one day for under $10, versus $600–800 a year for off-the-shelf tools.</dd>
         <dt>Result</dt><dd>Stable and growing under family operators.</dd>
       </dl>
       <div class="links">
@@ -180,11 +180,11 @@
     <article class="card" aria-labelledby="p4">
       <div class="card-top"><span class="badge stop">Stop</span><span class="when">Sivan Properties · 2024–2025</span></div>
       <h2 id="p4">Sivan Properties</h2>
-      <p class="decision">Decision: wind down the pilot.</p>
+      <p class="decision">Wind down the pilot.</p>
       <dl>
         <dt>Problem</dt><dd>6 sales and rentals closed through referral realtors. But scale depended on trusted local experts, long closing cycles and no open pricing data.</dd>
-        <dt>Elegant solution</dt><dd>Growth needed a dedicated local lead. Stop the pilot instead.</dd>
-        <dt>Proposed approach</dt><dd>Figma prototype, then a website, then rebuilt with Claude Code: listings, a prospect pipeline and compliance tasks for NRI owners.</dd>
+        <dt>Elegant solution</dt><dd>Growth needed a dedicated local lead. Stop the pilot instead of forcing scale.</dd>
+        <dt>Proposed approach</dt><dd>Test cheaply before committing: a Figma prototype, then a website, then a rebuild with Claude Code with listings, a prospect pipeline and compliance tasks for NRI owners.</dd>
         <dt>Result</dt><dd>Pilot wound down after 6 closed deals.</dd>
       </dl>
       <div class="links">
