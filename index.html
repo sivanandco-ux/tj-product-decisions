@@ -6,30 +6,22 @@
 <title>Tara Jagannathan · Product Decisions</title>
 <meta name="description" content="Five market decisions, each tested with real users and built with Claude Code.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#f5f2eb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d111b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0d111b" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2333408f'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='16' fill='white' text-anchor='middle'%3ETJ%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
 <style>
+  /* Always dark */
   :root {
-    /* Warm ivory + deep ink, with an indigo accent */
-    --bg: #f5f2eb; --surface: #fffdf9; --fg: #1a1d29; --muted: #545a6b; --subtle: #6d7283;
-    --border: #e5dfd3; --accent: #33408f; --accent-soft: #eaecf7;
-    --glow-a: rgba(51, 64, 143, 0.07); --glow-b: rgba(184, 150, 90, 0.08);
-    --pivot: #a5560f; --pivot-soft: #f8ecdc; --stop: #a8322a; --stop-soft: #f8e6e3;
-    --stay: #1d6b52; --stay-soft: #e2f0e9; --proto: #33408f; --proto-soft: #eaecf7;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      /* Midnight navy + champagne */
-      --bg: #0d111b; --surface: #151a27; --fg: #ecebe6; --muted: #a8adbb; --subtle: #7f8596;
-      --border: #252b3a; --accent: #d4b67c; --accent-soft: #2a2519;
-      --glow-a: rgba(90, 110, 210, 0.12); --glow-b: rgba(212, 182, 124, 0.06);
-      --pivot: #e9a961; --pivot-soft: #31261a; --stop: #ec8c82; --stop-soft: #34201e;
-      --stay: #6fcfa6; --stay-soft: #15302a; --proto: #d4b67c; --proto-soft: #2a2519;
-    }
+    color-scheme: dark;
+    /* Midnight navy + champagne */
+    --bg: #0d111b; --surface: #151a27; --fg: #ecebe6; --muted: #a8adbb; --subtle: #7f8596;
+    --border: #252b3a; --accent: #d4b67c; --accent-soft: #2a2519;
+    --glow-a: rgba(90, 110, 210, 0.12); --glow-b: rgba(212, 182, 124, 0.06);
+    --pivot: #e9a961; --pivot-soft: #31261a; --stop: #ec8c82; --stop-soft: #34201e;
+    --stay: #6fcfa6; --stay-soft: #15302a; --proto: #d4b67c; --proto-soft: #2a2519;
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
@@ -83,7 +75,7 @@
   .btn { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; text-decoration: none; padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border); color: var(--fg); background: var(--surface); }
   .btn:hover { border-color: var(--subtle); }
   .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-  @media (prefers-color-scheme: dark) { .btn.primary { color: #14110a; } }
+  .btn.primary { color: #14110a; }
   .btn.primary:hover { filter: brightness(1.06); }
   .note { font-size: 13px; color: var(--subtle); margin: 14px 0 0; }
 
