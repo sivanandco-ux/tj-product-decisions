@@ -6,31 +6,40 @@
 <title>Tara Jagannathan · Product Decisions</title>
 <meta name="description" content="Five market decisions, each tested with real users and built with Claude Code.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232f5bea'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='16' fill='white' text-anchor='middle'%3ETJ%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#f5f2eb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d111b" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2333408f'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='16' fill='white' text-anchor='middle'%3ETJ%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
 <style>
   :root {
-    --bg: #f7f6f3; --surface: #ffffff; --fg: #17181b; --muted: #5b5f66; --subtle: #868a91;
-    --border: #e4e2dc; --accent: #2f5bea; --accent-soft: #e8eeff;
-    --pivot: #b45309; --pivot-soft: #fdf1e3; --stop: #b42318; --stop-soft: #fdecea;
-    --stay: #0f7a55; --stay-soft: #e3f5ec; --proto: #2f5bea; --proto-soft: #e8eeff;
+    /* Warm ivory + deep ink, with an indigo accent */
+    --bg: #f5f2eb; --surface: #fffdf9; --fg: #1a1d29; --muted: #545a6b; --subtle: #6d7283;
+    --border: #e5dfd3; --accent: #33408f; --accent-soft: #eaecf7;
+    --glow-a: rgba(51, 64, 143, 0.07); --glow-b: rgba(184, 150, 90, 0.08);
+    --pivot: #a5560f; --pivot-soft: #f8ecdc; --stop: #a8322a; --stop-soft: #f8e6e3;
+    --stay: #1d6b52; --stay-soft: #e2f0e9; --proto: #33408f; --proto-soft: #eaecf7;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #111214; --surface: #1a1b1e; --fg: #ececee; --muted: #a4a7ad; --subtle: #7d8087;
-      --border: #2b2d31; --accent: #7d9bff; --accent-soft: #1f2840;
-      --pivot: #f0a957; --pivot-soft: #33261a; --stop: #f08a80; --stop-soft: #361d1b;
-      --stay: #5ccf9f; --stay-soft: #16302a; --proto: #7d9bff; --proto-soft: #1f2840;
+      /* Midnight navy + champagne */
+      --bg: #0d111b; --surface: #151a27; --fg: #ecebe6; --muted: #a8adbb; --subtle: #7f8596;
+      --border: #252b3a; --accent: #d4b67c; --accent-soft: #2a2519;
+      --glow-a: rgba(90, 110, 210, 0.12); --glow-b: rgba(212, 182, 124, 0.06);
+      --pivot: #e9a961; --pivot-soft: #31261a; --stop: #ec8c82; --stop-soft: #34201e;
+      --stay: #6fcfa6; --stay-soft: #15302a; --proto: #d4b67c; --proto-soft: #2a2519;
     }
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
   body {
-    margin: 0; background: var(--bg); color: var(--fg);
+    margin: 0; color: var(--fg);
+    background:
+      radial-gradient(900px 520px at 8% -8%, var(--glow-a), transparent 65%),
+      radial-gradient(800px 480px at 100% 0%, var(--glow-b), transparent 60%),
+      var(--bg);
+    background-attachment: fixed;
     font: 16px/1.55 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
   }
   a { color: var(--accent); text-underline-offset: 3px; }
@@ -74,7 +83,7 @@
   .btn { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; text-decoration: none; padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border); color: var(--fg); background: var(--surface); }
   .btn:hover { border-color: var(--subtle); }
   .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-  @media (prefers-color-scheme: dark) { .btn.primary { color: #0d1020; } }
+  @media (prefers-color-scheme: dark) { .btn.primary { color: #14110a; } }
   .btn.primary:hover { filter: brightness(1.06); }
   .note { font-size: 13px; color: var(--subtle); margin: 14px 0 0; }
 
