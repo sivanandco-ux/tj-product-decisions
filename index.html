@@ -66,6 +66,8 @@
   dl { margin: 0; display: grid; grid-template-columns: 140px 1fr; gap: 12px 20px; }
   dt { font-size: 14px; font-weight: 600; color: var(--subtle); padding-top: 1px; }
   dd { margin: 0; font-size: 15px; }
+  .dd-list { margin: 6px 0 0; padding-left: 20px; }
+  .dd-list li { margin: 2px 0; }
   @media (max-width: 560px) {
     .card { padding: 22px 18px; }
     dl { grid-template-columns: 1fr; gap: 2px; }
@@ -88,9 +90,9 @@
 <div class="wrap">
   <header>
     <p class="name">Tara Jagannathan</p>
-    <p class="role">Product leader · 0-to-1 ventures and AI-enabled services</p>
+    <p class="role">Enterprise Product Leader &amp; AI Systems Builder</p>
     <h1>Live Products<br><span>and Prototypes</span></h1>
-    <p class="lede">20+ years in product at Cisco and Zoom. Now I test ideas with real users, make the call, and build fast with AI.</p>
+    <p class="lede">20+ years of enterprise product leadership anchoring a $100M Cisco portfolio and scaling Zoom’s global infrastructure to $3M ARR. Today, I bridge the gap between executive product strategy and hands-on AI engineering. I don’t just write specs—I leverage modern AI code pipelines to stress-test ideas with real users, validate compliance, and ship functional prototypes in days instead of quarters.</p>
     <ul class="pattern" aria-label="How I build each project">
       <li><b>Investigate</b></li><li><b>Analyze</b></li><li><b>Scope</b></li><li><b>Build</b></li><li><b>Test</b></li><li><b>Deploy</b></li><li><b>Supervise</b></li><li><b>Improve</b></li>
     </ul>
@@ -103,7 +105,15 @@
       <p class="decision">AI Tools Usage</p>
       <dl>
         <dt>Problem</dt><dd>Companies are adding AI tools faster than they can tell what works. Much of it arrives bundled inside software they already pay for, people use unapproved tools that can leak customer and design data, and leaders can't see what they get for the money.</dd>
-        <dt>Solution</dt><dd>One dashboard that shows each leader who uses every AI tool, what it costs against budget, what people say about it, the hours it measurably saves, and the unofficial AI that Legal needs to see.</dd>
+        <dt>Solution</dt><dd>One dashboard that shows each leader:
+          <ul class="dd-list">
+            <li>Who uses every AI tool</li>
+            <li>What it costs against budget</li>
+            <li>What people say about it</li>
+            <li>The hours it measurably saves</li>
+            <li>The unofficial AI that Legal needs to see</li>
+          </ul>
+        </dd>
         <dt>Proposed approach</dt><dd>A dashboard for a fictional chip company with 1,500 people, 9 countries and 18 AI tools. It shows who uses each tool, what it costs, when it renews and whether it meets compliance rules. Suggests whether to expand, keep, fix or cut each tool. Leaders decide, and IT carries it out.</dd>
         <dt>Result</dt><dd>The rules found about $156,500 a year in seats to cut and 3 tools worth expanding. The AI run took under a minute, cost $0.43, and every number it wrote matched the dashboard.</dd>
       </dl>
