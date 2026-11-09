@@ -47,7 +47,9 @@
 
   .pattern { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 28px 0 0; padding: 0; list-style: none; font-size: 14px; color: var(--muted); }
   .pattern li { display: flex; align-items: center; gap: 8px; }
-  .pattern li + li::before { content: "→"; color: var(--subtle); }
+  .pattern-label { margin: 28px 0 0; font-size: 14px; font-weight: 600; color: var(--muted); }
+  .pattern-label + .pattern { margin-top: 10px; }
+  .pattern li + li::before { content: "➔"; color: var(--subtle); }
   .pattern b { color: var(--fg); font-weight: 600; }
 
   main { padding: 16px 0 40px; display: grid; gap: 20px; }
@@ -93,8 +95,9 @@
     <p class="role">Enterprise Product Leader &amp; AI Systems Builder</p>
     <h1>Live Products<br><span>and Prototypes</span></h1>
     <p class="lede">20+ years of enterprise product leadership anchoring a $100M Cisco portfolio and scaling Zoom’s global infrastructure to $3M ARR. Today, I bridge the gap between executive product strategy and hands-on AI engineering. I don’t just write specs—I leverage modern AI code pipelines to stress-test ideas with real users, validate compliance, and ship functional prototypes in days instead of quarters.</p>
-    <ul class="pattern" aria-label="How I build each project">
-      <li><b>Investigate</b></li><li><b>Analyze</b></li><li><b>Scope</b></li><li><b>Build</b></li><li><b>Test</b></li><li><b>Deploy</b></li><li><b>Supervise</b></li><li><b>Improve</b></li>
+    <p class="pattern-label">🛠️ High-Velocity Product Lifecycle:</p>
+    <ul class="pattern" aria-label="High-Velocity Product Lifecycle">
+      <li><b>Data-Driven Discovery</b></li><li><b>Agentic Prompt Flow Design</b></li><li><b>Claude Code Architecture</b></li><li><b>Rapid User Testing &amp; Iteration</b></li>
     </ul>
   </header>
 
