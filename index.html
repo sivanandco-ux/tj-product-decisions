@@ -241,5 +241,9 @@
     <p>Each project was built with Claude Code.</p>
   </footer>
 </div>
+<script>
+(function(){try{var q=new URLSearchParams(location.search);if(q.get('me')==='1')localStorage.setItem('tj_owner','1');if(q.get('me')==='0')localStorage.removeItem('tj_owner');if(localStorage.getItem('tj_owner')==='1')return;}catch(e){}
+try{var d=JSON.stringify({path:location.pathname,ref:document.referrer||''});if(navigator.sendBeacon)navigator.sendBeacon('/api/hit',d);else fetch('/api/hit',{method:'POST',body:d,keepalive:true});}catch(e){}})();
+</script>
 </body>
 </html>
