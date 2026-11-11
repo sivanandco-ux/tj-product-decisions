@@ -243,7 +243,18 @@
 </div>
 <script>
 (function(){try{var q=new URLSearchParams(location.search);if(q.get('me')==='1')localStorage.setItem('tj_owner','1');if(q.get('me')==='0')localStorage.removeItem('tj_owner');if(localStorage.getItem('tj_owner')==='1')return;}catch(e){}
-try{var d=JSON.stringify({path:location.pathname,ref:document.referrer||''});if(navigator.sendBeacon)navigator.sendBeacon('/api/hit',d);else fetch('/api/hit',{method:'POST',body:d,keepalive:true});}catch(e){}})();
+function send(o){try{var d=JSON.stringify(o);if(navigator.sendBeacon)navigator.sendBeacon('/api/hit',d);else fetch('/api/hit',{method:'POST',body:d,keepalive:true});}catch(e){}}
+var vid=Math.random().toString(36).slice(2)+Date.now().toString(36),t0=Date.now(),act=0,done=0,tz='',f=[],E=['scroll','pointermove','touchstart','keydown','click'];
+try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}
+if(navigator.webdriver)f.push('webdriver');if(/HeadlessChrome/.test(navigator.userAgent))f.push('headless');if(!navigator.languages||!navigator.languages.length)f.push('nolang');
+send({path:location.pathname,ref:document.referrer||'',vid:vid,tz:tz,f:f.join(',')});
+function secs(){return Math.round((Date.now()-t0)/1000);}
+function on(){act=1;E.forEach(function(e){removeEventListener(e,on,true);});}
+E.forEach(function(e){addEventListener(e,on,{capture:true,passive:true});});
+setTimeout(function(){if(act)send({ev:'end',vid:vid,secs:secs(),act:1});},20000);
+function bye(){if(done)return;var s=secs();if(!act&&s<2)return;done=1;send({ev:'end',vid:vid,secs:s,act:act});}
+addEventListener('pagehide',bye);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')bye();});
+})();
 </script>
 </body>
 </html>
