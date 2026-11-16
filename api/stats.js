@@ -20,7 +20,13 @@ const isDC = (r) => {
 };
 const tzMismatch = (r) => r.tz && r.country === 'US' && !/^(America|Pacific|US)\//.test(r.tz);
 
+// Before owner-network exclusion went live, the owner's own visits were counted.
+// Fremont visits from before then are labeled as the owner's and left out of totals.
+const OWNER_CUTOFF = Date.parse('2026-11-16T20:43:06Z');
+const OWNER_CITY = 'Fremont';
+
 function classify(r, rows) {
+  if (r.city === OWNER_CITY && new Date(r.ts).getTime() < OWNER_CUTOFF) return ['you', 'Probably you', 'your city, before your network was excluded'];
   const flags = String(r.flags || '');
   if (/webdriver|headless/.test(flags)) return ['bot', 'Bot', 'automated browser'];
   if (r.tz && /^(UTC|Etc\/|GMT)/.test(r.tz)) return ['bot', 'Bot', 'server clock (UTC)'];
@@ -91,7 +97,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--border);white-space:nowrap}
 th{color:var(--muted);font-weight:600}tr:last-child td{border-bottom:0}td.n{text-align:right}
 .pill{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;border:1px solid currentColor;margin-right:8px}
-.pill.human{color:var(--human)}.pill.lhuman{color:var(--lhuman)}.pill.lbot{color:var(--lbot)}.pill.bot{color:var(--bot)}.pill.unk{color:var(--unk)}
+.pill.human{color:var(--human)}.pill.lhuman{color:var(--lhuman)}.pill.lbot{color:var(--lbot)}.pill.bot{color:var(--bot)}.pill.unk{color:var(--unk)}.pill.you{color:var(--accent)}
 small{color:var(--muted);font-size:12px}
 .key{color:var(--muted);font-size:13px;margin:8px 0 0;line-height:1.6}
 </style></head><body><div class="wrap">
@@ -104,7 +110,7 @@ small{color:var(--muted);font-size:12px}
 <h2>Recent visits</h2><div class="tbl"><table><tr><th>When</th><th>City</th><th>Page</th><th>From</th><th>Verdict</th></tr>
 ${rows.slice(0, 100).map((r) => `<tr><td>${esc(t(r.ts))}</td><td>${esc(place(r))}</td><td>${esc(r.path)}</td><td>${esc(r.referrer || 'Direct')}</td><td>${pill(r.v)}</td></tr>`).join('') || '<tr><td colspan="5">No visits yet</td></tr>'}
 </table></div>
-<p class="key"><b>Human</b>: scrolled, moved the mouse or tapped. <b>Likely human</b>: stayed 15s+. <b>Likely bot</b>: data-center city, several cities within 3 minutes, or time zone doesn't match location. <b>Bot</b>: automated browser or server clock. <b>Unclear</b>: opened but no signal either way. Best guesses, not proof.</p>
+<p class="key"><b>Human</b>: scrolled, moved the mouse or tapped. <b>Likely human</b>: stayed 15s+. <b>Likely bot</b>: data-center city, several cities within 3 minutes, or time zone doesn't match location. <b>Bot</b>: automated browser or server clock. <b>Unclear</b>: opened but no signal either way. <b>Probably you</b>: Fremont visits before your network was excluded (not counted). Best guesses, not proof.</p>
 <h2>By city (last 90 days)</h2><div class="tbl"><table><tr><th>City</th><th>People</th><th>All visits</th><th>Last visit</th></tr>
 ${cities.map((c) => `<tr><td>${esc(c.k)}</td><td class="n">${c.h}</td><td class="n">${c.n}</td><td>${esc(t(c.last))}</td></tr>`).join('') || '<tr><td colspan="4">No visits yet</td></tr>'}
 </table></div></div></body></html>`;
