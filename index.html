@@ -242,7 +242,7 @@
   </footer>
 </div>
 <script>
-(function(){try{var q=new URLSearchParams(location.search);if(q.get('me')==='1')localStorage.setItem('tj_owner','1');if(q.get('me')==='0')localStorage.removeItem('tj_owner');if(localStorage.getItem('tj_owner')==='1')return;}catch(e){}
+(function(){try{var q=new URLSearchParams(location.search);if(q.get('me')==='1')localStorage.setItem('tj_owner','1');if(q.get('me')==='0')localStorage.removeItem('tj_owner');if(localStorage.getItem('tj_owner')==='1'){navigator.sendBeacon&&navigator.sendBeacon('/api/hit',JSON.stringify({me:1}));return;}}catch(e){}
 function send(o){try{var d=JSON.stringify(o);if(navigator.sendBeacon)navigator.sendBeacon('/api/hit',d);else fetch('/api/hit',{method:'POST',body:d,keepalive:true});}catch(e){}}
 var vid=Math.random().toString(36).slice(2)+Date.now().toString(36),t0=Date.now(),act=0,done=0,tz='',f=[],E=['scroll','pointermove','touchstart','keydown','click'];
 try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}

@@ -50,6 +50,7 @@ export default async function handler(req, res) {
   const pat = req.query.all === '1' ? '/~none~%' : '/\\_%';
   await init();
   const [totals] = await sql`SELECT count(*)::int AS all_time FROM visits WHERE path NOT LIKE ${pat}`;
+  const [own] = await sql`SELECT count(*)::int AS n FROM owner_nets WHERE seen > now() - interval '60 days'`;
   const rows = await sql`SELECT ts, path, city, region, country, referrer, vid, tz, flags, secs, engaged
     FROM visits WHERE path NOT LIKE ${pat} AND ts > now() - interval '90 days' ORDER BY ts DESC LIMIT 1000`;
   for (const r of rows) r.v = classify(r, rows);
@@ -94,7 +95,7 @@ th{color:var(--muted);font-weight:600}tr:last-child td{border-bottom:0}td.n{text
 small{color:var(--muted);font-size:12px}
 .key{color:var(--muted);font-size:13px;margin:8px 0 0;line-height:1.6}
 </style></head><body><div class="wrap">
-<h1>Portfolio visits</h1><p>tj-product-decisions.vercel.app · times in Pacific · cities are approximate · ${totals.all_time} visits all time</p>
+<h1>Portfolio visits</h1><p>tj-product-decisions.vercel.app · times in Pacific · cities are approximate · ${totals.all_time} visits all time · your visits excluded from ${own.n} network${own.n === 1 ? '' : 's'}</p>
 <div class="tiles">
 <div class="tile"><b class="h">${people(d1)}</b><span>People, last 24 hours</span></div>
 <div class="tile"><b class="h">${people(d7)}</b><span>People, last 7 days</span></div>
