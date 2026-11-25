@@ -179,15 +179,34 @@
       <div class="card-top"><span class="badge wip">Prototype · in progress</span><span class="when">Concept · 2026</span></div>
       <h2 id="p0d">Prima Personal Assistant</h2>
       <dl>
-        <dt>Problem</dt><dd>Employees aren't short on information. They're short on headspace. Each day brings a stream of small decisions about priorities, follow-ups and prep. Most workplace AI either adds noise or acts without oversight, so trust drops and the load stays.</dd>
-        <dt>Solution</dt><dd>A personal assistant that prepares each person's day, answers questions and drafts routine work, with every draft checked by the Checker Agent.</dd>
-        <dt>Proposed approach</dt><dd>Built for a recruiter, an IT manager and a finance analyst at a fictional chip company. Each sees only their own systems. The person approves, edits or rejects every draft.</dd>
+        <dt>Problem</dt><dd>Employees are short on headspace, not information.
+          <ul class="dd-list">
+            <li>Every day brings small decisions about priorities, follow-ups and prep</li>
+            <li>Most workplace AI adds noise or acts without oversight</li>
+            <li>So people stop trusting it</li>
+          </ul>
+        </dd>
+        <dt>Solution</dt><dd>A personal assistant that:
+          <ul class="dd-list">
+            <li>Prepares each person's day</li>
+            <li>Answers their questions</li>
+            <li>Drafts routine work</li>
+            <li>Has every draft checked before the person sees it</li>
+          </ul>
+        </dd>
+        <dt>How it works</dt><dd>
+          <ul class="dd-list">
+            <li>Built for a recruiter, an IT manager and a finance analyst at a fictional chip company</li>
+            <li>Each person sees only their own systems</li>
+            <li>The person approves, edits or rejects every draft</li>
+          </ul>
+        </dd>
         <dt>Result</dt><dd>All 7 of Rachel's test requests passed. 4 had mistakes caught and fixed before she saw them. <a href="https://prima-assistant.vercel.app/demo/recruiter/visual?tab=tested">What we tested →</a></dd>
       </dl>
       <p class="decision">Two-agent model: one AI drafts, a second AI checks, and the employee decides.</p>
       <ul class="agents" aria-label="How Prima's two agents work">
-        <li><span class="agent-num">AI Agent 1</span><span class="agent-tag">Creator Agent</span><span class="agent-text">Reads only that employee's systems and drafts the brief, email or answer, citing a source for every fact.</span></li>
-        <li><span class="agent-num">AI Agent 2</span><span class="agent-tag">Checker Agent</span><span class="agent-text">A separate AI that checks every fact against the source records and checks who may see what. It sends the draft back once to fix, or flags it for a person.</span></li>
+        <li><span class="agent-num">AI Agent 1</span><span class="agent-tag">Creator Agent</span><span class="agent-text">Reads only that person's systems and drafts the brief, email or answer, with a source for every fact.</span></li>
+        <li><span class="agent-num">AI Agent 2</span><span class="agent-tag">Checker Agent</span><span class="agent-text">A separate AI that checks every fact and who may see what. It sends the draft back once to fix, or flags it for a person.</span></li>
         <li><span class="agent-num">Employee</span><span class="agent-tag person">Decides</span><span class="agent-text">Approves, edits or rejects every draft. Nothing is sent without them.</span></li>
       </ul>
       <div class="links">
@@ -205,18 +224,37 @@
       <h2 id="p0c">AI Program Dashboard</h2>
       <p class="decision">AI Tools Usage</p>
       <dl>
-        <dt>Problem</dt><dd>Companies are adding AI tools faster than they can tell what works. Much of it arrives bundled inside software they already pay for, people use unapproved tools that can leak customer and design data, and leaders can't see what they get for the money.</dd>
+        <dt>Problem</dt><dd>Companies add AI tools faster than they can tell what works.
+          <ul class="dd-list">
+            <li>Much of it comes bundled in software they already pay for</li>
+            <li>People use unapproved tools that can leak customer and design data</li>
+            <li>Leaders can't see what they get for the money</li>
+          </ul>
+        </dd>
         <dt>Solution</dt><dd>One dashboard that shows each leader:
           <ul class="dd-list">
             <li>Who uses every AI tool</li>
             <li>What it costs against budget</li>
             <li>What people say about it</li>
-            <li>The hours it measurably saves</li>
-            <li>The unofficial AI that Legal needs to see</li>
+            <li>The hours it saves</li>
+            <li>Unapproved AI that Legal needs to see</li>
           </ul>
         </dd>
-        <dt>Proposed approach</dt><dd>A dashboard for a fictional chip company with 1,500 people, 9 countries and 18 AI tools. It shows who uses each tool, what it costs, when it renews and whether it meets compliance rules. Suggests whether to expand, keep, fix or cut each tool. Leaders decide, and IT carries it out.</dd>
-        <dt>Result</dt><dd>The rules found $99,100 a year in unused Slack AI seats to cut and 3 tools worth expanding. The AI run takes about a minute and costs about $0.50, and the checks flag any number it can't back up.</dd>
+        <dt>How it works</dt><dd>
+          <ul class="dd-list">
+            <li>A fictional chip company with 1,500 people, 9 countries and 18 AI tools</li>
+            <li>Suggests whether to expand, keep, fix or cut each tool</li>
+            <li>Leaders decide, and IT carries it out</li>
+          </ul>
+        </dd>
+        <dt>Result</dt><dd>
+          <ul class="dd-list">
+            <li>Found $99,100 a year in unused Slack AI seats to cut</li>
+            <li>Found 3 tools worth expanding</li>
+            <li>The AI run takes about a minute and costs about $0.50</li>
+            <li>Checks flag any number the AI can't back up</li>
+          </ul>
+        </dd>
       </dl>
       <div class="links">
         <a class="btn primary" href="https://ai-program-dashboard.vercel.app/">Try the demo ↗</a>
@@ -230,10 +268,34 @@
       <h2 id="p0b">Analyst Brief Assistant</h2>
       <p class="decision">AI drafts it, rules decide what can go out.</p>
       <dl>
-        <dt>Problem</dt><dd>Analyst reports shape which vendors buyers shortlist, so every briefing counts. Preparing one is slow, careful work: pulling facts from specs, chat threads, sales decks and roadmaps, checking every number, and keeping out anything confidential. One wrong figure or leaked customer name ends up in a published report.</dd>
-        <dt>Solution</dt><dd>Let AI draft only from approved documents, and check every sentence before anything leaves the company.</dd>
-        <dt>Proposed approach</dt><dd>A Glean-style work search over 63 documents from a fictional chip company, with access by role. An agent drafts the 20-question analyst questionnaire with a source for every sentence. Checks for numbers, freshness, confidentiality and wording run before export, and a person signs off.</dd>
-        <dt>Result</dt><dd>All 20 questions drafted and checked in under 2 minutes for about $0.35. When the documents didn't have an answer (6 questions), it said so and named who should answer, instead of making one up. Nothing confidential reached the draft.</dd>
+        <dt>Problem</dt><dd>Analyst reports shape which vendors buyers shortlist.
+          <ul class="dd-list">
+            <li>Preparing a briefing is slow, careful work</li>
+            <li>Facts come from specs, chat threads, sales decks and roadmaps</li>
+            <li>One wrong number or leaked customer name ends up in a published report</li>
+          </ul>
+        </dd>
+        <dt>Solution</dt><dd>
+          <ul class="dd-list">
+            <li>AI drafts only from approved documents</li>
+            <li>Every sentence is checked before anything leaves the company</li>
+          </ul>
+        </dd>
+        <dt>How it works</dt><dd>
+          <ul class="dd-list">
+            <li>Work search over 63 documents from a fictional chip company, with access by role</li>
+            <li>AI drafts the 20-question analyst questionnaire, with a source for every sentence</li>
+            <li>Checks for numbers, freshness, confidentiality and wording</li>
+            <li>A person signs off</li>
+          </ul>
+        </dd>
+        <dt>Result</dt><dd>
+          <ul class="dd-list">
+            <li>All 20 questions drafted and checked in under 2 minutes for about $0.35</li>
+            <li>For 6 questions the documents had no answer, so it said so and named who should answer</li>
+            <li>Nothing confidential reached the draft</li>
+          </ul>
+        </dd>
       </dl>
       <div class="links">
         <a class="btn primary" href="https://analyst-brief-assistant.vercel.app/brief">Try the demo ↗</a>
@@ -247,9 +309,28 @@
       <h2 id="p0">VPN Outage to Resolution</h2>
       <p class="decision">Fix the cause, not each ticket.</p>
       <dl>
-        <dt>Problem</dt><dd>One failing VPN gateway can send 40+ tickets to the service desk in minutes. Each is worded differently and triaged by hand.</dd>
-        <dt>Solution</dt><dd>Treat the flood as one incident. Fix the cause once and keep everyone affected informed.</dd>
-        <dt>Proposed approach</dt><dd>An agent links the tickets to one incident, updates every employee and runs the fix. A person approves when the agent isn't confident. Shown as a clickable simulation of network alerts, the service desk queue, the incident lifecycle and the data model.</dd>
+        <dt>Problem</dt><dd>
+          <ul class="dd-list">
+            <li>One failing VPN gateway can send 40+ tickets to the service desk in minutes</li>
+            <li>Each ticket is worded differently</li>
+            <li>Each is sorted by hand</li>
+          </ul>
+        </dd>
+        <dt>Solution</dt><dd>
+          <ul class="dd-list">
+            <li>Treat the flood as one incident</li>
+            <li>Fix the cause once</li>
+            <li>Keep everyone affected informed</li>
+          </ul>
+        </dd>
+        <dt>How it works</dt><dd>
+          <ul class="dd-list">
+            <li>AI links the tickets to one incident</li>
+            <li>It updates every employee and runs the fix</li>
+            <li>A person approves when the AI isn't sure</li>
+            <li>Shown as a clickable simulation</li>
+          </ul>
+        </dd>
         <dt>Result</dt><dd>A Monday-morning outage, from first alert to closed incident, in a 1-minute demo.</dd>
       </dl>
       <div class="links">
@@ -263,9 +344,28 @@
       <h2 id="p1">Webinar Answer Desk</h2>
       <p class="decision">Where AI should not act alone.</p>
       <dl>
-        <dt>Problem</dt><dd>Webinars draw the best customer questions, and answering them live builds credibility. But questions arrive faster than a moderator can read them, and many are the same question worded differently. The best ones get buried, the speaker misses them, and the feedback rarely reaches the team shaping the roadmap.</dd>
-        <dt>Solution</dt><dd>Webinar Answer Desk helps moderators club duplicate questions worded differently, and lets moderators queue the best questions for the speaker during live sessions.</dd>
-        <dt>Proposed approach</dt><dd>AI groups duplicate questions and ranks them, and a moderator approves everything. A clickable concept for Zoom Webinars with moderator, speaker and attendee views, plus a follow-up dashboard. Offline AI by default, live Claude optional.</dd>
+        <dt>Problem</dt><dd>Webinars bring the best customer questions, but:
+          <ul class="dd-list">
+            <li>Questions arrive faster than a moderator can read them</li>
+            <li>Many are the same question in different words</li>
+            <li>The best ones get buried</li>
+            <li>Feedback rarely reaches the product team</li>
+          </ul>
+        </dd>
+        <dt>Solution</dt><dd>
+          <ul class="dd-list">
+            <li>Group duplicate questions</li>
+            <li>Let the moderator queue the best ones for the speaker</li>
+          </ul>
+        </dd>
+        <dt>How it works</dt><dd>
+          <ul class="dd-list">
+            <li>AI groups and ranks questions</li>
+            <li>A moderator approves everything</li>
+            <li>Views for moderator, speaker and attendee, plus a follow-up dashboard</li>
+            <li>Offline AI by default, live Claude optional</li>
+          </ul>
+        </dd>
         <dt>Result</dt><dd>A full webinar, from first question to follow-up, in a 2-minute demo.</dd>
       </dl>
       <div class="links">
@@ -280,8 +380,19 @@
       <p class="decision">From marketplace to planning tool.</p>
       <dl>
         <dt>Problem</dt><dd>Matching clients with home cooks made the platform liable for possibly unpermitted food sales, even with vetting.</dd>
-        <dt>Solution</dt><dd>Drop the marketplace. Offer a free calculator instead: is selling food worth it in your state, before you buy permits?</dd>
-        <dt>Proposed approach</dt><dd>A two-step AI evaluation that sends uncertain cases to a second check, and assistants that answer from source documents and show how confident they are.</dd>
+        <dt>Solution</dt><dd>Drop the marketplace. Offer a free calculator instead:
+          <ul class="dd-list">
+            <li>Is selling food worth it in your state?</li>
+            <li>Find out before you buy permits</li>
+          </ul>
+        </dd>
+        <dt>How it works</dt><dd>
+          <ul class="dd-list">
+            <li>AI evaluates each case in two steps</li>
+            <li>Unsure cases go to a second check</li>
+            <li>Assistants answer from source documents and show how sure they are</li>
+          </ul>
+        </dd>
         <dt>Result</dt><dd>Live and free. No signup.</dd>
       </dl>
       <div class="links">
@@ -294,9 +405,21 @@
       <h2 id="p3">Sivan Spices &amp; Sivan Ops</h2>
       <p class="decision">Grow sustainably, not with outside money.</p>
       <dl>
-        <dt>Problem</dt><dd>2,000+ units sold, and 7 of 59 wholesale prospects became paying customers in 4 months. But the CPG model wouldn't fund growth without raising money.</dd>
+        <dt>Problem</dt><dd>
+          <ul class="dd-list">
+            <li>2,000+ units sold</li>
+            <li>7 of 59 wholesale prospects became paying customers in 4 months</li>
+            <li>But growth needed outside money</li>
+          </ul>
+        </dd>
         <dt>Solution</dt><dd>Stay small on purpose and hand day-to-day operations to family.</dd>
-        <dt>Proposed approach</dt><dd>Give the family a simple operations tool. Sivan Ops handles invoicing, payments and pipeline on PostgreSQL, built in one day for under $10, versus $600–800 a year for off-the-shelf tools.</dd>
+        <dt>How it works</dt><dd>Sivan Ops, a simple operations tool for the family:
+          <ul class="dd-list">
+            <li>Invoicing, payments and sales pipeline</li>
+            <li>Built in one day for under $10</li>
+            <li>Off-the-shelf tools cost $600–800 a year</li>
+          </ul>
+        </dd>
         <dt>Result</dt><dd>Stable and growing under family operators.</dd>
       </dl>
       <div class="links">
@@ -311,9 +434,21 @@
       <h2 id="p4">Sivan Properties</h2>
       <p class="decision">Wind down the pilot.</p>
       <dl>
-        <dt>Problem</dt><dd>6 sales and rentals closed through referral realtors. But scale depended on trusted local experts, long closing cycles and no open pricing data.</dd>
-        <dt>Solution</dt><dd>Growth needed a dedicated local lead. Stop the pilot instead of forcing scale.</dd>
-        <dt>Proposed approach</dt><dd>Test cheaply before committing: a Figma prototype, then a website, then a rebuild with Claude Code with listings, a prospect pipeline and compliance tasks for NRI owners.</dd>
+        <dt>Problem</dt><dd>6 sales and rentals closed through referral realtors. But growth depended on:
+          <ul class="dd-list">
+            <li>Trusted local experts</li>
+            <li>Long closing cycles</li>
+            <li>No open pricing data</li>
+          </ul>
+        </dd>
+        <dt>Solution</dt><dd>Growth needed a dedicated local lead, so stop the pilot instead of forcing it.</dd>
+        <dt>How it works</dt><dd>Tested cheaply before committing:
+          <ul class="dd-list">
+            <li>A Figma prototype</li>
+            <li>Then a website</li>
+            <li>Then a rebuild with Claude Code: listings, a prospect pipeline and compliance tasks for NRI owners</li>
+          </ul>
+        </dd>
         <dt>Result</dt><dd>Pilot wound down after 6 closed deals.</dd>
       </dl>
       <div class="links">
