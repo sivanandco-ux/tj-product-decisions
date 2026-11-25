@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Request Intake · Prismatic Devices</title>
+<meta name="description" content="Employees describe repetitive work they want AI help with. AI checks images, summarizes, suggests urgency and links duplicate reports.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d111b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2333408f'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='15' fill='%23fff' text-anchor='middle'%3EAI%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0d111b; --surface: #151a27; --raised: #1b2131; --fg: #ecebe6; --muted: #a8adbb; --subtle: #7f8596;
+    --border: #252b3a; --accent: #d4b67c; --accent-soft: #2a2519;
+    --good: #6fcfa6; --warn: #e9a961; --bad: #ec8c82; --info: #8fb4f2;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--fg); background: radial-gradient(900px 520px at 8% -8%, rgba(90,110,210,.12), transparent 65%), var(--bg); background-attachment: fixed; font: 15px/1.55 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+  header { padding: 28px 0 8px; }
+  .back { font-size: 13px; text-decoration: none; }
+  .brand { display: flex; align-items: center; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+  .logo { width: 36px; height: 36px; border-radius: 9px; background: linear-gradient(135deg, #33408f, #5b6fd6); display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+  h1 { font-size: clamp(22px, 4vw, 30px); margin: 0; letter-spacing: -0.02em; }
+  .sub { color: var(--muted); margin: 6px 0 0; max-width: 720px; }
+  .badge { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #d64545; color: #fff; }
+
+  nav.tabs { display: flex; gap: 6px; margin: 22px 0 18px; border-bottom: 1px solid var(--border); overflow-x: auto; }
+  nav.tabs button { background: none; border: 0; color: var(--muted); font: inherit; font-weight: 600; padding: 10px 14px; border-bottom: 2px solid transparent; cursor: pointer; white-space: nowrap; }
+  nav.tabs button[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); }
+  .panel { display: none; padding-bottom: 60px; }
+  .panel.on { display: block; }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px 18px; }
+  @media (max-width: 720px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+  fieldset { border: 0; margin: 0 0 22px; padding: 0; }
+  legend { font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--subtle); margin-bottom: 12px; }
+  label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .hint { font-weight: 400; color: var(--subtle); font-size: 13px; }
+  input, select, textarea { width: 100%; background: var(--bg); color: var(--fg); border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; font: inherit; }
+  textarea { min-height: 150px; resize: vertical; }
+  input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .seg { display: flex; flex-wrap: wrap; gap: 8px; }
+  .seg button { flex: 1 1 90px; background: var(--bg); color: var(--fg); border: 1px solid var(--border); border-radius: 9px; padding: 9px 10px; font: inherit; font-weight: 600; cursor: pointer; }
+  .seg button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .drop { border: 1.5px dashed var(--border); border-radius: 12px; padding: 18px; text-align: center; color: var(--muted); cursor: pointer; }
+  .drop.over { border-color: var(--accent); background: var(--accent-soft); }
+  .thumbs { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .thumb { position: relative; width: 110px; height: 80px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .thumb button { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%; border: 0; background: rgba(0,0,0,.7); color: #fff; cursor: pointer; line-height: 1; }
+  .remember { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); margin-top: 10px; }
+  .remember input { width: auto; }
+
+  .btn { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 14px; font-weight: 600; padding: 10px 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--raised); color: var(--fg); cursor: pointer; text-decoration: none; }
+  .btn:hover { border-color: var(--subtle); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #14110a; }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .msg { border-radius: 10px; padding: 12px 14px; margin-top: 14px; font-size: 14px; }
+  .msg.err { background: #34201e; color: #f3b5ad; }
+  .msg.ok { background: #15302a; color: #a9e8cc; }
+  .msg.info { background: #1a2438; color: #c4d6f7; }
+
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+  .tile { text-align: left; background: var(--surface); border: 1px solid var(--border); border-left: 6px solid var(--c); border-radius: 12px; padding: 16px; cursor: pointer; color: var(--fg); font: inherit; }
+  .tile:hover, .tile[aria-pressed="true"] { background: color-mix(in srgb, var(--c) 10%, var(--surface)); border-color: color-mix(in srgb, var(--c) 50%, var(--border)); }
+  .tile .dn { font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .tile .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+  .tile .n { font-size: 30px; font-weight: 700; margin-top: 6px; }
+  .tile .t { font-size: 12px; color: var(--subtle); }
+  .summary-row { display: flex; gap: 18px; flex-wrap: wrap; color: var(--muted); font-size: 14px; margin-bottom: 14px; }
+  .summary-row b { color: var(--fg); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--subtle); font-weight: 600; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  td { padding: 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover { background: var(--raised); }
+  .tbl { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+  .tbl table { min-width: 760px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+  .pill { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+  .u-Low { background: #1d2a26; color: #9fd9bf; } .u-Medium { background: #2c2a1b; color: #ecd38a; }
+  .u-High { background: #33261a; color: #f1b57c; } .u-Critical { background: #3a1f1d; color: #f4a39a; }
+  .s-New { background: #1a2438; color: #a9c4f5; } .s-In { background: #262040; color: #c7b6f7; }
+  .s-Needs { background: #33261a; color: #f1b57c; } .s-Planned { background: #15302a; color: #8fe0bd; } .s-Done { background: #22262f; color: #a8adbb; }
+  .dup { font-size: 12px; color: var(--info); }
+  .muted { color: var(--muted); } .small { font-size: 13px; }
+
+  .drawer { position: fixed; inset: 0; background: rgba(5,7,12,.6); display: none; z-index: 10; }
+  .drawer.on { display: block; }
+  .drawer aside { position: absolute; top: 0; right: 0; bottom: 0; width: min(640px, 100%); background: var(--surface); border-left: 1px solid var(--border); overflow-y: auto; padding: 22px; }
+  .drawer h2 { margin: 6px 0 4px; font-size: 20px; letter-spacing: -0.01em; }
+  .close { float: right; }
+  .sec { margin-top: 18px; }
+  .sec h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--subtle); margin: 0 0 8px; }
+  .desc { white-space: pre-wrap; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+  .aibox { background: #171d2c; border: 1px solid #2b3550; border-radius: 12px; padding: 14px; }
+  .aibox ul { margin: 6px 0 0; padding-left: 20px; }
+  .kv { display: grid; grid-template-columns: 150px 1fr; gap: 6px 12px; font-size: 14px; }
+  .kv dt { color: var(--subtle); } .kv dd { margin: 0; }
+  @media (max-width: 560px) { .kv { grid-template-columns: 1fr; } .kv dd { margin-bottom: 6px; } }
+  .imgs { display: flex; gap: 10px; flex-wrap: wrap; } .imgs img { max-width: 100%; max-height: 220px; border-radius: 8px; border: 1px solid var(--border); }
+  .chip-link { background: none; border: 1px solid #2b3550; color: var(--info); border-radius: 999px; padding: 2px 10px; font: inherit; font-size: 13px; cursor: pointer; margin: 0 6px 6px 0; }
+  .log-ok { color: var(--good); } .log-err { color: var(--bad); }
+  footer { color: var(--subtle); font-size: 13px; padding: 20px 0 40px; border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="/">← Back to portfolio</a>
+    <div class="brand">
+      <div class="logo" aria-hidden="true">PD</div>
+      <h1>AI Request Intake</h1>
+      <span class="badge">Prototype · in progress</span>
+    </div>
+    <p class="sub">Prismatic Devices employees describe repetitive work they want AI help with. AI checks any images, restates the request using only the employee's words, suggests urgency and links reports of the same issue. The AI program team plans from the dashboard.</p>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" id="t-submit" aria-selected="true" data-tab="submit">Submit a request</button>
+    <button role="tab" id="t-dash" aria-selected="false" data-tab="dash">Dashboard</button>
+    <button role="tab" id="t-log" aria-selected="false" data-tab="log">Activity log</button>
+  </nav>
+
+  <!-- SUBMIT -->
+  <section class="panel on" id="p-submit" role="tabpanel" aria-labelledby="t-submit">
+    <form class="card" id="form" novalidate>
+      <fieldset>
+        <legend>About you</legend>
+        <div class="grid2">
+          <div><label for="name">Name</label><input id="name" autocomplete="name" placeholder="Jordan Avery"></div>
+          <div><label for="employeeId">Employee ID</label><input id="employeeId" placeholder="PD-12345"></div>
+          <div><label for="email">Work email <span class="hint">(filled in from your name)</span></label><input id="email" type="email" placeholder="jordan.avery@prismaticdevices.example"></div>
+          <div><label for="department">Department</label><select id="department"><option value="">Choose…</option></select></div>
+        </div>
+        <label class="remember"><input type="checkbox" id="remember" checked> Remember me on this device so these fields fill in next time</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>The work</legend>
+        <div style="margin-bottom:14px"><label for="title">What task do you want AI help with? <span class="hint">One line</span></label>
+          <input id="title" maxlength="160" placeholder="e.g. Answer customer security questionnaires"></div>
+        <div><label for="description">Describe it in your own words <span class="hint">Bullets or free text: what you do today, where the information lives, what slows you down, what a good result looks like</span></label>
+          <textarea id="description" maxlength="4000" placeholder="- What I do today…&#10;- Where the information comes from…&#10;- What takes the most time…&#10;- What I'd want AI to do…"></textarea>
+          <div class="small muted" id="count" style="text-align:right">0 / 4000</div></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Size and urgency</legend>
+        <div class="grid3">
+          <div><label for="frequency">How often?</label><select id="frequency"><option value="">Choose…</option><option>Daily</option><option>Weekly</option><option>Monthly</option><option>Occasionally</option></select></div>
+          <div><label for="hours">Hours per week on it <span class="hint">Your estimate</span></label><input id="hours" type="number" min="0" max="80" step="0.5" placeholder="e.g. 4"></div>
+          <div><label id="urg-l">Your urgency</label><div class="seg" id="urgency" role="group" aria-labelledby="urg-l"></div></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Screenshots or images <span class="hint" style="text-transform:none;letter-spacing:0">(optional, up to 3)</span></legend>
+        <div class="drop" id="drop" tabindex="0" role="button" aria-label="Add images">Drop images here, click to choose, or paste a screen capture (⌘V / Ctrl+V)</div>
+        <input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
+        <div class="thumbs" id="thumbs"></div>
+        <p class="small muted" style="margin:10px 0 0">Every image is checked by AI before it is saved. Images that aren't appropriate for work are rejected.</p>
+      </fieldset>
+
+      <div class="actions">
+        <button class="btn primary" id="submit" type="submit">Submit request</button>
+        <span class="small muted" id="aiState"></span>
+      </div>
+      <div id="formMsg" role="status" aria-live="polite"></div>
+    </form>
+    <div id="result" style="margin-top:18px"></div>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section class="panel" id="p-dash" role="tabpanel" aria-labelledby="t-dash">
+    <div class="summary-row" id="totals"></div>
+    <div class="tiles" id="tiles"></div>
+    <div id="list" style="margin-top:22px"></div>
+  </section>
+
+  <!-- LOG -->
+  <section class="panel" id="p-log" role="tabpanel" aria-labelledby="t-log">
+    <p class="muted small">Every submission, rejected image, AI error, status change and follow-up draft is logged for analysis. Most recent first.</p>
+    <div class="tbl" id="logs"></div>
+  </section>
+
+  <footer>Portfolio prototype. Prismatic Devices and all people are fictional. Emails open in your own mail app; nothing is sent automatically.</footer>
+</div>
+
+<div class="drawer" id="drawer" aria-hidden="true"><aside role="dialog" aria-modal="true" aria-labelledby="dTitle" id="dBody"></aside></div>
+
+<script>
+const DEPTS = { 'Sales': '#8fb4f2', 'Marketing': '#f2a0c4', 'Finance': '#6fd8a6', 'HR': '#eeb48c', 'Legal': '#bea6f5', 'Operations': '#f2d27a', 'Supply Chain': '#6fd8d8', 'IT': '#9fb0c8', 'Customer Support': '#f08c7a', 'Engineering': '#a8d86f' };
+const URG = ['Low', 'Medium', 'High', 'Critical'];
+const STATUSES = ['New', 'In review', 'Needs info', 'Planned', 'Done'];
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtDate = (d) => new Date(d).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }, del(k) { try { localStorage.removeItem(k); } catch {} } };
+const uPill = (u) => u ? `<span class="pill u-${esc(u)}">${esc(u)}</span>` : '';
+const sPill = (s) => `<span class="pill s-${esc(String(s).split(' ')[0])}">${esc(s)}</span>`;
+
+/* ---------- tabs ---------- */
+function show(tab) {
+  document.querySelectorAll('nav.tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
+  document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('on', p.id === 'p-' + tab));
+  if (tab === 'dash') loadDash();
+  if (tab === 'log') loadLogs();
+  try { history.replaceState(null, '', '#' + tab); } catch {}
+}
+document.querySelectorAll('nav.tabs button').forEach((b) => b.addEventListener('click', () => show(b.dataset.tab)));
+
+/* ---------- form ---------- */
+const deptSel = $('#department');
+Object.keys(DEPTS).forEach((d) => deptSel.insertAdjacentHTML('beforeend', `<option>${esc(d)}</option>`));
+let urgency = '';
+$('#urgency').innerHTML = URG.map((u) => `<button type="button" aria-pressed="false" data-u="${u}">${u}</button>`).join('');
+$('#urgency').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  urgency = b.dataset.u;
+  $('#urgency').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+});
+let emailTouched = false;
+$('#email').addEventListener('input', () => { emailTouched = true; });
+$('#name').addEventListener('input', () => {
+  if (emailTouched) return;
+  const parts = $('#name').value.trim().toLowerCase().replace(/[^a-z\s'-]/g, '').replace(/['-]/g, '').split(/\s+/).filter(Boolean);
+  $('#email').value = parts.length ? parts.join('.') + '@prismaticdevices.example' : '';
+});
+$('#description').addEventListener('input', () => { $('#count').textContent = `${$('#description').value.length} / 4000`; });
+const me = store.get('pd-intake-me');
+if (me) { $('#name').value = me.name || ''; $('#employeeId').value = me.employeeId || ''; $('#email').value = me.email || ''; deptSel.value = me.department || ''; emailTouched = true; }
+
+/* images: resize in the browser to keep uploads small */
+let images = [];
+const MAX = 3;
+function addFiles(files) {
+  const list = [...files].filter((f) => /^image\//.test(f.type));
+  for (const f of list) {
+    if (images.length >= MAX) { flash('Up to 3 images.', 'err'); break; }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, 1400 / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+        const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0, c.width, c.height);
+        let q = 0.85, url = c.toDataURL('image/jpeg', q);
+        while (url.length > 990000 && q > 0.4) { q -= 0.15; url = c.toDataURL('image/jpeg', q); }
+        if (images.length < MAX) { images.push({ type: 'image/jpeg', data: url.split(',')[1], url, name: f.name || 'screenshot' }); renderThumbs(); }
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(f);
+  }
+}
+function renderThumbs() {
+  $('#thumbs').innerHTML = images.map((im, i) => `<div class="thumb"><img src="${im.url}" alt="${esc(im.name)}"><button type="button" aria-label="Remove image ${i + 1}" data-i="${i}">×</button></div>`).join('');
+}
+$('#thumbs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { images.splice(+b.dataset.i, 1); renderThumbs(); } });
+const drop = $('#drop');
+drop.addEventListener('click', () => $('#file').click());
+drop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#file').click(); } });
+$('#file').addEventListener('change', (e) => { addFiles(e.target.files); e.target.value = ''; });
+['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', (e) => addFiles(e.dataTransfer.files));
+document.addEventListener('paste', (e) => { if (!$('#p-submit').classList.contains('on')) return; const f = [...(e.clipboardData?.files || [])]; if (f.length) addFiles(f); });
+
+function flash(text, kind = 'err', details = []) {
+  $('#formMsg').innerHTML = `<div class="msg ${kind}">${esc(text)}${details.length ? '<ul style="margin:6px 0 0;padding-left:18px">' + details.map((d) => `<li>${esc(d)}</li>`).join('') + '</ul>' : ''}</div>`;
+}
+
+$('#form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const body = {
+    name: $('#name').value.trim(), employeeId: $('#employeeId').value.trim(), email: $('#email').value.trim(),
+    department: deptSel.value, title: $('#title').value.trim(), description: $('#description').value.trim(),
+    frequency: $('#frequency').value, hours: $('#hours').value, urgency,
+    images: images.map(({ type, data }) => ({ type, data })),
+  };
+  const missing = [];
+  if (!body.name) missing.push('Name'); if (!body.employeeId) missing.push('Employee ID'); if (!body.email) missing.push('Work email');
+  if (!body.department) missing.push('Department'); if (!body.title) missing.push('Task'); if (body.description.length < 20) missing.push('Description (at least 20 characters)');
+  if (!body.urgency) missing.push('Urgency');
+  if (missing.length) return flash('Please complete:', 'err', missing);
+  if ($('#remember').checked) store.set('pd-intake-me', { name: body.name, employeeId: body.employeeId, email: body.email, department: body.department });
+  else store.del('pd-intake-me');
+
+  const btn = $('#submit'); btn.disabled = true; btn.textContent = images.length ? 'Checking images and reviewing…' : 'Reviewing your request…';
+  flash('AI is reviewing your request. This usually takes 10–20 seconds.', 'info');
+  try {
+    const res = await fetch('/api/intake', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok) { flash(out.error || 'Submission failed. The error was logged.', 'err', out.details || []); return; }
+    $('#formMsg').innerHTML = '';
+    renderResult(out.request);
+    $('#title').value = ''; $('#description').value = ''; $('#frequency').value = ''; $('#hours').value = ''; $('#count').textContent = '0 / 4000';
+    urgency = ''; $('#urgency').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', 'false'));
+    images = []; renderThumbs(); dashCache = null;
+  } catch { flash('Network error. Please try again.', 'err'); }
+  finally { btn.disabled = false; btn.textContent = 'Submit request'; }
+});
+
+function aiPanel(r) {
+  const a = r.ai || {};
+  if (a.error) return `<div class="aibox"><b>AI review not available.</b> <span class="muted">${esc(a.error)}</span></div>`;
+  const flagged = a.checks?.unverified_numbers || [];
+  return `<div class="aibox">
+    <div class="small muted" style="margin-bottom:8px">${a.model === 'sample' ? 'Sample AI review' : 'AI review'} · uses only the employee's words${a.checks?.images_checked ? ` · ${a.checks.images_checked} image(s) checked` : ''}</div>
+    <dl class="kv">
+      <dt>Summary</dt><dd>${esc(a.summary)}</dd>
+      <dt>Category</dt><dd>${esc(a.category)}</dd>
+      <dt>Suggested urgency</dt><dd>${uPill(a.suggested_urgency)} <span class="muted small">${esc(a.urgency_reason)}</span></dd>
+      <dt>Questions to ask</dt><dd>${(a.missing_info || []).length ? '<ul>' + a.missing_info.map((q) => `<li>${esc(q)}</li>`).join('') + '</ul>' : '<span class="muted">Nothing important missing.</span>'}</dd>
+      ${a.duplicate_reason ? `<dt>Same issue</dt><dd>${esc(a.duplicate_reason)}</dd>` : ''}
+      <dt>Fact check</dt><dd>${flagged.length ? `<span style="color:var(--warn)">⚠ Numbers not in the request: ${esc(flagged.join(', '))}. Check the summary.</span>` : '<span style="color:var(--good)">✓ Every number in the summary comes from the request</span>'}</dd>
+    </dl></div>`;
+}
+function renderResult(r) {
+  $('#result').innerHTML = `<div class="card">
+    <div class="msg ok" style="margin:0 0 16px">Submitted. Your ticket ID is <b class="mono">${esc(r.ticket)}</b>. The AI program team will follow up by email.</div>
+    <h2 style="margin:0 0 4px;font-size:18px">${esc(r.title)}</h2>
+    <p class="muted small" style="margin:0 0 14px">${esc(r.department)} · your urgency ${uPill(r.self_urgency)}</p>
+    ${r.related.length ? `<p class="dup" style="margin:0 0 12px">Others reported the same issue: ${r.related.map((x) => esc(x.ticket)).join(', ')}. Your request was linked to theirs.</p>` : ''}
+    ${aiPanel(r)}
+    <div class="actions" style="margin-top:16px"><button class="btn" type="button" onclick="show('dash')">View dashboard</button></div></div>`;
+  $('#result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ---------- dashboard ---------- */
+let dashCache = null, activeDept = null;
+async function loadDash(force) {
+  if (!dashCache || force) {
+    $('#tiles').innerHTML = '<p class="muted">Loading…</p>';
+    try { const res = await fetch('/api/intake'); dashCache = await res.json(); if (!res.ok) throw 0; }
+    catch { $('#tiles').innerHTML = '<div class="msg err">Could not load requests.</div>'; dashCache = null; return; }
+  }
+  const { departments, requests } = dashCache;
+  const open = requests.filter((r) => r.status !== 'Done');
+  const groups = new Set(requests.filter((r) => r.related.length).map((r) => [r.id, ...r.related.map((x) => x.id)].sort((a, b) => a - b).join(',')));
+  $('#totals').innerHTML = `<span><b>${open.length}</b> open requests</span><span><b>${open.filter((r) => ['High', 'Critical'].includes(r.self_urgency)).length}</b> high or critical</span><span><b>${groups.size}</b> issues reported by more than one person</span><span><b>${requests.length}</b> total</span>`;
+  $('#tiles').innerHTML = departments.map((d) => `<button class="tile" style="--c:${DEPTS[d.name]}" aria-pressed="${d.name === activeDept}" data-d="${esc(d.name)}">
+      <div class="dn"><span class="dot"></span>${esc(d.name)}</div><div class="n">${d.open}</div><div class="t">open · ${d.total} total</div></button>`).join('');
+  renderList();
+}
+$('#tiles').addEventListener('click', (e) => { const t = e.target.closest('.tile'); if (!t) return; activeDept = activeDept === t.dataset.d ? null : t.dataset.d; loadDash(); });
+function renderList() {
+  if (!activeDept) { $('#list').innerHTML = '<p class="muted small">Choose a department to see its requests.</p>'; return; }
+  const rows = dashCache.requests.filter((r) => r.department === activeDept);
+  $('#list').innerHTML = `<h2 style="font-size:18px;margin:0 0 10px;display:flex;align-items:center;gap:8px"><span class="dot" style="width:12px;height:12px;border-radius:50%;background:${DEPTS[activeDept]};display:inline-block"></span>${esc(activeDept)} requests</h2>` +
+    (rows.length ? `<div class="tbl"><table><thead><tr><th>Ticket</th><th>Request</th><th>Submitted</th><th>Status</th><th>Urgency</th><th>Notes</th></tr></thead><tbody>${rows.map((r) => `
+      <tr data-id="${r.id}" tabindex="0">
+        <td class="mono">${esc(r.ticket)}</td>
+        <td><b>${esc(r.title)}</b><div class="small muted">${esc(r.name)}</div>${r.related.length ? `<div class="dup">Same issue: ${r.related.map((x) => esc(x.ticket)).join(', ')}</div>` : ''}</td>
+        <td style="white-space:nowrap">${fmtDate(r.created_at)}</td>
+        <td>${sPill(r.status)}</td>
+        <td>${uPill(r.self_urgency)}${r.ai?.suggested_urgency && r.ai.suggested_urgency !== r.self_urgency ? `<div class="small muted" style="margin-top:4px">AI: ${esc(r.ai.suggested_urgency)}</div>` : ''}</td>
+        <td class="small muted">${esc(r.notes) || '—'}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">No requests yet.</p>');
+}
+$('#list').addEventListener('click', (e) => { const tr = e.target.closest('tr[data-id]'); if (tr) openDrawer(+tr.dataset.id); });
+$('#list').addEventListener('keydown', (e) => { const tr = e.target.closest('tr[data-id]'); if (tr && e.key === 'Enter') openDrawer(+tr.dataset.id); });
+
+/* ---------- detail drawer ---------- */
+const drawer = $('#drawer');
+function closeDrawer() { drawer.classList.remove('on'); drawer.setAttribute('aria-hidden', 'true'); }
+drawer.addEventListener('click', (e) => { if (e.target === drawer) closeDrawer(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
+async function openDrawer(id) {
+  drawer.classList.add('on'); drawer.setAttribute('aria-hidden', 'false');
+  $('#dBody').innerHTML = '<p class="muted">Loading…</p>';
+  const res = await fetch('/api/intake?id=' + id); const out = await res.json();
+  if (!res.ok) { $('#dBody').innerHTML = '<div class="msg err">Could not load this request.</div>'; return; }
+  const r = out.request;
+  $('#dBody').innerHTML = `
+    <button class="btn close" type="button" onclick="closeDrawer()">Close</button>
+    <span class="mono muted">${esc(r.ticket)}</span>
+    <h2 id="dTitle">${esc(r.title)}</h2>
+    <p class="muted small" style="margin:0">${esc(r.name)} · ${esc(r.employee_id)} · ${esc(r.department)} · ${fmtDate(r.created_at)}</p>
+    <div class="sec"><dl class="kv"><dt>How often</dt><dd>${esc(r.frequency || '—')}</dd><dt>Hours per week</dt><dd>${r.hours_per_week ?? '—'}</dd><dt>Their urgency</dt><dd>${uPill(r.self_urgency)}</dd></dl></div>
+    ${r.related.length ? `<div class="sec"><h3>Same issue reported by others</h3>${r.related.map((x) => `<button class="chip-link" type="button" data-open="${x.id}">${esc(x.ticket)}</button>`).join('')}</div>` : ''}
+    <div class="sec"><h3>In their words</h3><div class="desc">${esc(r.description)}</div></div>
+    ${r.images?.length ? `<div class="sec"><h3>Images</h3><div class="imgs">${r.images.map((im, i) => `<img alt="Attachment ${i + 1}" src="data:${esc(im.type)};base64,${esc(im.data)}">`).join('')}</div></div>` : ''}
+    <div class="sec"><h3>AI review</h3>${aiPanel(r)}</div>
+    <div class="sec"><h3>Plan</h3>
+      <div class="grid2"><div><label for="dStatus">Status</label><select id="dStatus">${STATUSES.map((s) => `<option ${s === r.status ? 'selected' : ''}>${s}</option>`).join('')}</select></div></div>
+      <label for="dNotes" style="margin-top:12px">Notes</label><textarea id="dNotes" style="min-height:80px">${esc(r.notes)}</textarea>
+      <div class="actions" style="margin-top:10px"><button class="btn" type="button" id="dSave">Save</button><span class="small muted" id="dSaved"></span></div></div>
+    <div class="sec"><h3>Ask a follow-up</h3>
+      <p class="small muted" style="margin:0 0 10px">AI drafts an email from the open questions. Edit it, then open it in your email app. Nothing is sent automatically.</p>
+      <button class="btn primary" type="button" id="dDraft">Draft follow-up email</button>
+      <div id="dMail"></div></div>`;
+  $('#dBody').querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => openDrawer(+b.dataset.open)));
+  $('#dSave').addEventListener('click', async () => {
+    const res = await fetch('/api/intake', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: r.id, status: $('#dStatus').value, notes: $('#dNotes').value }) });
+    $('#dSaved').textContent = res.ok ? 'Saved' : 'Save failed';
+    if (res.ok) { dashCache = null; loadDash(); }
+  });
+  $('#dDraft').addEventListener('click', async () => {
+    const b = $('#dDraft'); b.disabled = true; b.textContent = 'Drafting…';
+    try {
+      const res = await fetch('/api/intake-followup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: r.id }) });
+      const d = await res.json();
+      if (!res.ok) { $('#dMail').innerHTML = `<div class="msg err">${esc(d.error || 'Could not draft.')}</div>`; return; }
+      const flagged = d.checks?.unverified_numbers || [];
+      $('#dMail').innerHTML = `<div style="margin-top:12px">
+        <label for="mTo">To</label><input id="mTo" value="${esc(d.to)}">
+        <label for="mSub" style="margin-top:10px">Subject</label><input id="mSub" value="${esc(d.subject)}">
+        <label for="mBody" style="margin-top:10px">Message <span class="hint">${d.source === 'ai' ? 'AI draft: edit before sending' : 'Template'}</span></label>
+        <textarea id="mBody" style="min-height:240px">${esc(d.body)}</textarea>
+        ${flagged.length ? `<div class="msg err">⚠ The draft mentions numbers that aren't in the request: ${esc(flagged.join(', '))}. Check before sending.</div>` : ''}
+        <div class="actions" style="margin-top:10px"><a class="btn primary" id="mOpen" href="#">Open in email app</a><button class="btn" type="button" id="mCopy">Copy text</button><span class="small muted" id="mNote"></span></div></div>`;
+      const link = () => `mailto:${encodeURIComponent($('#mTo').value)}?subject=${encodeURIComponent($('#mSub').value)}&body=${encodeURIComponent($('#mBody').value)}`;
+      $('#mOpen').addEventListener('click', (e) => { e.preventDefault(); location.href = link(); });
+      $('#mCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(`Subject: ${$('#mSub').value}\n\n${$('#mBody').value}`); $('#mNote').textContent = 'Copied'; } catch { $('#mNote').textContent = 'Copy failed'; } });
+    } finally { b.disabled = false; b.textContent = 'Draft again'; }
+  });
+}
+
+/* ---------- logs ---------- */
+async function loadLogs() {
+  $('#logs').innerHTML = '<p class="muted" style="padding:14px">Loading…</p>';
+  try {
+    const res = await fetch('/api/intake?logs=1'); const { logs } = await res.json();
+    $('#logs').innerHTML = `<table><thead><tr><th>Time</th><th>Event</th><th>Ticket</th><th>Details</th></tr></thead><tbody>${logs.map((l) => `
+      <tr style="cursor:default"><td style="white-space:nowrap" class="small">${new Date(l.ts).toLocaleString()}</td>
+      <td class="${l.ok ? 'log-ok' : 'log-err'}" style="white-space:nowrap">${l.ok ? '✓' : '✕'} ${esc(l.event.replace(/_/g, ' '))}</td>
+      <td class="mono">${esc(l.ticket || '—')}</td><td class="small muted">${esc(l.detail || '')}</td></tr>`).join('')}</tbody></table>`;
+  } catch { $('#logs').innerHTML = '<div class="msg err">Could not load the log.</div>'; }
+}
+
+/* ---------- start ---------- */
+fetch('/api/intake').then((r) => r.json()).then((d) => { dashCache = d; if (!d.ai) $('#aiState').textContent = 'AI review is off on this deployment: requests are saved for a person to review.'; }).catch(() => {});
+const start = location.hash.slice(1);
+if (['dash', 'log'].includes(start)) show(start);
+</script>
+</body>
+</html>

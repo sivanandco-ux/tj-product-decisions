@@ -53,7 +53,7 @@
   .contact a { text-decoration: none; }
   .contact a:hover { text-decoration: underline; }
   h1 { font-size: clamp(30px, 5.5vw, 44px); line-height: 1.12; letter-spacing: -0.02em; margin: 40px 0 14px; font-weight: 700; }
-  h1 span { color: var(--accent); }
+  h1 span { color: var(--accent); font-size: 0.62em; font-weight: 600; letter-spacing: -0.01em; }
   .lede { font-size: 18px; color: var(--muted); max-width: 600px; margin: 0; }
 
   .pattern { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 28px 0 0; padding: 0; list-style: none; font-size: 14px; color: var(--muted); }
@@ -75,6 +75,15 @@
   .when { font-size: 13px; color: var(--subtle); }
   h2 { font-size: 22px; letter-spacing: -0.01em; margin: 12px 0 4px; }
   .decision { font-size: 16px; color: var(--muted); margin: 0 0 20px; }
+  dl + .decision { margin-top: 24px; }
+  .agents { list-style: none; margin: -6px 0 24px; padding: 0; display: grid; gap: 10px; }
+  .agents li { display: grid; grid-template-columns: 88px 128px 1fr; align-items: baseline; gap: 4px 12px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); font-size: 14.5px; }
+  .agent-num { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--subtle); }
+  .agent-tag { justify-self: start; font-size: 13px; font-weight: 600; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+  .agent-tag.person { background: var(--stay-soft); color: var(--stay); }
+  .agent-text { color: var(--fg); }
+  .result-list { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 4px; }
+  @media (max-width: 640px) { .agents li { grid-template-columns: auto 1fr; } .agent-text { grid-column: 1 / -1; } }
 
   dl { margin: 0; display: grid; grid-template-columns: 140px 1fr; gap: 12px 20px; }
   dt { font-size: 14px; font-weight: 600; color: var(--subtle); padding-top: 1px; }
@@ -93,6 +102,12 @@
   .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
   .btn.primary { color: #14110a; }
   .btn.primary:hover { filter: brightness(1.06); }
+  .btn.f-blue, .btn.f-purple, .btn.f-teal, .btn.f-orange { color: #10131b; border-color: transparent; white-space: nowrap; }
+  .btn.f-blue { background: #8fb4f2; }
+  .btn.f-purple { background: #bea6f5; }
+  .btn.f-teal { background: #6fd8c9; }
+  .btn.f-orange { background: #eeb48c; }
+  .btn.f-blue:hover, .btn.f-purple:hover, .btn.f-teal:hover, .btn.f-orange:hover { filter: brightness(1.08); }
   .note { font-size: 13px; color: var(--subtle); margin: 14px 0 0; }
 
   footer { border-top: 1px solid var(--border); padding: 28px 0 56px; font-size: 14px; color: var(--muted); }
@@ -105,8 +120,8 @@
     <p class="name">Tara Jagannathan</p>
     <p class="role">Product Executive · Enterprise Platforms &amp; Applied AI</p>
     <p class="contact"><a href="https://www.linkedin.com/in/tarajagan">LinkedIn ↗</a></p>
-    <h1>Live Products<br><span>and Prototypes</span></h1>
-    <p class="lede">Enterprise product leader. I owned a $100M ARR portfolio at Cisco and scaled Zoom’s Bring Your Own Carrier to 100+ countries and $3M ARR. Today I combine product strategy with hands-on applied AI. I decide where AI creates real value and where it shouldn’t act alone, then prove it with working products and real users.</p>
+    <h1>Builder-Executive<br><span>My AI Deployments: Shipped and Prototypes</span></h1>
+    <p class="lede">Hands-on product manager with experience turning business needs into products with measurable outcomes. I owned a $100M ARR portfolio at Cisco and scaled Zoom’s Bring Your Own Carrier to 100+ countries and $3M ARR. Today I combine product strategy with hands-on applied AI. I decide where AI creates real value and where it shouldn’t act alone, then prove it with working products and real users.</p>
     <p class="pattern-label">🛠️ How I take products from idea to market:</p>
     <ul class="pattern" aria-label="How I take products from idea to market">
       <li><b>Find the real problem</b></li><li><b>Decide where AI belongs</b></li><li><b>Prove it with real users</b></li><li><b>Scale, pivot or stop</b></li>
@@ -117,19 +132,44 @@
     <article class="card" aria-labelledby="p0d">
       <div class="card-top"><span class="badge wip">Prototype · in progress</span><span class="when">Concept · 2026</span></div>
       <h2 id="p0d">Prima Personal Assistant</h2>
-      <p class="decision">One agent drafts, a second checks, a person decides.</p>
       <dl>
-        <dt>Problem</dt><dd>Employees lose hours pulling facts from different systems. AI can help, but it can get a date, an amount or a policy wrong, or show data people shouldn't see.</dd>
-        <dt>Solution</dt><dd>A personal assistant that prepares each person's day, answers questions and drafts routine work, with every draft checked by a second AI.</dd>
+        <dt>Problem</dt><dd>Employees aren't short on information. They're short on headspace. Each day brings a stream of small decisions about priorities, follow-ups and prep. Most workplace AI either adds noise or acts without oversight, so trust drops and the load stays.</dd>
+        <dt>Solution</dt><dd>A personal assistant that prepares each person's day, answers questions and drafts routine work, with every draft checked by the Checker Agent.</dd>
         <dt>Proposed approach</dt><dd>Built for a recruiter, an IT manager and a finance analyst at a fictional chip company. Each sees only their own systems. The person approves, edits or rejects every draft.</dd>
-        <dt>Result</dt><dd>Of 21 requests, 12 passed the second AI's check first time, 8 after one fix, and 1 was flagged for a person. It refused every request for another team's data. About 30 seconds and $0.12 a request.</dd>
+        <dt>Result</dt><dd>All 7 of Rachel's test requests passed. 4 had mistakes caught and fixed before she saw them. <a href="https://prima-assistant.vercel.app/demo/recruiter/visual?tab=tested">What we tested →</a></dd>
       </dl>
+      <p class="decision">Two-agent model: one AI drafts, a second AI checks, and the employee decides.</p>
+      <ul class="agents" aria-label="How Prima's two agents work">
+        <li><span class="agent-num">AI Agent 1</span><span class="agent-tag">Creator Agent</span><span class="agent-text">Reads only that employee's systems and drafts the brief, email or answer, citing a source for every fact.</span></li>
+        <li><span class="agent-num">AI Agent 2</span><span class="agent-tag">Checker Agent</span><span class="agent-text">A separate AI that checks every fact against the source records and checks who may see what. It sends the draft back once to fix, or flags it for a person.</span></li>
+        <li><span class="agent-num">Employee</span><span class="agent-tag person">Decides</span><span class="agent-text">Approves, edits or rejects every draft. Nothing is sent without them.</span></li>
+      </ul>
       <div class="links">
         <a class="btn primary" href="https://prima-assistant.vercel.app/">Try the demo ↗</a>
-        <a class="btn" href="https://prima-assistant.vercel.app/how">How Prima works ↗</a>
-        <a class="btn" href="https://prima-assistant.vercel.app/design">System design ↗</a>
+        <a class="btn f-blue" href="https://prima-assistant.vercel.app/program">Program ↗</a>
+        <a class="btn f-purple" href="https://prima-assistant.vercel.app/how">How it works ↗</a>
+        <a class="btn f-teal" href="https://prima-assistant.vercel.app/design">System design ↗</a>
+        <a class="btn f-orange" href="https://prima-assistant.vercel.app/cost">Cost ↗</a>
       </div>
       <p class="note">Portfolio concept. All people and data are fictional. Nothing is sent, approved or paid.</p>
+    </article>
+
+    <article class="card" aria-labelledby="p0e">
+      <div class="card-top"><span class="badge wip">Prototype · in progress</span><span class="when">Concept · 2026</span></div>
+      <h2 id="p0e">AI Request Intake</h2>
+      <p class="decision">Find the problem before picking the tool.</p>
+      <dl>
+        <dt>Problem</dt><dd>Employees know which parts of their job are repetitive, but that rarely reaches the team planning AI. Requests arrive by email and chat, vague and duplicated across teams, with no way to see what matters most.</dd>
+        <dt>Solution</dt><dd>One intake form where employees describe the work in their own words, in bullets or free text, with screenshots. Each request gets a ticket ID, and a dashboard rolls requests up by department.</dd>
+        <dt>Proposed approach</dt><dd>AI restates each request using only the employee's words, suggests urgency, lists the questions to ask and links reports of the same issue by ticket ID. Code checks every number in the summary, and images are checked before they are saved. AI drafts the follow-up email, and a person edits and sends it. Every submission and error is logged.</dd>
+        <dt>Result</dt><dd>In progress. Live with 16 sample requests across 10 departments for a fictional chip company.</dd>
+      </dl>
+      <div class="links">
+        <a class="btn primary" href="/ai-intake/">Try the demo</a>
+        <a class="btn f-blue" href="/ai-intake/#dash">Dashboard</a>
+        <a class="btn f-purple" href="/ai-intake/#log">Activity log</a>
+      </div>
+      <p class="note">Portfolio concept. All people and data are fictional. Emails open in your own mail app; nothing is sent automatically.</p>
     </article>
 
     <article class="card" aria-labelledby="p0c">
