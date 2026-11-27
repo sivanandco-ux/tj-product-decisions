@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enterprise AI Architecture</title>
+<meta name="description" content="A plain-language reference architecture for bringing AI into a company: governed data, retrieval with permissions, an AI gateway, apps, and evals and audit throughout.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d111b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2333408f'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='15' fill='%23fff' text-anchor='middle'%3EAI%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0d111b; --surface: #151a27; --raised: #1b2131; --fg: #ecebe6; --muted: #a8adbb; --subtle: #7f8596;
+    --border: #252b3a; --accent: #d4b67c; --accent-soft: #2a2519;
+    --c1: #8fb4f2; --c2: #6fcfa6; --c3: #d4b67c; --c4: #c9a2f0; --c5: #ec8c82;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--fg); background: radial-gradient(900px 520px at 8% -8%, rgba(90,110,210,.12), transparent 65%), var(--bg); background-attachment: fixed; font: 15px/1.6 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 16px 80px; }
+  header { padding: 28px 0 10px; }
+  .back { font-size: 13px; text-decoration: none; }
+  h1 { font-size: clamp(24px, 4.4vw, 34px); margin: 14px 0 0; letter-spacing: -0.02em; line-height: 1.2; }
+  .sub { color: var(--muted); margin: 8px 0 0; max-width: 700px; }
+  h2 { font-size: 21px; margin: 0; letter-spacing: -0.01em; }
+  h3 { font-size: 13px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--subtle); margin: 18px 0 6px; }
+  p { margin: 0 0 10px; }
+  ul { margin: 0 0 10px; padding-left: 20px; }
+  li { margin-bottom: 4px; }
+
+  /* Private banner */
+  .mine { display: none; }
+  body.owner .mine { display: block; }
+  .talk { margin: 22px 0 0; background: var(--accent-soft); border: 1px solid #4a3f28; border-radius: 14px; padding: 18px 20px; }
+  .talk .lbl { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .talk q { quotes: none; font-size: 16px; line-height: 1.65; }
+  .talk mark { background: none; color: var(--fg); border-bottom: 2px solid var(--mc); padding-bottom: 1px; cursor: pointer; }
+
+  /* Diagram */
+  .diagram { margin: 26px 0 8px; display: grid; grid-template-columns: 1fr 150px; gap: 12px; }
+  .stack { display: grid; gap: 8px; }
+  .layer { display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: 12px; text-align: left; width: 100%; background: var(--surface); border: 1px solid var(--border); border-left: 5px solid var(--lc); border-radius: 12px; padding: 13px 16px; color: var(--fg); font: inherit; cursor: pointer; }
+  .layer:hover { background: color-mix(in srgb, var(--lc) 9%, var(--surface)); }
+  .layer .num { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; color: #10131c; background: var(--lc); }
+  .layer b { display: block; font-size: 15px; }
+  .layer span { color: var(--muted); font-size: 13px; }
+  .arrow { text-align: center; color: var(--subtle); font-size: 13px; line-height: 1; margin: -2px 0; }
+  .gov { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 6px; background: color-mix(in srgb, var(--c5) 8%, var(--surface)); border: 1px dashed color-mix(in srgb, var(--c5) 55%, var(--border)); border-radius: 12px; padding: 14px 10px; color: var(--fg); font: inherit; cursor: pointer; }
+  .gov b { font-size: 15px; }
+  .gov span { color: var(--muted); font-size: 12px; }
+  .gov .num { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; color: #10131c; background: var(--c5); }
+  .legend { color: var(--subtle); font-size: 13px; margin: 6px 0 0; }
+  @media (max-width: 640px) { .diagram { grid-template-columns: 1fr; } }
+
+  /* Sections */
+  section.part { margin-top: 34px; background: var(--surface); border: 1px solid var(--border); border-top: 4px solid var(--pc); border-radius: 14px; padding: 22px; scroll-margin-top: 16px; }
+  .ph { display: flex; align-items: center; gap: 12px; }
+  .ph .num { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: #10131c; background: var(--pc); }
+  .phrase { color: var(--pc); font-weight: 600; font-size: 14px; margin: 4px 0 0; }
+  .analogy { background: var(--raised); border-radius: 10px; padding: 12px 14px; margin: 14px 0 4px; }
+  .analogy b { color: var(--accent); }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 24px; }
+  @media (max-width: 640px) { .cols { grid-template-columns: 1fr; } }
+
+  .qa { border-top: 1px solid var(--border); padding: 10px 0; }
+  .qa:first-of-type { border-top: 0; }
+  .qa b { display: block; margin-bottom: 3px; }
+  .qa span { color: var(--muted); }
+  .private { margin-top: 16px; border: 1px solid #3a3322; border-radius: 12px; padding: 4px 16px 12px; background: #17150f; }
+  .private h3 { color: var(--accent); }
+  .notes label { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--accent); margin: 18px 0 6px; }
+  .notes label small { text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--subtle); }
+  textarea { width: 100%; min-height: 110px; resize: vertical; background: var(--bg); color: var(--fg); border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px; font: inherit; line-height: 1.55; }
+  textarea:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .err { color: #f3b5ad; font-size: 13px; }
+  footer { margin-top: 40px; color: var(--subtle); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="/">← All products and prototypes</a>
+    <h1>Enterprise AI reference architecture</h1>
+    <p class="sub">How most companies bring AI to their own data safely, in five parts. Tap a layer to jump to its explanation.</p>
+  </header>
+
+  <div class="talk mine" id="talk">
+    <div class="lbl">Your talk track · tap a colored phrase</div>
+    <q id="talkText"></q>
+  </div>
+
+  <div class="diagram" aria-label="Architecture diagram">
+    <div class="stack">
+      <button class="layer" style="--lc:var(--c4)" data-go="p4"><span class="num">4</span><div><b>Apps and agents</b><span>What employees use: assistants, helpers inside workflows</span></div></button>
+      <div class="arrow" aria-hidden="true">▲</div>
+      <button class="layer" style="--lc:var(--c3)" data-go="p3"><span class="num">3</span><div><b>AI gateway → approved models</b><span>One controlled entry point: policy, logging, cost</span></div></button>
+      <div class="arrow" aria-hidden="true">▲</div>
+      <button class="layer" style="--lc:var(--c2)" data-go="p2"><span class="num">2</span><div><b>Retrieval (RAG) with permissions</b><span>Finds the right company content the asker may see</span></div></button>
+      <div class="arrow" aria-hidden="true">▲</div>
+      <button class="layer" style="--lc:var(--c1)" data-go="p1"><span class="num">1</span><div><b>Governed data ingestion</b><span>Approved sources pulled in, chunked, labeled, indexed</span></div></button>
+      <div class="arrow" aria-hidden="true">▲</div>
+      <button class="layer" style="--lc:var(--subtle)" data-go="p1"><span class="num">·</span><div><b>Data sources</b><span>Docs, wikis, tickets, CRM, HR, finance, email</span></div></button>
+    </div>
+    <button class="gov" data-go="p5"><span class="num">5</span><b>Evals and audit</b><span>Runs alongside every layer</span></button>
+  </div>
+  <p class="legend">Data flows up. Every request from an app goes through the gateway, and every layer is tested and logged.</p>
+
+  <section class="part" id="overview" style="--pc:var(--accent)">
+    <h2>The big picture</h2>
+    <p style="margin-top:10px">Companies that succeed with internal AI rarely start with the model. They start with the data and the controls, because those decide what the AI is allowed to know and do. The model is the easy part to swap.</p>
+    <ul>
+      <li><b>Keep the data where it is,</b> pull in only what's needed, and keep its access rules attached.</li>
+      <li><b>Send every AI call through one gate,</b> so the company can see what data went where and what it cost.</li>
+      <li><b>Build many apps on one foundation,</b> instead of every team wiring up its own.</li>
+      <li><b>Test and log everything,</b> so you can prove the AI is right and explain what happened when it isn't.</li>
+    </ul>
+    <div class="notes mine" data-notes="overview"></div>
+  </section>
+
+  <section class="part" id="p1" style="--pc:var(--c1)">
+    <div class="ph"><span class="num">1</span><div><h2>Governed data ingestion</h2><p class="phrase">"governed data ingestion"</p></div></div>
+    <h3>What it is</h3>
+    <p>Copying the right company content into a searchable index: documents, wikis, tickets, CRM records. Each item is split into small passages ("chunks"), labeled with its source, owner and sensitivity, and indexed for search.</p>
+    <h3>What "governed" adds</h3>
+    <ul>
+      <li>Every source has an owner and an approval before it's connected.</li>
+      <li>Only what the use case needs: not "index everything".</li>
+      <li>Sensitivity labels travel with the data (public, internal, confidential, restricted).</li>
+      <li>Deletes and access changes flow through, so the index never outlives the source.</li>
+    </ul>
+    <div class="analogy"><b>Telephony parallel:</b> provisioning users into a phone system from the corporate directory. Users sync from HR, get the right settings for their role, and are removed automatically when they leave. Nobody hand-adds extensions.</div>
+    <div class="mine" data-qa="p1"></div>
+    <div class="notes mine" data-notes="p1"></div>
+  </section>
+
+  <section class="part" id="p2" style="--pc:var(--c2)">
+    <div class="ph"><span class="num">2</span><div><h2>RAG with permissions kept intact</h2><p class="phrase">"RAG with permissions kept intact"</p></div></div>
+    <h3>What it is</h3>
+    <p>RAG (retrieval-augmented generation) means: when someone asks a question, first search the index for the most relevant passages, then give only those to the model to write the answer. The AI answers from company content, with sources, instead of from memory.</p>
+    <h3>Why permissions matter</h3>
+    <ul>
+      <li>Each passage keeps the access list of its original document.</li>
+      <li>Search is filtered by <i>who is asking</i> before anything reaches the model.</li>
+      <li>So the AI can never show someone a salary sheet or a contract they couldn't open themselves.</li>
+    </ul>
+    <div class="cols">
+      <div><h3>RAG is best for</h3><ul><li>Company knowledge that changes</li><li>Answers that need sources</li><li>Different people seeing different data</li></ul></div>
+      <div><h3>Fine-tuning is best for</h3><ul><li>Teaching a style or format</li><li>A narrow, repeated skill</li><li>Not for facts that go stale</li></ul></div>
+    </div>
+    <div class="analogy"><b>Telephony parallel:</b> class of service. Everyone dials through the same system, but their permissions decide whether they can reach international lines or an executive's private line. The system enforces it at call time, not by trusting the caller.</div>
+    <div class="mine" data-qa="p2"></div>
+    <div class="notes mine" data-notes="p2"></div>
+  </section>
+
+  <section class="part" id="p3" style="--pc:var(--c3)">
+    <div class="ph"><span class="num">3</span><div><h2>An AI gateway for control and cost</h2><p class="phrase">"an AI gateway for control and cost"</p></div></div>
+    <h3>What it is</h3>
+    <p>One controlled entry point between every app and every AI model, whether a vendor model or one the company hosts itself. Apps never hold their own model keys.</p>
+    <div class="cols">
+      <div><h3>Control</h3><ul><li>Only approved models and vendors</li><li>Mask or block sensitive data</li><li>Log every request and response</li><li>Route by data type or region</li></ul></div>
+      <div><h3>Cost</h3><ul><li>Budgets and limits per team</li><li>Small models for simple jobs</li><li>Cache repeated requests</li><li>Cost per completed task, not just total spend</li></ul></div>
+    </div>
+    <div class="analogy"><b>Telephony parallel:</b> a session border controller. Every call crosses one controlled point that handles security, policy, routing and call records, no matter which phones or carriers sit on either side. Swap a carrier without touching the phones.</div>
+    <div class="mine" data-qa="p3"></div>
+    <div class="notes mine" data-notes="p3"></div>
+  </section>
+
+  <section class="part" id="p4" style="--pc:var(--c4)">
+    <div class="ph"><span class="num">4</span><div><h2>Then apps on top</h2><p class="phrase">"then apps on top"</p></div></div>
+    <h3>What it is</h3>
+    <p>The things people actually touch: a company assistant, a helper inside the recruiting or finance workflow, a coding tool, meeting notes. Bought or built, they all sit on the same foundation.</p>
+    <ul>
+      <li><b>Why "on top":</b> a new app reuses the data, permissions, gateway and logging. It ships in weeks, not months, and passes review faster.</li>
+      <li><b>Buy</b> where the job is common and vendors do it well; <b>build</b> where the workflow or data is specific to the company.</li>
+      <li><b>Keep a person in charge</b> of decisions: the AI drafts, the person decides.</li>
+    </ul>
+    <div class="analogy"><b>Telephony parallel:</b> desk phones, soft clients and mobile apps all registered to the same call control. New endpoints get the same dial plan, permissions and call records on day one.</div>
+    <div class="mine" data-qa="p4"></div>
+    <div class="notes mine" data-notes="p4"></div>
+  </section>
+
+  <section class="part" id="p5" style="--pc:var(--c5)">
+    <div class="ph"><span class="num">5</span><div><h2>Evals and audit throughout</h2><p class="phrase">"with evals and audit throughout"</p></div></div>
+    <div class="cols">
+      <div><h3>Evals: is it right?</h3><ul><li>A test set of real questions with known good answers</li><li>Run before every change to prompts, models or data</li><li>People spot-check live answers</li><li>Track how often users correct or reject output</li></ul></div>
+      <div><h3>Audit: what happened?</h3><ul><li>Who asked, and what data was retrieved</li><li>Which model answered, and what it said</li><li>What the person did with it</li><li>Kept for security, legal and incident review</li></ul></div>
+    </div>
+    <p><b>"Throughout"</b> means at every layer: test retrieval on its own, test the gateway's masking, test the app's final answers.</p>
+    <div class="analogy"><b>Telephony parallel:</b> call detail records plus call-quality monitoring. Every call is logged, quality is measured continuously, and when something breaks you can trace exactly which hop failed.</div>
+    <div class="mine" data-qa="p5"></div>
+    <div class="notes mine" data-notes="p5"></div>
+  </section>
+
+  <section class="part mine" id="company" style="--pc:var(--accent)">
+    <h2>The company-specific difference</h2>
+    <div data-qa="company"></div>
+    <div class="notes" data-notes="company"></div>
+  </section>
+
+  <footer>A general reference for discussion. Real designs depend on each company's data, tools and rules.</footer>
+</div>
+
+<script>
+(function () {
+  var K = '';
+  try {
+    var q = new URLSearchParams(location.search);
+    K = q.get('k') || localStorage.getItem('tj_arch_k') || '';
+    if (q.get('k')) { q.delete('k'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); }
+  } catch (e) {}
+
+  document.querySelectorAll('[data-go]').forEach(function (b) {
+    b.addEventListener('click', function () { var t = document.getElementById(b.dataset.go); if (t) t.scrollIntoView({ behavior: 'smooth' }); });
+  });
+  if (!K) return;
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  var api = '/api/arch-notes?k=' + encodeURIComponent(K);
+
+  fetch(api).then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (d) {
+    try { localStorage.setItem('tj_arch_k', K); localStorage.setItem('tj_owner', '1'); } catch (e) {}
+    document.body.classList.add('owner');
+    var P = d.private;
+
+    // Talk track with colored, clickable phrases
+    var parts = [
+      ['governed data ingestion', 'p1', 'var(--c1)'],
+      ['RAG with permissions kept intact', 'p2', 'var(--c2)'],
+      ['an AI gateway for control and cost', 'p3', 'var(--c3)'],
+      ['then apps on top', 'p4', 'var(--c4)'],
+      ['with evals and audit throughout', 'p5', 'var(--c5)'],
+      ["how strictly design data is separated from everything else", 'company', 'var(--accent)']
+    ];
+    var box = document.getElementById('talkText'), rest = P.talkTrack;
+    parts.forEach(function (p) {
+      var i = rest.indexOf(p[0]); if (i < 0) return;
+      box.appendChild(document.createTextNode(rest.slice(0, i)));
+      var m = el('mark', null, p[0]); m.style.setProperty('--mc', p[2]);
+      m.tabIndex = 0;
+      m.addEventListener('click', function () { document.getElementById(p[1]).scrollIntoView({ behavior: 'smooth' }); });
+      box.appendChild(m); rest = rest.slice(i + p[0].length);
+    });
+    box.appendChild(document.createTextNode(rest));
+
+    // Likely questions per part
+    document.querySelectorAll('[data-qa]').forEach(function (host) {
+      var key = host.dataset.qa, list = key === 'company' ? P.company : P.questions[key];
+      if (!list) return;
+      var wrap = key === 'company' ? host : el('div', 'private');
+      if (key !== 'company') wrap.appendChild(el('h3', null, 'Questions you might get'));
+      list.forEach(function (x) { var d = el('div', 'qa'); d.appendChild(el('b', null, x[0])); d.appendChild(el('span', null, x[1])); wrap.appendChild(d); });
+      if (wrap !== host) host.appendChild(wrap);
+    });
+
+    // Notes, autosaved
+    document.querySelectorAll('[data-notes]').forEach(function (host) {
+      var sec = host.dataset.notes, saved = d.notes[sec];
+      var lab = el('label'), st = el('small');
+      lab.appendChild(document.createTextNode('My notes')); lab.appendChild(st);
+      var ta = el('textarea'); ta.placeholder = 'Write it in your own words…'; ta.value = saved ? saved.body : '';
+      var id = 'n-' + sec; ta.id = id; lab.htmlFor = id;
+      function stamp(at) { st.textContent = at ? 'Saved ' + new Date(at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''; }
+      stamp(saved && saved.at);
+      var timer, last = ta.value;
+      function save() {
+        if (ta.value === last) return;
+        var v = ta.value; st.textContent = 'Saving…'; st.className = '';
+        fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ section: sec, body: v }) })
+          .then(function (r) { if (!r.ok) throw r.status; return r.json(); })
+          .then(function (j) { last = v; stamp(j.at); })
+          .catch(function () { st.textContent = 'Not saved, will retry'; st.className = 'err'; clearTimeout(timer); timer = setTimeout(save, 5000); });
+      }
+      ta.addEventListener('input', function () { st.textContent = 'Editing…'; st.className = ''; clearTimeout(timer); timer = setTimeout(save, 1200); });
+      ta.addEventListener('blur', function () { clearTimeout(timer); save(); });
+      host.appendChild(lab); host.appendChild(ta);
+    });
+  }).catch(function () { try { localStorage.removeItem('tj_arch_k'); } catch (e) {} });
+})();
+</script>
+<script>
+(function(){try{var q=new URLSearchParams(location.search);if(q.get('me')==='1')localStorage.setItem('tj_owner','1');if(q.get('me')==='0')localStorage.removeItem('tj_owner');if(localStorage.getItem('tj_owner')==='1'){navigator.sendBeacon&&navigator.sendBeacon('/api/hit',JSON.stringify({me:1}));return;}}catch(e){}
+function send(o){try{var d=JSON.stringify(o);if(navigator.sendBeacon)navigator.sendBeacon('/api/hit',d);else fetch('/api/hit',{method:'POST',body:d,keepalive:true});}catch(e){}}
+var vid=Math.random().toString(36).slice(2)+Date.now().toString(36),t0=Date.now(),act=0,done=0,tz='',f=[],E=['scroll','pointermove','touchstart','keydown','click'];
+try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}
+if(navigator.webdriver)f.push('webdriver');if(/HeadlessChrome/.test(navigator.userAgent))f.push('headless');if(!navigator.languages||!navigator.languages.length)f.push('nolang');
+send({path:location.pathname,ref:document.referrer||'',vid:vid,tz:tz,f:f.join(',')});
+function secs(){return Math.round((Date.now()-t0)/1000);}
+function on(){act=1;E.forEach(function(e){removeEventListener(e,on,true);});}
+E.forEach(function(e){addEventListener(e,on,{capture:true,passive:true});});
+setTimeout(function(){if(act)send({ev:'end',vid:vid,secs:secs(),act:1});},20000);
+function bye(){if(done)return;var s=secs();if(!act&&s<2)return;done=1;send({ev:'end',vid:vid,secs:s,act:act});}
+addEventListener('pagehide',bye);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')bye();});
+})();
+</script>
+</body>
+</html>
