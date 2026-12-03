@@ -78,6 +78,17 @@
   textarea:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   .err { color: #f3b5ad; font-size: 13px; }
   footer { margin-top: 40px; color: var(--subtle); font-size: 13px; }
+
+  /* Keeping data secure */
+  .sgroup { margin-top: 18px; }
+  .sgroup h3 { display: flex; align-items: center; gap: 8px; color: var(--gc); margin-top: 0; }
+  .sgroup h3::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--gc); }
+  .scards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+  a.scard { display: block; text-decoration: none; color: var(--fg); background: var(--raised); border: 1px solid var(--border); border-left: 4px solid var(--gc); border-radius: 10px; padding: 12px 14px; }
+  a.scard:hover { background: color-mix(in srgb, var(--gc) 10%, var(--raised)); border-color: color-mix(in srgb, var(--gc) 50%, var(--border)); }
+  a.scard b { display: block; font-size: 14.5px; }
+  a.scard span { display: block; color: var(--muted); font-size: 13px; margin-top: 3px; }
+  a.scard i { display: block; font-style: normal; color: var(--gc); font-size: 12px; font-weight: 600; margin-top: 6px; }
 </style>
 </head>
 <body>
@@ -195,6 +206,13 @@
     <div class="notes mine" data-notes="p5"></div>
   </section>
 
+  <section class="part" id="secure" style="--pc:var(--c2)">
+    <h2>Keeping data secure</h2>
+    <p style="margin-top:10px;color:var(--muted)">Best practices for scoping AI tools safely. Tap any practice for details, examples, and how it works in HR, Finance, Legal, Sales, Marketing and Support.</p>
+    <div id="secureGroups"></div>
+    <div class="notes mine" data-notes="secure"></div>
+  </section>
+
   <section class="part mine" id="company" style="--pc:var(--accent)">
     <h2>The company-specific difference</h2>
     <div data-qa="company"></div>
@@ -204,6 +222,26 @@
   <footer>A general reference for discussion. Real designs depend on each company's data, tools and rules.</footer>
 </div>
 
+<script src="/ai-architecture/secure-data.js"></script>
+<script>
+(function () {
+  var S = window.SECURE, host = document.getElementById('secureGroups');
+  if (!S || !host) return;
+  S.groups.forEach(function (g) {
+    var wrap = document.createElement('div'); wrap.className = 'sgroup'; wrap.style.setProperty('--gc', g.color);
+    var h = document.createElement('h3'); h.textContent = g.name; wrap.appendChild(h);
+    var grid = document.createElement('div'); grid.className = 'scards';
+    S.practices.filter(function (p) { return p.group === g.id; }).forEach(function (p) {
+      var a = document.createElement('a'); a.className = 'scard'; a.href = '/ai-architecture/secure/?p=' + p.slug;
+      var b = document.createElement('b'); b.textContent = p.title;
+      var s = document.createElement('span'); s.textContent = p.short;
+      var i = document.createElement('i'); i.textContent = 'Details and examples →';
+      a.appendChild(b); a.appendChild(s); a.appendChild(i); grid.appendChild(a);
+    });
+    wrap.appendChild(grid); host.appendChild(wrap);
+  });
+})();
+</script>
 <script>
 (function () {
   var K = '';

@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keeping Data Secure</title>
+<meta name="description" content="One practice for keeping enterprise data secure with AI: what it means, why it matters, examples, and how it works in non-engineering teams.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d111b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2333408f'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='15' fill='%23fff' text-anchor='middle'%3EAI%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0d111b; --surface: #151a27; --raised: #1b2131; --fg: #ecebe6; --muted: #a8adbb; --subtle: #7f8596;
+    --border: #252b3a; --accent: #d4b67c; --accent-soft: #2a2519;
+    --c1: #8fb4f2; --c2: #6fcfa6; --c3: #d4b67c; --c4: #c9a2f0; --c5: #ec8c82;
+    --what: #8fb4f2; --why: #ec8c82; --good: #6fcfa6; --bad: #ec8c82; --teams: #c9a2f0; --how: #d4b67c;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--fg); background: radial-gradient(900px 520px at 8% -8%, rgba(90,110,210,.12), transparent 65%), var(--bg); background-attachment: fixed; font: 15px/1.6 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 16px 80px; }
+  header { padding: 28px 0 6px; }
+  .crumbs { font-size: 13px; display: flex; gap: 8px; flex-wrap: wrap; color: var(--subtle); }
+  .crumbs a { text-decoration: none; }
+  .chip { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; color: #10131c; background: var(--gc); margin-top: 18px; }
+  h1 { font-size: clamp(24px, 4.4vw, 32px); margin: 10px 0 0; letter-spacing: -0.02em; line-height: 1.2; }
+  .lede { color: var(--muted); margin: 8px 0 0; font-size: 16px; }
+  ul { margin: 0; padding-left: 20px; }
+  li { margin-bottom: 5px; }
+  li::marker { color: var(--bc); }
+
+  .block { margin-top: 18px; background: var(--surface); border: 1px solid var(--border); border-left: 5px solid var(--bc); border-radius: 12px; padding: 16px 20px; }
+  .block h2 { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--bc); margin: 0 0 10px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 18px; }
+  .pair .block { margin-top: 0; }
+  @media (max-width: 640px) { .pair { grid-template-columns: 1fr; } }
+
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tabs button { font: inherit; font-size: 13px; font-weight: 600; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); color: var(--muted); cursor: pointer; }
+  .tabs button[aria-selected="true"] { background: color-mix(in srgb, var(--teams) 18%, var(--bg)); border-color: var(--teams); color: var(--fg); }
+  .tabs button:focus-visible, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  .how { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; }
+  .how h3 { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--subtle); margin: 10px 0 6px; }
+  .owner { grid-column: 1 / -1; background: var(--raised); border-radius: 9px; padding: 9px 12px; }
+  .owner b { color: var(--how); }
+  @media (max-width: 640px) { .how { grid-template-columns: 1fr; } }
+
+  .notes { display: none; }
+  body.owner .notes { display: block; }
+  .notes label { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--accent); margin: 22px 0 6px; }
+  .notes label small { text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--subtle); }
+  textarea { width: 100%; min-height: 110px; resize: vertical; background: var(--bg); color: var(--fg); border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px; font: inherit; line-height: 1.55; }
+  .err { color: #f3b5ad; }
+
+  nav.pn { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 28px; }
+  nav.pn a { display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; text-decoration: none; color: var(--fg); }
+  nav.pn a:hover { border-color: var(--subtle); }
+  nav.pn small { display: block; color: var(--subtle); font-size: 12px; }
+  nav.pn .next { text-align: right; }
+  .missing { margin-top: 40px; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <header>
+    <div class="crumbs"><a href="/ai-architecture/">← Architecture</a><span>/</span><a href="/ai-architecture/#secure">Keeping data secure</a></div>
+  </header>
+  <noscript><p>This page needs JavaScript.</p></noscript>
+</div>
+
+<script src="/ai-architecture/secure-data.js"></script>
+<script>
+(function () {
+  var S = window.SECURE, app = document.getElementById('app');
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function list(items) { var u = el('ul'); items.forEach(function (t) { u.appendChild(el('li', null, t)); }); return u; }
+  function block(title, color, content) {
+    var b = el('section', 'block'); b.style.setProperty('--bc', color);
+    b.appendChild(el('h2', null, title)); b.appendChild(content); return b;
+  }
+
+  var slug = new URLSearchParams(location.search).get('p');
+  var i = S.practices.findIndex(function (p) { return p.slug === slug; });
+  if (i < 0) {
+    var m = el('div', 'missing'); m.appendChild(el('h1', null, 'Practice not found'));
+    var a = el('a', null, 'See all practices'); a.href = '/ai-architecture/#secure'; m.appendChild(a);
+    app.appendChild(m); return;
+  }
+  var P = S.practices[i], G = S.groups.find(function (g) { return g.id === P.group; });
+  document.title = P.title + ' · Keeping Data Secure';
+
+  var chip = el('span', 'chip', G.name); chip.style.setProperty('--gc', G.color);
+  app.appendChild(chip);
+  app.appendChild(el('h1', null, P.title));
+  app.appendChild(el('p', 'lede', P.short));
+
+  app.appendChild(block('What it means', 'var(--what)', list(P.what)));
+  app.appendChild(block('Why it matters', 'var(--why)', list(P.why)));
+
+  var pair = el('div', 'pair');
+  pair.appendChild(block('Good practice', 'var(--good)', list(P.good)));
+  pair.appendChild(block('Common mistake', 'var(--bad)', list(P.mistake)));
+  app.appendChild(pair);
+
+  // Teams as tabs
+  var tw = el('div'), tabs = el('div', 'tabs'), panel = el('div');
+  tabs.setAttribute('role', 'tablist');
+  function show(team) {
+    tabs.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.t === team)); });
+    panel.replaceChildren(list(P.teams[team] || []));
+  }
+  S.teams.forEach(function (t) {
+    var b = el('button', null, t); b.type = 'button'; b.dataset.t = t; b.setAttribute('role', 'tab');
+    b.addEventListener('click', function () { show(t); }); tabs.appendChild(b);
+  });
+  tw.appendChild(tabs); tw.appendChild(panel); show(S.teams[0]);
+  var tb = block('In non-engineering teams', 'var(--teams)', tw);
+  tb.style.setProperty('--bc', 'var(--teams)');
+  app.appendChild(tb);
+
+  // How to put it in place
+  var how = el('div', 'how');
+  var own = el('div', 'owner'); own.appendChild(el('b', null, 'Owner: ')); own.appendChild(document.createTextNode(P.steps.owner));
+  how.appendChild(own);
+  var f = el('div'); f.appendChild(el('h3', null, 'First steps')); f.appendChild(list(P.steps.first));
+  var ms = el('div'); ms.appendChild(el('h3', null, 'How to measure')); ms.appendChild(list(P.steps.measure));
+  how.appendChild(f); how.appendChild(ms);
+  app.appendChild(block('How to put it in place', 'var(--how)', how));
+
+  // Private notes
+  var notes = el('div', 'notes'); app.appendChild(notes);
+
+  // Prev / next
+  var nav = el('nav', 'pn');
+  function link(idx, cls, label) {
+    var p = S.practices[idx]; if (!p) return el('span');
+    var a = el('a', cls); a.href = '?p=' + p.slug;
+    a.appendChild(el('small', null, label)); a.appendChild(document.createTextNode(p.title)); return a;
+  }
+  nav.appendChild(link(i - 1, 'prev', '← Previous'));
+  nav.appendChild(link(i + 1, 'next', 'Next →'));
+  app.appendChild(nav);
+
+  // Owner-only notes (key saved by the main architecture page)
+  var K = ''; try { K = localStorage.getItem('tj_arch_k') || ''; } catch (e) {}
+  if (!K) return;
+  var api = '/api/arch-notes?k=' + encodeURIComponent(K), sec = 'sec-' + P.slug;
+  fetch(api).then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (d) {
+    document.body.classList.add('owner');
+    var saved = d.notes[sec], lab = el('label'), st = el('small');
+    lab.appendChild(document.createTextNode('My notes')); lab.appendChild(st);
+    var ta = el('textarea'); ta.id = 'n'; lab.htmlFor = 'n'; ta.placeholder = 'Write it in your own words…'; ta.value = saved ? saved.body : '';
+    function stamp(at) { st.textContent = at ? 'Saved ' + new Date(at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''; }
+    stamp(saved && saved.at);
+    var timer, last = ta.value;
+    function save() {
+      if (ta.value === last) return;
+      var v = ta.value; st.textContent = 'Saving…'; st.className = '';
+      fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ section: sec, body: v }) })
+        .then(function (r) { if (!r.ok) throw r.status; return r.json(); })
+        .then(function (j) { last = v; stamp(j.at); })
+        .catch(function () { st.textContent = 'Not saved, will retry'; st.className = 'err'; clearTimeout(timer); timer = setTimeout(save, 5000); });
+    }
+    ta.addEventListener('input', function () { st.textContent = 'Editing…'; st.className = ''; clearTimeout(timer); timer = setTimeout(save, 1200); });
+    ta.addEventListener('blur', function () { clearTimeout(timer); save(); });
+    notes.appendChild(lab); notes.appendChild(ta);
+  }).catch(function () {});
+})();
+</script>
+<script>
+(function(){try{var q=new URLSearchParams(location.search);if(q.get('me')==='1')localStorage.setItem('tj_owner','1');if(q.get('me')==='0')localStorage.removeItem('tj_owner');if(localStorage.getItem('tj_owner')==='1'){navigator.sendBeacon&&navigator.sendBeacon('/api/hit',JSON.stringify({me:1}));return;}}catch(e){}
+function send(o){try{var d=JSON.stringify(o);if(navigator.sendBeacon)navigator.sendBeacon('/api/hit',d);else fetch('/api/hit',{method:'POST',body:d,keepalive:true});}catch(e){}}
+var vid=Math.random().toString(36).slice(2)+Date.now().toString(36),t0=Date.now(),act=0,done=0,tz='',f=[],E=['scroll','pointermove','touchstart','keydown','click'];
+try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}
+if(navigator.webdriver)f.push('webdriver');if(/HeadlessChrome/.test(navigator.userAgent))f.push('headless');if(!navigator.languages||!navigator.languages.length)f.push('nolang');
+send({path:location.pathname+location.search,ref:document.referrer||'',vid:vid,tz:tz,f:f.join(',')});
+function secs(){return Math.round((Date.now()-t0)/1000);}
+function on(){act=1;E.forEach(function(e){removeEventListener(e,on,true);});}
+E.forEach(function(e){addEventListener(e,on,{capture:true,passive:true});});
+setTimeout(function(){if(act)send({ev:'end',vid:vid,secs:secs(),act:1});},20000);
+function bye(){if(done)return;var s=secs();if(!act&&s<2)return;done=1;send({ev:'end',vid:vid,secs:s,act:act});}
+addEventListener('pagehide',bye);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')bye();});
+})();
+</script>
+</body>
+</html>

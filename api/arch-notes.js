@@ -4,7 +4,8 @@ import { timingSafeEqual } from 'node:crypto';
 import { sql } from './_db.js';
 import { PRIVATE } from './_arch_private.js';
 
-const SECTIONS = new Set(['overview', 'p1', 'p2', 'p3', 'p4', 'p5', 'company']);
+const SECTIONS = new Set(['overview', 'p1', 'p2', 'p3', 'p4', 'p5', 'company', 'secure']);
+const okSection = (s) => SECTIONS.has(s) || /^sec-[a-z-]{2,40}$/.test(s);
 
 function okKey(given) {
   const want = process.env.STATS_KEY || '';
@@ -33,7 +34,7 @@ export default async function handler(req, res) {
       if (typeof b === 'string') { try { b = JSON.parse(b); } catch { b = {}; } }
       const section = String(b?.section || '');
       const body = String(b?.body ?? '').slice(0, 20000);
-      if (!SECTIONS.has(section)) return res.status(400).json({ error: 'Unknown section' });
+      if (!okSection(section)) return res.status(400).json({ error: 'Unknown section' });
       const [row] = await sql`INSERT INTO arch_notes (section, body) VALUES (${section}, ${body})
         ON CONFLICT (section) DO UPDATE SET body = EXCLUDED.body, updated_at = now()
         RETURNING updated_at`;
