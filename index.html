@@ -129,6 +129,53 @@
   </header>
 
   <main>
+    <article class="card" aria-labelledby="p-dcr">
+      <div class="card-top"><span class="badge wip">Prototype · in progress</span><span class="when">Concept · December 2026</span></div>
+      <h2 id="p-dcr">Data Center Rack Manager</h2>
+      <p class="decision">Track every network device in every rack, at a glance.</p>
+      <dl>
+        <dt>Problem</dt><dd>Data center teams lose track of what is installed where.
+          <ul class="dd-list">
+            <li>Device records live in spreadsheets that go out of date</li>
+            <li>Serial numbers, install dates and rack contacts are scattered or missing</li>
+            <li>No one knows whether a device is reachable without walking the floor</li>
+          </ul>
+        </dd>
+        <dt>Solution</dt><dd>One inventory tool for every device across every rack.
+          <ul class="dd-list">
+            <li>Rack and device list with alternating rows for easy reading</li>
+            <li>Inline editing — fill a missing field without leaving the row</li>
+            <li>Simulated periodic ping with up / degraded / down status and latency</li>
+            <li>Per-rack contact (name, email, mobile) and a lab-level contact</li>
+            <li>One-click export to Excel with a Rack Contacts tab included</li>
+            <li>Email form that opens your mail app with the report subject pre-filled</li>
+          </ul>
+        </dd>
+        <dt>How it works</dt><dd>
+          <ul class="dd-list">
+            <li>3 simulated racks, 7 devices across Cisco, Palo Alto, Dell, HPE, Juniper and Aruba</li>
+            <li>Ping status refreshes automatically every 30 seconds</li>
+            <li>Every action and error is written to an activity log</li>
+            <li>Built to grow: the data model and API routes are structured for future features</li>
+          </ul>
+        </dd>
+        <dt>Result</dt><dd>In progress. Live on Vercel with a Neon PostgreSQL database. First deployed December 8, 2026.</dd>
+        <dt>Built with</dt><dd>
+          <ul class="dd-list">
+            <li><b>Kiro CLI</b> — an open-source, AWS-backed agentic coding tool. Free to use. Runs locally in your terminal and talks to AI models on your behalf. <a href="https://kiro.dev" target="_blank" rel="noopener">kiro.dev ↗</a></li>
+            <li><b>Model:</b> Auto (server-selected). Kiro routes each request to the best available model — Claude 3.5 Sonnet or Claude 3.7 Sonnet — based on the task. No RAG; Kiro reads your local codebase directly as context.</li>
+            <li><b>Stack:</b> Next.js 16 · TypeScript · Tailwind CSS 4 · Neon PostgreSQL (serverless) · xlsx for Excel export · Vercel</li>
+            <li><b>All device data is simulated.</b> No real network devices or IP addresses.</li>
+          </ul>
+        </dd>
+      </dl>
+      <div class="links">
+        <a class="btn primary" href="https://datacenter-rack-manager-7jdb.vercel.app/" target="_blank" rel="noopener">Try the demo ↗</a>
+        <a class="btn f-blue" href="https://github.com/sivanandco-ux/datacenter-rack-manager" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+      <p class="note">Portfolio concept. All racks, devices and contacts are fictional. Built entirely with Kiro CLI — no manual code written.</p>
+    </article>
+
     <article class="card" aria-labelledby="p0f">
       <div class="card-top"><span class="badge wip">Guide · in progress</span><span class="when">Reference · 2026</span></div>
       <h2 id="p0f">Keeping Enterprise Data Secure with AI</h2>
@@ -488,7 +535,7 @@
 
   <footer>
     <p><a href="https://www.linkedin.com/in/tarajagan">LinkedIn ↗</a></p>
-    <p>Each project was built with Claude Code.</p>
+    <p>Projects built with Claude Code and <a href="https://kiro.dev" target="_blank" rel="noopener">Kiro CLI ↗</a>.</p>
   </footer>
 </div>
 <script>
