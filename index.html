@@ -17,6 +17,13 @@
 <meta name="theme-color" content="#0d111b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0d111b" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2333408f'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='16' fill='white' text-anchor='middle'%3ETJ%3C/text%3E%3C/svg%3E">
+<script>
+// Remember the visitor's chosen view (cards or The Product Times).
+try { var v = new URLSearchParams(location.search).get('view');
+  if (v === 'cards') localStorage.setItem('tj_view', 'cards');
+  else if (!location.search && !location.hash && localStorage.getItem('tj_view') === 'news') location.replace('/news/');
+} catch (e) {}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
@@ -110,12 +117,26 @@
   .btn.f-blue:hover, .btn.f-purple:hover, .btn.f-teal:hover, .btn.f-orange:hover { filter: brightness(1.08); }
   .note { font-size: 13px; color: var(--subtle); margin: 14px 0 0; }
 
+  .viewbar { display: flex; justify-content: flex-end; align-items: center; gap: 10px; padding: 16px 0 0; font-size: 13px; font-weight: 600; color: var(--subtle); }
+  .switch { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+  .switch a { padding: 7px 14px; text-decoration: none; color: var(--muted); }
+  .switch a:hover { color: var(--fg); }
+  .switch a[aria-current="page"] { background: var(--accent); color: #14110a; }
+  header { padding-top: 40px; }
+
   footer { border-top: 1px solid var(--border); padding: 28px 0 56px; font-size: 14px; color: var(--muted); }
   footer p { margin: 0 0 6px; }
 </style>
 </head>
 <body>
 <div class="wrap">
+  <nav class="viewbar" aria-label="View">
+    <span>View:</span>
+    <div class="switch">
+      <a href="/?view=cards" aria-current="page" data-view="cards">Cards</a>
+      <a href="/news/" data-view="news">The Product Times</a>
+    </div>
+  </nav>
   <header>
     <p class="name">Tara Jagannathan</p>
     <p class="role">Product Executive · Enterprise Platforms &amp; Applied AI</p>

@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Product Times · Tara Jagannathan</title>
+<meta name="description" content="Tara Jagannathan's AI prototypes and shipped products, as a newspaper front page.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tj-product-decisions.vercel.app/news/">
+<meta property="og:title" content="The Product Times · Tara Jagannathan">
+<meta property="og:description" content="AI prototypes and shipped products, as a newspaper front page.">
+<meta property="og:image" content="https://tj-product-decisions.vercel.app/og.png">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f4efe4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2333408f'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='16' fill='white' text-anchor='middle'%3ETJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Playfair+Display:wght@700;800;900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Inter:wght@500;600;700&display=swap">
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #f4efe4; --paper-2: #ebe4d4; --ink: #1b1a17; --ink-2: #3d3a33; --muted: #6b665a;
+    --rule: #1b1a17; --rule-soft: #c9c0ab; --red: #a8201a; --blue: #1f3f8a;
+    --hd: "Playfair Display", Georgia, "Times New Roman", serif;
+    --body: "Source Serif 4", Georgia, serif;
+    --sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.5 var(--body); }
+  a { color: inherit; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+  .page { max-width: 1240px; margin: 0 auto; padding: 0 16px 48px; }
+
+  /* View switch */
+  .viewbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 0; font: 600 13px/1 var(--sans); color: var(--muted); }
+  .switch { display: inline-flex; border: 1px solid var(--ink); border-radius: 999px; overflow: hidden; }
+  .switch a { padding: 7px 14px; text-decoration: none; color: var(--ink); }
+  .switch a[aria-current="page"] { background: var(--ink); color: var(--paper); }
+  .viewbar .li { text-decoration: none; color: var(--ink); }
+  .viewbar .li:hover { text-decoration: underline; }
+
+  /* Masthead */
+  .mast { text-align: center; border-top: 4px double var(--rule); border-bottom: 1px solid var(--rule); padding: 18px 0 10px; }
+  .mast .ears { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; font: 600 12px/1.35 var(--sans); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .mast .ear { max-width: 200px; text-align: left; border: 1px solid var(--rule-soft); padding: 8px 10px; }
+  .mast .ear.r { text-align: right; }
+  .mast .ear b { color: var(--ink); display: block; }
+  .mast h1 { font-family: "UnifrakturMaguntia", var(--hd); font-weight: 400; font-size: clamp(44px, 9vw, 104px); line-height: 1; margin: 6px 0 4px; letter-spacing: .01em; }
+  .mast .motto { font-style: italic; color: var(--ink-2); margin: 0; font-size: 15px; }
+  .dateline { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-bottom: 3px double var(--rule); padding: 7px 0; font: 600 12px/1.4 var(--sans); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* Breaking bar */
+  .flash { display: flex; gap: 14px; align-items: baseline; border-bottom: 1px solid var(--rule); padding: 9px 0; font-size: 15px; }
+  .flash .tag { flex: none; font: 700 11px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; background: var(--red); color: #fff; padding: 5px 8px; }
+  .flash p { margin: 0; }
+  .flash a { font-weight: 600; text-decoration: none; }
+  .flash a:hover { text-decoration: underline; }
+  .flash .sep { color: var(--red); margin: 0 8px; }
+
+  /* Front page grid */
+  .front { display: grid; grid-template-columns: repeat(12, 1fr); }
+  .cell { padding: 18px 18px 20px; border-bottom: 1px solid var(--rule); position: relative; }
+  .cell + .cell { border-left: 1px solid var(--rule-soft); }
+  .left  { grid-column: span 3; padding-left: 0; }
+  .lead  { grid-column: span 6; }
+  .right { grid-column: span 3; padding-right: 0; }
+  .wide  { grid-column: span 8; padding-left: 0; }
+  .tall  { grid-column: span 4; padding-right: 0; }
+  .half  { grid-column: span 6; }
+  .half.l { padding-left: 0; border-left: 0; }
+  .half.r { padding-right: 0; }
+  .row-start { border-left: 0 !important; }
+
+  .section { font: 700 11px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--ink); border-bottom: 2px solid var(--ink); padding-bottom: 6px; margin: 0 0 12px; display: flex; justify-content: space-between; gap: 8px; }
+  .section span { color: var(--red); }
+
+  .story { position: relative; }
+  .story + .story { border-top: 1px solid var(--rule-soft); margin-top: 16px; padding-top: 16px; }
+  .kicker { font: 700 11px/1.2 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--red); margin: 0 0 6px; }
+  .story h2, .story h3 { font-family: var(--hd); font-weight: 800; line-height: 1.08; margin: 0 0 8px; letter-spacing: -.005em; }
+  .story h2 { font-size: clamp(30px, 3.6vw, 46px); font-weight: 900; }
+  .story h3 { font-size: 24px; }
+  .story.sm h3 { font-size: 20px; }
+  .story h2 a, .story h3 a { text-decoration: none; }
+  .story h2 a::after, .story h3 a::after { content: ""; position: absolute; inset: 0; }
+  .story:hover h2 a, .story:hover h3 a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .deck { font-style: italic; color: var(--ink-2); margin: 0 0 10px; font-size: 17px; }
+  .lead .deck { font-size: 20px; }
+  .byline { font: 600 11px/1.3 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+  .copy { margin: 0; color: var(--ink-2); font-size: 16px; }
+  .more { display: inline-block; margin-top: 8px; font: 700 12px/1 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--red); }
+
+  figure { margin: 0 0 10px; }
+  figure img { display: block; width: 100%; height: auto; border: 1px solid var(--ink); filter: grayscale(.85) contrast(1.05) sepia(.12); transition: filter .25s ease; background: var(--paper-2); }
+  .story:hover figure img, .story:focus-within figure img { filter: none; }
+  figcaption { font: 500 12px/1.35 var(--sans); color: var(--muted); margin-top: 5px; }
+  .crop-tall img { aspect-ratio: 4 / 5; object-fit: cover; object-position: left top; }
+  .crop-wide img { aspect-ratio: 16 / 10; object-fit: cover; object-position: center top; }
+
+  .horiz { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; align-items: start; }
+  .stamp { display: inline-block; font: 700 10px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; border: 1.5px solid currentColor; padding: 3px 6px; transform: rotate(-2deg); margin-left: 6px; vertical-align: 3px; color: var(--red); }
+  .stamp.blue { color: var(--blue); }
+
+  /* Ventures in brief */
+  .briefs { grid-column: 1 / -1; padding: 16px 0 6px; border-bottom: 3px double var(--rule); }
+  .briefs ul { list-style: none; margin: 0; padding: 0; }
+  .briefs li { position: relative; display: flex; gap: 12px; align-items: baseline; padding: 10px 0; border-top: 1px dotted var(--rule-soft); font-size: 17px; }
+  .briefs li:first-child { border-top: 0; }
+  .briefs .verdict { flex: none; width: 64px; font: 700 11px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; }
+  .v-pivot { color: #9a5b00; } .v-stay { color: #1f6b47; } .v-stop { color: var(--red); }
+  .briefs a { text-decoration: none; font-weight: 600; }
+  .briefs a::after { content: ""; position: absolute; inset: 0; }
+  .briefs li:hover a { text-decoration: underline; }
+  .briefs .what { color: var(--muted); font-style: italic; }
+
+  footer { padding: 18px 0 0; font: 500 13px/1.5 var(--sans); color: var(--muted); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+  /* Article dialog */
+  dialog { width: min(820px, calc(100vw - 24px)); max-height: calc(100vh - 32px); padding: 0; border: 1px solid var(--ink); background: var(--paper); color: var(--ink); box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+  dialog::backdrop { background: rgba(27, 26, 23, .55); }
+  .art { padding: 22px 28px 28px; }
+  .art-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 3px double var(--rule); padding-bottom: 8px; margin-bottom: 16px; font: 600 12px/1.3 var(--sans); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .art-top .mini { font-family: "UnifrakturMaguntia", var(--hd); text-transform: none; letter-spacing: 0; font-size: 22px; color: var(--ink); }
+  .x { font: 600 13px/1 var(--sans); background: var(--ink); color: var(--paper); border: 0; padding: 8px 12px; cursor: pointer; }
+  .art h2 { font-family: var(--hd); font-weight: 900; font-size: clamp(28px, 5vw, 42px); line-height: 1.06; margin: 4px 0 8px; }
+  .art .deck { font-size: 19px; }
+  .art .status { font: 600 12px/1.4 var(--sans); color: var(--muted); margin: 0 0 14px; }
+  .art .status b { color: var(--red); text-transform: uppercase; letter-spacing: .06em; }
+  .art figure img { filter: none; }
+  .art .body { columns: 2 260px; column-gap: 28px; column-rule: 1px solid var(--rule-soft); }
+  .art .blk { break-inside: avoid; margin: 0 0 14px; }
+  .art .blk h4 { font: 700 11px/1.2 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--red); margin: 0 0 4px; }
+  .art .blk div { font-size: 16px; color: var(--ink-2); }
+  .art .blk ul { margin: 4px 0 0; padding-left: 18px; }
+  .art .blk li { margin: 2px 0; }
+  .art .blk code { font-size: 14px; background: var(--paper-2); padding: 0 4px; }
+  .art .pull { font-family: var(--hd); font-weight: 700; font-size: 20px; line-height: 1.3; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); padding: 10px 0; margin: 4px 0 16px; }
+  .art .agents { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 8px; }
+  .art .agents li { border: 1px solid var(--rule-soft); padding: 8px 12px; font-size: 15px; display: grid; gap: 2px; }
+  .art .agents .agent-num { font: 700 11px/1.2 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .art .agents .agent-tag { font: 700 13px/1.2 var(--sans); color: var(--blue); }
+  .art .links { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--rule); }
+  .art .links a { font: 600 14px/1 var(--sans); text-decoration: none; border: 1px solid var(--ink); padding: 10px 14px; color: var(--ink); background: transparent; }
+  .art .links a:first-child { background: var(--ink); color: var(--paper); }
+  .art .links a:hover { background: var(--red); border-color: var(--red); color: #fff; }
+  .art .note { font: 500 12px/1.5 var(--sans); color: var(--muted); margin: 12px 0 0; }
+  .art .err { font-style: italic; color: var(--muted); }
+
+  @media (max-width: 1000px) {
+    .front { grid-template-columns: 1fr 1fr; }
+    .lead { grid-column: 1 / -1; order: -1; padding-left: 0; padding-right: 0; border-left: 0 !important; }
+    .left { grid-column: span 1; border-left: 0 !important; }
+    .right { grid-column: span 1; }
+    .wide, .tall, .half { grid-column: 1 / -1; padding-left: 0; padding-right: 0; border-left: 0 !important; }
+  }
+  @media (max-width: 640px) {
+    body { font-size: 16px; }
+    .front { grid-template-columns: 1fr; }
+    .left, .right { grid-column: 1 / -1; padding-left: 0; padding-right: 0; border-left: 0 !important; }
+    .horiz { grid-template-columns: 1fr; }
+    .mast .ears { display: none; }
+    .dateline { justify-content: center; text-align: center; }
+    .flash { flex-direction: column; gap: 6px; }
+    .art { padding: 16px 16px 22px; }
+    .briefs li { flex-direction: column; gap: 4px; }
+  }
+  @media (prefers-reduced-motion: reduce) { figure img { transition: none; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="viewbar" aria-label="View">
+    <a class="li" href="https://www.linkedin.com/in/tarajagan">Tara Jagannathan · LinkedIn ↗</a>
+    <div class="switch">
+      <a href="/?view=cards" data-view="cards">Cards</a>
+      <a href="/news/" aria-current="page" data-view="news">The Product Times</a>
+    </div>
+  </nav>
+
+  <header class="mast">
+    <div class="ears">
+      <div class="ear"><b>Cisco · Zoom</b>$100M ARR portfolio · BYOC in 100+ countries</div>
+      <h1>The Product Times</h1>
+      <div class="ear r"><b>Builder-Executive</b>Product Executive · Enterprise Platforms &amp; Applied AI</div>
+    </div>
+    <p class="motto">“Find the real problem. Decide where AI belongs. Prove it with real users. Scale, pivot or stop.”</p>
+  </header>
+  <div class="dateline">
+    <span id="today">Wednesday, December 9, 2026</span>
+    <span>AI Deployments: Shipped &amp; Prototypes</span>
+    <span>By Tara Jagannathan</span>
+  </div>
+
+  <div class="flash" role="region" aria-label="Latest">
+    <span class="tag">Latest</span>
+    <p><a href="#p-dcr">Data Center Rack Manager goes live, built entirely with Kiro CLI</a><span class="sep">◆</span><a href="#p0f">17 practices for keeping company data safe with AI</a><span class="sep">◆</span><a href="#p0e">AI Request Intake logs 17 requests from 10 departments</a></p>
+  </div>
+
+  <main class="front">
+    <!-- Row 1: Marketing (left) · AI deployment status (lead) · The Lab (right) -->
+    <section class="cell left" aria-label="Marketing and customers">
+      <p class="section">Marketing &amp; Customers</p>
+      <article class="story" data-id="p0b">
+        <p class="kicker">Analyst Relations</p>
+        <h3><a href="#p0b">AI Drafts the Analyst Brief. Rules Decide What Goes Out.</a></h3>
+        <figure class="crop-wide"><img src="img/analyst.jpg" alt="Analyst Brief Assistant drafting a questionnaire with sources" loading="lazy" width="960" height="600"></figure>
+        <p class="deck">20 analyst questions drafted and checked in under 2 minutes for about $0.35.</p>
+        <span class="more">Read more →</span>
+      </article>
+      <article class="story sm" data-id="p1">
+        <p class="kicker">Events</p>
+        <h3><a href="#p1">Webinar Questions Grouped; the Moderator Stays in Charge</a></h3>
+        <figure class="crop-wide"><img src="img/webinar.jpg" alt="Webinar Answer Desk moderator view with grouped questions" loading="lazy" width="960" height="600"></figure>
+        <p class="deck">Where AI should not act alone.</p>
+      </article>
+    </section>
+
+    <section class="cell lead" aria-label="AI deployment status">
+      <p class="section">AI Deployment Status <span>Lead story</span></p>
+      <article class="story" data-id="p0c">
+        <p class="kicker">AI Program Dashboard</p>
+        <h2><a href="#p0c">$99,100 in Unused AI Seats Found as Leaders Finally See What AI Delivers</a></h2>
+        <p class="byline">1,500 employees · 9 countries · 18 AI tools · fictional chip company</p>
+        <figure><img src="img/dashboard.jpg" alt="AI Program Dashboard showing usage, cost and recommendations per AI tool" width="960" height="600"></figure>
+        <p class="deck">One dashboard shows who uses each AI tool, what it costs, the hours it saves, and which unapproved tools Legal needs to see.</p>
+        <p class="copy">The AI suggests whether to expand, keep, fix or cut each tool. Leaders decide, and IT carries it out. Three tools were flagged to expand; checks flag any number the AI can't back up.</p>
+        <span class="more">Read the full story →</span>
+      </article>
+    </section>
+
+    <section class="cell right" aria-label="The Lab">
+      <p class="section">The Lab <span>New</span></p>
+      <article class="story" data-id="p-dcr">
+        <p class="kicker">Data Center <span class="stamp blue">Built with Kiro</span></p>
+        <h3><a href="#p-dcr">Lab Teams See Every Device in Every Rack at a Glance</a></h3>
+        <figure class="crop-tall"><img src="img/dcr.jpg" alt="Data Center Rack Manager showing device counts and rack inventory" width="960" height="600"></figure>
+        <p class="deck">Spreadsheets out. Live status, rack contacts and one-click Excel export in.</p>
+        <span class="more">Read more →</span>
+      </article>
+    </section>
+
+    <!-- Row 2: Employees (wide) · Assistants (tall) -->
+    <section class="cell wide row-start" aria-label="Employee AI requests">
+      <p class="section">Employees &amp; AI Requests</p>
+      <article class="story" data-id="p0e">
+        <div class="horiz">
+          <figure><img src="img/intake.jpg" alt="AI Request Intake dashboard with open requests by department" loading="lazy" width="960" height="600"></figure>
+          <div>
+            <p class="kicker">AI Request Intake</p>
+            <h3><a href="#p0e">One Front Door for Every AI Request: 17 Requests, 10 Departments</a></h3>
+            <p class="deck">Find the problem before picking the tool.</p>
+            <p class="copy">Employees describe the task in their own words. AI sums it up, suggests urgency, links duplicate requests and drafts the follow-up for a person to send.</p>
+            <span class="more">Read more →</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="cell tall" aria-label="Assistants">
+      <p class="section">Assistants</p>
+      <article class="story" data-id="p0d">
+        <p class="kicker">Prima Personal Assistant</p>
+        <h3><a href="#p0d">An Assistant That Checks Its Own Work Before You See It</a></h3>
+        <figure class="crop-wide"><img src="img/prima.jpg" alt="Prima Personal Assistant persona picker" loading="lazy" width="960" height="600"></figure>
+        <p class="deck">One AI drafts, a second AI checks, the employee decides. All 7 test requests passed; 4 mistakes were caught first.</p>
+        <span class="more">Read more →</span>
+      </article>
+    </section>
+
+    <!-- Row 3: Security · IT Operations -->
+    <section class="cell half l row-start" aria-label="Security">
+      <p class="section">Security &amp; Governance</p>
+      <article class="story" data-id="p0f">
+        <div class="horiz">
+          <figure><img src="img/secure.jpg" alt="Keeping data secure: Classify data first practice page" loading="lazy" width="960" height="600"></figure>
+          <div>
+            <p class="kicker">Guide</p>
+            <h3><a href="#p0f">17 Rules for Keeping Company Data Safe with AI</a></h3>
+            <p class="deck">Decide what data AI may touch before choosing the tool.</p>
+            <span class="more">Read more →</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="cell half r" aria-label="IT operations">
+      <p class="section">IT Operations</p>
+      <article class="story" data-id="p0">
+        <div class="horiz">
+          <figure><img src="img/vpn.jpg" alt="VPN Outage to Resolution simulation with network, service desk and incident lifecycle" loading="lazy" width="960" height="600"></figure>
+          <div>
+            <p class="kicker">VPN Outage to Resolution</p>
+            <h3><a href="#p0">40 Tickets, One Cause: Fix It Once</a></h3>
+            <p class="deck">A Monday-morning outage, first alert to closed incident, in a 1-minute demo.</p>
+            <span class="more">Read more →</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Row 4: Ventures in brief (single lines) -->
+    <section class="briefs" aria-label="Ventures in brief">
+      <p class="section">Ventures in Brief <span>Scale · Pivot · Stop</span></p>
+      <ul>
+        <li data-id="p2"><span class="verdict v-pivot">Pivot</span><a href="#p2">Sivan Cooks turns from marketplace to free planning tool</a><span class="what">Liability risk out; a calculator for aspiring home cooks in.</span></li>
+        <li data-id="p3"><span class="verdict v-stay">Stay</span><a href="#p3">Sivan Spices stays small on purpose as family takes the helm</a><span class="what">2,000+ units sold; ops tool built in a day for under $10.</span></li>
+        <li data-id="p4"><span class="verdict v-stop">Stop</span><a href="#p4">Sivan Properties winds down pilot after 6 closed deals</a><span class="what">Growth needed a dedicated local lead.</span></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <span>Projects built with Claude Code and Kiro CLI. All demo people and data are fictional.</span>
+    <span><a href="/?view=cards" data-view="cards">Switch to card view</a></span>
+  </footer>
+</div>
+
+<dialog id="art" aria-labelledby="art-h">
+  <div class="art">
+    <div class="art-top"><span class="mini">The Product Times</span><button class="x" type="button" id="close">Close ✕</button></div>
+    <p class="kicker" id="art-k"></p>
+    <h2 id="art-h"></h2>
+    <p class="deck" id="art-d"></p>
+    <p class="status" id="art-s"></p>
+    <figure id="art-f" hidden><img id="art-i" alt=""></figure>
+    <div id="art-b"></div>
+  </div>
+</dialog>
+
+<script>
+(function () {
+  // Remember the chosen view.
+  document.querySelectorAll('[data-view]').forEach(function (a) {
+    a.addEventListener('click', function () { try { localStorage.setItem('tj_view', a.dataset.view); } catch (e) {} });
+  });
+  try { localStorage.setItem('tj_view', 'news'); } catch (e) {}
+
+  try {
+    document.getElementById('today').textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  } catch (e) {}
+
+  // Card details come from the card view, so both views stay in sync.
+  var cards = null;
+  var loading = fetch('/', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (html) {
+    var doc = new DOMParser().parseFromString(html, 'text/html');
+    cards = {};
+    doc.querySelectorAll('article.card').forEach(function (a) { cards[a.getAttribute('aria-labelledby')] = a; });
+  }).catch(function () { cards = {}; });
+
+  var dlg = document.getElementById('art');
+  var $ = function (id) { return document.getElementById(id); };
+
+  function storyEl(id) { return document.querySelector('[data-id="' + id + '"]'); }
+
+  function render(id) {
+    var s = storyEl(id);
+    if (!s) return false;
+    var head = s.querySelector('h2 a, h3 a, a');
+    var kick = s.querySelector('.kicker');
+    var deck = s.querySelector('.deck, .what');
+    var img = s.querySelector('figure img');
+    $('art-k').textContent = kick ? kick.childNodes[0].textContent.trim() : (s.querySelector('.verdict') || {}).textContent || '';
+    $('art-h').textContent = head ? head.textContent : '';
+    $('art-d').textContent = deck ? deck.textContent : '';
+    if (img) { $('art-i').src = img.src; $('art-i').alt = img.alt; $('art-f').hidden = false; } else { $('art-f').hidden = true; }
+    $('art-s').textContent = '';
+    $('art-b').innerHTML = '<p class="err">Loading the full story…</p>';
+
+    loading.then(function () {
+      var c = cards && cards[id];
+      if (!c) { $('art-b').innerHTML = '<p class="err">Full details are on the <a href="/?view=cards#' + id + '">card view</a>.</p>'; return; }
+      var badge = c.querySelector('.badge'), when = c.querySelector('.when'), title = c.querySelector('h2');
+      $('art-s').innerHTML = '';
+      if (badge) { var b = document.createElement('b'); b.textContent = badge.textContent; $('art-s').appendChild(b); }
+      if (when) $('art-s').appendChild(document.createTextNode('  ·  ' + when.textContent));
+      if (title) $('art-s').appendChild(document.createTextNode('  ·  ' + title.textContent));
+
+      var out = document.createDocumentFragment();
+      c.querySelectorAll('.decision').forEach(function (p) {
+        var q = document.createElement('p'); q.className = 'pull'; q.textContent = p.textContent; out.appendChild(q);
+      });
+      var dl = c.querySelector('dl');
+      if (dl) {
+        var body = document.createElement('div'); body.className = 'body';
+        dl.querySelectorAll('dt').forEach(function (dt) {
+          var dd = dt.nextElementSibling;
+          var blk = document.createElement('div'); blk.className = 'blk';
+          var h = document.createElement('h4'); h.textContent = dt.textContent;
+          var d = document.createElement('div'); d.innerHTML = dd ? dd.innerHTML : '';
+          blk.appendChild(h); blk.appendChild(d); body.appendChild(blk);
+        });
+        out.appendChild(body);
+      }
+      var ag = c.querySelector('.agents'); if (ag) out.appendChild(ag.cloneNode(true));
+      var ln = c.querySelector('.links'); if (ln) out.appendChild(ln.cloneNode(true));
+      var nt = c.querySelector('.note'); if (nt) out.appendChild(nt.cloneNode(true));
+      $('art-b').innerHTML = ''; $('art-b').appendChild(out);
+    });
+    return true;
+  }
+
+  function sync() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    if (id && render(id)) {
+      if (!dlg.open) { dlg.showModal ? dlg.showModal() : dlg.setAttribute('open', ''); }
+      dlg.scrollTop = 0;
+    } else if (dlg.open) { dlg.close(); }
+  }
+  function close() {
+    if (location.hash) history.pushState('', document.title, location.pathname + location.search);
+    if (dlg.open) dlg.close();
+  }
+  $('close').addEventListener('click', close);
+  dlg.addEventListener('cancel', function (e) { e.preventDefault(); close(); });
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) close(); });
+  addEventListener('hashchange', sync);
+  addEventListener('popstate', sync);
+  sync();
+})();
+</script>
+<script>
+(function(){try{if(localStorage.getItem('tj_owner')==='1'){navigator.sendBeacon&&navigator.sendBeacon('/api/hit',JSON.stringify({me:1}));return;}}catch(e){}
+function send(o){try{var d=JSON.stringify(o);if(navigator.sendBeacon)navigator.sendBeacon('/api/hit',d);else fetch('/api/hit',{method:'POST',body:d,keepalive:true});}catch(e){}}
+var vid=Math.random().toString(36).slice(2)+Date.now().toString(36),t0=Date.now(),act=0,done=0,tz='',f=[],E=['scroll','pointermove','touchstart','keydown','click'];
+try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}
+if(navigator.webdriver)f.push('webdriver');if(/HeadlessChrome/.test(navigator.userAgent))f.push('headless');if(!navigator.languages||!navigator.languages.length)f.push('nolang');
+send({path:location.pathname,ref:document.referrer||'',vid:vid,tz:tz,f:f.join(',')});
+function secs(){return Math.round((Date.now()-t0)/1000);}
+function on(){act=1;E.forEach(function(e){removeEventListener(e,on,true);});}
+E.forEach(function(e){addEventListener(e,on,{capture:true,passive:true});});
+setTimeout(function(){if(act)send({ev:'end',vid:vid,secs:secs(),act:1});},20000);
+function bye(){if(done)return;var s=secs();if(!act&&s<2)return;done=1;send({ev:'end',vid:vid,secs:s,act:act});}
+addEventListener('pagehide',bye);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')bye();});
+})();
+</script>
+</body>
+</html>
