@@ -102,6 +102,22 @@
   .stamp { display: inline-block; font: 700 10px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; border: 1.5px solid currentColor; padding: 3px 6px; transform: rotate(-2deg); margin-left: 6px; vertical-align: 3px; color: var(--red); }
   .stamp.blue { color: var(--blue); }
 
+
+  /* Feature: Sivan Cooks marketplace */
+  .feature { grid-column: 1 / -1; padding: 18px 0; border-bottom: 3px double var(--rule); }
+  .feature .story h2 { font-size: clamp(28px, 3.4vw, 42px); }
+  .feature .deck { max-width: 760px; }
+  .sides { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-top: 14px; }
+  .side { padding: 0 18px; }
+  .side:first-child { padding-left: 0; }
+  .side + .side { border-left: 1px solid var(--rule-soft); padding-right: 0; }
+  .side h4 { font: 700 12px/1.2 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--ink); border-bottom: 1px solid var(--ink); padding-bottom: 5px; margin: 0 0 10px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+  .steps { margin: 6px 0 0; padding-left: 18px; font-size: 15px; color: var(--ink-2); }
+  .steps li { margin: 0 0 4px; }
+  @media (max-width: 1000px) { .sides { grid-template-columns: 1fr; } .side, .side + .side { padding: 0; border-left: 0; } .side + .side { margin-top: 18px; } }
+  @media (max-width: 640px) { .pair { grid-template-columns: 1fr; } }
+
   /* Ventures in brief */
   .briefs { grid-column: 1 / -1; padding: 16px 0 6px; border-bottom: 3px double var(--rule); }
   .briefs ul { list-style: none; margin: 0; padding: 0; }
@@ -299,11 +315,46 @@
       </article>
     </section>
 
+    <!-- Feature: Sivan Cooks two-sided marketplace -->
+    <section class="feature" aria-label="Sivan Cooks marketplace">
+      <p class="section">Marketplace <span>Pivot</span></p>
+      <article class="story" data-id="p2">
+        <p class="kicker">Sivan Cooks</p>
+        <h2><a href="#p2">Sivan Cooks Built a Two-Sided Marketplace</a></h2>
+        <p class="deck">Clients post what they crave and hire a home cook. Cooks sign up, show their dishes and get hired.</p>
+        <div class="sides">
+          <div class="side">
+            <h4>For clients</h4>
+            <figure><img src="img/cooks-cravings.jpg" alt="Community Cravings board listing open client requests by city" loading="lazy" width="960" height="645"><figcaption>Community Cravings: a public board of what clients want cooked.</figcaption></figure>
+            <div class="pair">
+              <figure><img src="img/cooks-hire.jpg" alt="Hire a Cook panel offering a form, voice description, or assistant conversation" loading="lazy" width="480" height="751"><figcaption>Hire a Cook: fill a form, describe it by voice, or talk to the assistant.</figcaption></figure>
+              <figure><img src="img/cooks-review.jpg" alt="Review and Confirm panel showing a sample client request" loading="lazy" width="480" height="751"><figcaption>Review &amp; Confirm before the request is posted.</figcaption></figure>
+            </div>
+          </div>
+          <div class="side">
+            <h4>For cooks</h4>
+            <figure><img src="img/cooks-directory.jpg" alt="Find a Home Cook directory with cook profiles, specialties, dish photos and rates" loading="lazy" width="960" height="653"><figcaption>Cook directory: specialties, dietary tags, dish photos and hourly rate.</figcaption></figure>
+            <div class="pair">
+              <figure><img src="img/cooks-signup.jpg" alt="Cook sign-up starts with email verification" loading="lazy" width="480" height="335"><figcaption>Sign-up starts with email verification.</figcaption></figure>
+              <div>
+                <ol class="steps">
+                  <li>Verify email, then build a profile</li>
+                  <li>Add specialties, dishes and rate</li>
+                  <li>See client cravings and express interest</li>
+                  <li>Message clients, with a "Report this conversation" link for safety</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </div>
+        <span class="more">Read more →</span>
+      </article>
+    </section>
+
     <!-- Row 4: Ventures in brief (single lines) -->
     <section class="briefs" aria-label="Ventures in brief">
-      <p class="section">Ventures in Brief <span>Scale · Pivot · Stop</span></p>
+      <p class="section">Ventures in Brief <span>Stay · Stop</span></p>
       <ul>
-        <li data-id="p2"><span class="verdict v-pivot">Pivot</span><a href="#p2">Sivan Cooks turns from marketplace to free planning tool</a><span class="what">Liability risk out; a calculator for aspiring home cooks in.</span></li>
         <li data-id="p3"><span class="verdict v-stay">Stay</span><a href="#p3">Sivan Spices stays small on purpose as family takes the helm</a><span class="what">2,000+ units sold; ops tool built in a day for under $10.</span></li>
         <li data-id="p4"><span class="verdict v-stop">Stop</span><a href="#p4">Sivan Properties winds down pilot after 6 closed deals</a><span class="what">Growth needed a dedicated local lead.</span></li>
       </ul>
