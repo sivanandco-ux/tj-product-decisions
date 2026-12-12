@@ -72,6 +72,10 @@ try { var v = new URLSearchParams(location.search).get('view');
 
   main { padding: 16px 0 40px; display: grid; gap: 20px; }
   .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 28px; }
+  .shot { display: block; margin: 14px 0 4px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--bg); }
+  .shot img { display: block; width: 100%; height: 200px; object-fit: cover; object-position: top center; transition: transform .25s ease; }
+  a.shot:hover img { transform: scale(1.02); }
+  @media (max-width: 640px) { .shot img { height: 160px; } }
   .card-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
   .badge { font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 999px; }
   .badge.wip { background: #d64545; color: #fff; font-weight: 700; }
@@ -153,6 +157,7 @@ try { var v = new URLSearchParams(location.search).get('view');
     <article class="card" aria-labelledby="p-dcr">
       <div class="card-top"><span class="badge wip">Prototype · in progress</span><span class="when">Concept · December 2026</span></div>
       <h2 id="p-dcr">Data Center Rack Manager</h2>
+      <a class="shot" href="https://datacenter-rack-manager-7jdb.vercel.app/" target="_blank" rel="noopener" aria-label="Open Data Center Rack Manager rack and device list"><img src="/news/img/dcr.jpg" alt="Data Center Rack Manager rack and device list" loading="lazy" width="960" height="600"></a>
       <p class="decision">Track every network device in every rack, at a glance.</p>
       <dl>
         <dt>Problem</dt><dd>Data center teams lose track of what is installed where.
@@ -201,6 +206,7 @@ try { var v = new URLSearchParams(location.search).get('view');
     <article class="card" aria-labelledby="p0f">
       <div class="card-top"><span class="badge wip">Guide · in progress</span><span class="when">Reference · 2026</span></div>
       <h2 id="p0f">Keeping Enterprise Data Secure with AI</h2>
+      <a class="shot" href="/ai-architecture/#secure" aria-label="Open Keeping data secure practice page"><img src="/news/img/secure.jpg" alt="Keeping data secure practice page" loading="lazy" width="960" height="600"></a>
       <p class="decision">Decide what data AI may touch before choosing the tool.</p>
       <dl>
         <dt>Problem</dt><dd>Teams want AI tools to save time, but company data can leak along the way.
@@ -237,6 +243,7 @@ try { var v = new URLSearchParams(location.search).get('view');
     <article class="card" aria-labelledby="p0e">
       <div class="card-top"><span class="badge wip">Prototype · in progress</span><span class="when">Concept · 2026</span></div>
       <h2 id="p0e">AI Request Intake</h2>
+      <a class="shot" href="/ai-intake/" aria-label="Open AI Request Intake dashboard"><img src="/news/img/intake.jpg" alt="AI Request Intake dashboard" loading="lazy" width="960" height="600"></a>
       <p class="decision">Find the problem before picking the tool.</p>
       <dl>
         <dt>Problem</dt><dd>Employees know which tasks eat their time, but the AI team rarely hears about them.
@@ -290,6 +297,7 @@ try { var v = new URLSearchParams(location.search).get('view');
     <article class="card" aria-labelledby="p0d">
       <div class="card-top"><span class="badge wip">Prototype · in progress</span><span class="when">Concept · 2026</span></div>
       <h2 id="p0d">Prima Personal Assistant</h2>
+      <a class="shot" href="https://prima-assistant.vercel.app/" target="_blank" rel="noopener" aria-label="Open Prima Personal Assistant persona picker"><img src="/news/img/prima.jpg" alt="Prima Personal Assistant persona picker" loading="lazy" width="960" height="600"></a>
       <dl>
         <dt>Problem</dt><dd>Employees are short on headspace, not information.
           <ul class="dd-list">
@@ -342,6 +350,7 @@ try { var v = new URLSearchParams(location.search).get('view');
     <article class="card" aria-labelledby="p0c">
       <div class="card-top"><span class="badge wip">Prototype · in progress</span><span class="when">Concept · 2026</span></div>
       <h2 id="p0c">AI Program Dashboard</h2>
+      <a class="shot" href="https://ai-program-dashboard.vercel.app/" target="_blank" rel="noopener" aria-label="Open AI Program Dashboard overview"><img src="/news/img/dashboard.jpg" alt="AI Program Dashboard overview" loading="lazy" width="960" height="600"></a>
       <p class="decision">AI Tools Usage</p>
       <dl>
         <dt>Problem</dt><dd>Companies add AI tools faster than they can tell what works.
@@ -394,6 +403,7 @@ try { var v = new URLSearchParams(location.search).get('view');
     <article class="card" aria-labelledby="p0b">
       <div class="card-top"><span class="badge wip">Prototype · in progress</span><span class="when">Concept · 2026</span></div>
       <h2 id="p0b">Analyst Brief Assistant</h2>
+      <a class="shot" href="https://analyst-brief-assistant.vercel.app/brief" target="_blank" rel="noopener" aria-label="Open Analyst Brief Assistant questionnaire draft"><img src="/news/img/analyst.jpg" alt="Analyst Brief Assistant questionnaire draft" loading="lazy" width="960" height="600"></a>
       <p class="decision">AI drafts it, rules decide what can go out.</p>
       <dl>
         <dt>Problem</dt><dd>Analyst reports shape which vendors buyers shortlist.
@@ -443,6 +453,7 @@ try { var v = new URLSearchParams(location.search).get('view');
     <article class="card" aria-labelledby="p0">
       <div class="card-top"><span class="badge wip">Prototype · in progress</span><span class="when">Concept · 2026</span></div>
       <h2 id="p0">VPN Outage to Resolution</h2>
+      <a class="shot" href="/vpn-outage/" aria-label="Open VPN Outage to Resolution simulation"><img src="/news/img/vpn.jpg" alt="VPN Outage to Resolution simulation" loading="lazy" width="960" height="600"></a>
       <p class="decision">Fix the cause, not each ticket.</p>
       <dl>
         <dt>Problem</dt><dd>
@@ -485,6 +496,7 @@ try { var v = new URLSearchParams(location.search).get('view');
     <article class="card" aria-labelledby="p1">
       <div class="card-top"><span class="badge proto">Prototype</span><span class="when">Concept · 2026</span></div>
       <h2 id="p1">Webinar Answer Desk</h2>
+      <a class="shot" href="https://live-qa-copilot.vercel.app" target="_blank" rel="noopener" aria-label="Open Webinar Answer Desk moderator view"><img src="/news/img/webinar.jpg" alt="Webinar Answer Desk moderator view" loading="lazy" width="960" height="600"></a>
       <p class="decision">Where AI should not act alone.</p>
       <dl>
         <dt>Problem</dt><dd>Webinars bring the best customer questions, but:
@@ -527,6 +539,7 @@ try { var v = new URLSearchParams(location.search).get('view');
     <article class="card" aria-labelledby="p2">
       <div class="card-top"><span class="badge pivot">Pivot</span><span class="when">Sivan Cooks · 2026</span></div>
       <h2 id="p2">Sivan Cooks</h2>
+      <a class="shot" href="/news/#p2" aria-label="Open Sivan Cooks marketplace cook directory"><img src="/news/img/cooks-directory.jpg" alt="Sivan Cooks marketplace cook directory" loading="lazy" width="960" height="600"></a>
       <p class="decision">From marketplace to planning tool.</p>
       <dl>
         <dt>Problem</dt><dd>Matching clients with home cooks made the platform liable for possibly unpermitted food sales, even with vetting.</dd>
@@ -560,6 +573,7 @@ try { var v = new URLSearchParams(location.search).get('view');
     <article class="card" aria-labelledby="p3">
       <div class="card-top"><span class="badge stay">Family-owned venture</span><span class="when">Sivan Spices · 2026</span></div>
       <h2 id="p3">Sivan Spices &amp; Sivan Ops</h2>
+      <a class="shot" href="https://sivanspices.com" target="_blank" rel="noopener" aria-label="Open Sivan Spices home page"><img src="/news/img/spices.jpg" alt="Sivan Spices home page" loading="lazy" width="960" height="600"></a>
       <p class="decision">Grow sustainably, not with outside money.</p>
       <dl>
         <dt>Problem</dt><dd>
@@ -596,6 +610,7 @@ try { var v = new URLSearchParams(location.search).get('view');
     <article class="card" aria-labelledby="p4">
       <div class="card-top"><span class="badge stop">Stop</span><span class="when">Sivan Properties · 2024–2025</span></div>
       <h2 id="p4">Sivan Properties</h2>
+      <a class="shot" href="https://sivanproperties.vercel.app/listings/cmtrx1zpz000004jzcdpgeugl" target="_blank" rel="noopener" aria-label="Open Sivan Properties sample listing"><img src="/news/img/properties.jpg" alt="Sivan Properties sample listing" loading="lazy" width="960" height="600"></a>
       <p class="decision">Wind down the pilot.</p>
       <dl>
         <dt>Problem</dt><dd>6 sales and rentals closed through referral realtors. But growth depended on:
