@@ -228,34 +228,41 @@ try { var v = new URLSearchParams(location.search).get('view');
 
     <article class="card" aria-labelledby="p0f">
       <div class="card-top"><span class="badge wip">Guide · in progress</span><span class="when">Reference · 2026</span></div>
-      <h2 id="p0f">Keeping Enterprise Data Secure with AI</h2>
+      <h2 id="p0f">Securing AI Agents: 8 Controls</h2>
       <div class="carousel" data-carousel aria-roledescription="carousel" aria-label="Screenshots">
         <div class="track" tabindex="0">
-          <figure class="slide"><a href="/ai-architecture/#secure"><img src="/news/img/c/sec-arch.jpg" alt="Where security fits: the five layers of the AI reference architecture" loading="lazy" width="960" height="600"></a><figcaption>Where security fits: the five layers of the AI reference architecture</figcaption></figure>
-          <figure class="slide"><a href="/ai-architecture/#secure"><img src="/news/img/c/sec-classify.jpg" alt="Each practice explained: what it means and why it matters" loading="lazy" width="960" height="600"></a><figcaption>Each practice explained: what it means and why it matters</figcaption></figure>
-          <figure class="slide"><a href="/ai-architecture/#secure"><img src="/news/img/c/sec-mask.jpg" alt="Good practice vs. common mistake, with examples for each team" loading="lazy" width="960" height="600"></a><figcaption>Good practice vs. common mistake, with examples for each team</figcaption></figure>
+          <figure class="slide"><a href="/ai-architecture/secure/"><img src="/news/img/c/sec8-overview.jpg" alt="One request, eight checkpoints, all in one AI gateway" loading="lazy" width="960" height="600"></a><figcaption>One request, eight checkpoints, all in one AI gateway</figcaption></figure>
+          <figure class="slide"><a href="/ai-architecture/secure/#authorization"><img src="/news/img/c/sec8-authz.jpg" alt="Authorization: Jordan sees 12 of 240 accounts, not all of them" loading="lazy" width="960" height="600"></a><figcaption>Authorization: Jordan sees 12 of 240 accounts, not all of them</figcaption></figure>
+          <figure class="slide"><a href="/ai-architecture/secure/#prompt-injection"><img src="/news/img/c/sec8-inject.jpg" alt="Prompt injection: a hidden instruction in a contract is treated as text" loading="lazy" width="960" height="600"></a><figcaption>Prompt injection: a hidden instruction in a contract is treated as text</figcaption></figure>
+          <figure class="slide"><a href="/ai-architecture/secure/#human-approval"><img src="/news/img/c/sec8-human.jpg" alt="Human approval: Atlas drafts, Jordan checks and clicks Send" loading="lazy" width="960" height="600"></a><figcaption>Human approval: Atlas drafts, Jordan checks and clicks Send</figcaption></figure>
+          <figure class="slide"><a href="/ai-architecture/"><img src="/news/img/c/sec-arch.jpg" alt="Where it fits in the AI reference architecture" loading="lazy" width="960" height="600"></a><figcaption>Where it fits in the AI reference architecture</figcaption></figure>
         </div>
         <button class="nav prev" type="button" aria-label="Previous screenshot">‹</button><button class="nav next" type="button" aria-label="Next screenshot">›</button>
         <div class="dots" aria-hidden="true"></div>
       </div>
-      <p class="decision">Decide what data AI may touch before choosing the tool.</p>
+      <p class="decision">One request, eight checkpoints.</p>
       <dl>
-        <dt>Problem</dt><dd>Teams want AI tools to save time, but company data can leak along the way.
+        <dt>Problem</dt><dd>AI agents read files, call tools and send email for people.
           <ul class="dd-list">
-            <li>Sensitive files get connected without labels</li>
-            <li>People paste private details into free tools</li>
-            <li>No one can say what data went where</li>
+            <li>One trick or mistake can leak company data</li>
+            <li>Security advice is long and hard to act on</li>
           </ul>
         </dd>
-        <dt>Solution</dt><dd>17 practices in 5 groups: data, vendors and models, access, visibility, and people and process.
+        <dt>Solution</dt><dd>8 controls, shown through one request at a fictional company:
           <ul class="dd-list">
-            <li>Each practice opens its own page</li>
-            <li>What it means, why it matters, good practice and common mistake</li>
-            <li>Examples for HR, Finance, Legal, Sales, Marketing and Support</li>
-            <li>Owner, first steps and how to measure</li>
+            <li>Authentication, authorization and agent identity</li>
+            <li>Guardrails and prompt-injection defenses</li>
+            <li>Data privacy, sandboxing and human approval</li>
           </ul>
         </dd>
-        <dt>Result</dt><dd>In progress. Part of a plain-language reference architecture for bringing AI into a company.</dd>
+        <dt>How it works</dt><dd>
+          <ul class="dd-list">
+            <li>Hover or tap a control to bring it forward</li>
+            <li>Each shows what happens at NorthDay, what goes wrong without it, how it works, and a telephony comparison</li>
+            <li>Known attacks re-run on every change to prove the controls still work</li>
+          </ul>
+        </dd>
+        <dt>Result</dt><dd>In progress. Being built out one control at a time.</dd>
         <dt>Built with</dt><dd>
           <ul class="dd-list">
             <li><b>Claude Code</b> — Anthropic's agentic coding tool, run in the terminal.</li>
@@ -265,7 +272,7 @@ try { var v = new URLSearchParams(location.search).get('view');
         </dd>
       </dl>
       <div class="links">
-        <a class="btn primary" href="/ai-architecture/#secure">See the practices</a>
+        <a class="btn primary" href="/ai-architecture/secure/">See the 8 controls</a>
         <a class="btn f-blue" href="/ai-architecture/">Reference architecture</a>
       </div>
       <p class="note">General guidance with fictional examples. Not legal or security advice for any specific company.</p>
