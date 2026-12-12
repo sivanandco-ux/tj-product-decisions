@@ -72,10 +72,21 @@ try { var v = new URLSearchParams(location.search).get('view');
 
   main { padding: 16px 0 40px; display: grid; gap: 20px; }
   .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 28px; }
-  .shot { display: block; margin: 14px 0 4px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--bg); }
-  .shot img { display: block; width: 100%; height: 200px; object-fit: cover; object-position: top center; transition: transform .25s ease; }
-  a.shot:hover img { transform: scale(1.02); }
-  @media (max-width: 640px) { .shot img { height: 160px; } }
+  .carousel { position: relative; margin: 14px 0 4px; }
+  .track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); }
+  .track::-webkit-scrollbar { display: none; }
+  .slide { flex: 0 0 100%; margin: 0; scroll-snap-align: start; }
+  .slide a { display: block; }
+  .slide img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: top center; }
+  .slide.fit img { object-fit: contain; background: #fff; }
+  .slide figcaption { font-size: 13.5px; color: var(--muted); padding: 8px 12px 10px; border-top: 1px solid var(--border); min-height: 2.6em; }
+  .nav { position: absolute; top: calc(50% - 34px); transform: translateY(-50%); width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--fg); font-size: 22px; line-height: 1; cursor: pointer; opacity: .92; display: grid; place-items: center; padding: 0 0 3px; }
+  .nav:hover { opacity: 1; border-color: var(--accent); }
+  .nav[disabled] { opacity: .3; cursor: default; }
+  .prev { left: 8px; } .next { right: 8px; }
+  .dots { display: flex; justify-content: center; gap: 6px; margin-top: 8px; }
+  .dots button { width: 8px; height: 8px; border-radius: 50%; border: 0; padding: 0; background: var(--border); cursor: pointer; }
+  .dots button[aria-current="true"] { background: var(--accent); }
   .card-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
   .badge { font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 999px; }
   .badge.wip { background: #d64545; color: #fff; font-weight: 700; }
@@ -157,7 +168,14 @@ try { var v = new URLSearchParams(location.search).get('view');
     <article class="card" aria-labelledby="p-dcr">
       <div class="card-top"><span class="badge wip">Prototype · in progress</span><span class="when">Concept · December 2026</span></div>
       <h2 id="p-dcr">Data Center Rack Manager</h2>
-      <a class="shot" href="https://datacenter-rack-manager-7jdb.vercel.app/" target="_blank" rel="noopener" aria-label="Open Data Center Rack Manager rack and device list"><img src="/news/img/dcr.jpg" alt="Data Center Rack Manager rack and device list" loading="lazy" width="960" height="600"></a>
+      <div class="carousel" data-carousel aria-roledescription="carousel" aria-label="Screenshots">
+        <div class="track" tabindex="0">
+          <figure class="slide"><a href="https://datacenter-rack-manager-7jdb.vercel.app/" target="_blank" rel="noopener"><img src="/news/img/c/dcr-1.jpg" alt="Status at a glance: 46 devices, how many are online, degraded or offline" loading="lazy" width="960" height="600"></a><figcaption>Status at a glance: 46 devices, how many are online, degraded or offline</figcaption></figure>
+          <figure class="slide"><a href="https://datacenter-rack-manager-7jdb.vercel.app/" target="_blank" rel="noopener"><img src="/news/img/c/dcr-2.jpg" alt="Every device with IP, serial number, firmware and live ping status" loading="lazy" width="960" height="600"></a><figcaption>Every device with IP, serial number, firmware and live ping status</figcaption></figure>
+        </div>
+        <button class="nav prev" type="button" aria-label="Previous screenshot">‹</button><button class="nav next" type="button" aria-label="Next screenshot">›</button>
+        <div class="dots" aria-hidden="true"></div>
+      </div>
       <p class="decision">Track every network device in every rack, at a glance.</p>
       <dl>
         <dt>Problem</dt><dd>Data center teams lose track of what is installed where.
@@ -206,7 +224,15 @@ try { var v = new URLSearchParams(location.search).get('view');
     <article class="card" aria-labelledby="p0f">
       <div class="card-top"><span class="badge wip">Guide · in progress</span><span class="when">Reference · 2026</span></div>
       <h2 id="p0f">Keeping Enterprise Data Secure with AI</h2>
-      <a class="shot" href="/ai-architecture/#secure" aria-label="Open Keeping data secure practice page"><img src="/news/img/secure.jpg" alt="Keeping data secure practice page" loading="lazy" width="960" height="600"></a>
+      <div class="carousel" data-carousel aria-roledescription="carousel" aria-label="Screenshots">
+        <div class="track" tabindex="0">
+          <figure class="slide"><a href="/ai-architecture/#secure"><img src="/news/img/c/sec-arch.jpg" alt="Where security fits: the five layers of the AI reference architecture" loading="lazy" width="960" height="600"></a><figcaption>Where security fits: the five layers of the AI reference architecture</figcaption></figure>
+          <figure class="slide"><a href="/ai-architecture/#secure"><img src="/news/img/c/sec-classify.jpg" alt="Each practice explained: what it means and why it matters" loading="lazy" width="960" height="600"></a><figcaption>Each practice explained: what it means and why it matters</figcaption></figure>
+          <figure class="slide"><a href="/ai-architecture/#secure"><img src="/news/img/c/sec-mask.jpg" alt="Good practice vs. common mistake, with examples for each team" loading="lazy" width="960" height="600"></a><figcaption>Good practice vs. common mistake, with examples for each team</figcaption></figure>
+        </div>
+        <button class="nav prev" type="button" aria-label="Previous screenshot">‹</button><button class="nav next" type="button" aria-label="Next screenshot">›</button>
+        <div class="dots" aria-hidden="true"></div>
+      </div>
       <p class="decision">Decide what data AI may touch before choosing the tool.</p>
       <dl>
         <dt>Problem</dt><dd>Teams want AI tools to save time, but company data can leak along the way.
@@ -243,7 +269,15 @@ try { var v = new URLSearchParams(location.search).get('view');
     <article class="card" aria-labelledby="p0e">
       <div class="card-top"><span class="badge wip">Prototype · in progress</span><span class="when">Concept · 2026</span></div>
       <h2 id="p0e">AI Request Intake</h2>
-      <a class="shot" href="/ai-intake/" aria-label="Open AI Request Intake dashboard"><img src="/news/img/intake.jpg" alt="AI Request Intake dashboard" loading="lazy" width="960" height="600"></a>
+      <div class="carousel" data-carousel aria-roledescription="carousel" aria-label="Screenshots">
+        <div class="track" tabindex="0">
+          <figure class="slide"><a href="/ai-intake/"><img src="/news/img/c/int-form.jpg" alt="Employees describe the task in their own words" loading="lazy" width="960" height="600"></a><figcaption>Employees describe the task in their own words</figcaption></figure>
+          <figure class="slide"><a href="/ai-intake/"><img src="/news/img/c/int-dash.jpg" alt="Open requests by department, at a glance" loading="lazy" width="960" height="600"></a><figcaption>Open requests by department, at a glance</figcaption></figure>
+          <figure class="slide"><a href="/ai-intake/"><img src="/news/img/c/int-log.jpg" alt="Every submission, error and AI draft is logged" loading="lazy" width="960" height="600"></a><figcaption>Every submission, error and AI draft is logged</figcaption></figure>
+        </div>
+        <button class="nav prev" type="button" aria-label="Previous screenshot">‹</button><button class="nav next" type="button" aria-label="Next screenshot">›</button>
+        <div class="dots" aria-hidden="true"></div>
+      </div>
       <p class="decision">Find the problem before picking the tool.</p>
       <dl>
         <dt>Problem</dt><dd>Employees know which tasks eat their time, but the AI team rarely hears about them.
@@ -297,7 +331,16 @@ try { var v = new URLSearchParams(location.search).get('view');
     <article class="card" aria-labelledby="p0d">
       <div class="card-top"><span class="badge wip">Prototype · in progress</span><span class="when">Concept · 2026</span></div>
       <h2 id="p0d">Prima Personal Assistant</h2>
-      <a class="shot" href="https://prima-assistant.vercel.app/" target="_blank" rel="noopener" aria-label="Open Prima Personal Assistant persona picker"><img src="/news/img/prima.jpg" alt="Prima Personal Assistant persona picker" loading="lazy" width="960" height="600"></a>
+      <div class="carousel" data-carousel aria-roledescription="carousel" aria-label="Screenshots">
+        <div class="track" tabindex="0">
+          <figure class="slide"><a href="https://prima-assistant.vercel.app/" target="_blank" rel="noopener"><img src="/news/img/c/pr-visual.jpg" alt="Rachel&#x27;s morning: what needs her today, already checked" loading="lazy" width="960" height="600"></a><figcaption>Rachel&#x27;s morning: what needs her today, already checked</figcaption></figure>
+          <figure class="slide"><a href="https://prima-assistant.vercel.app/" target="_blank" rel="noopener"><img src="/news/img/c/pr-tested.jpg" alt="7 test requests: 4 mistakes caught before she saw them" loading="lazy" width="960" height="600"></a><figcaption>7 test requests: 4 mistakes caught before she saw them</figcaption></figure>
+          <figure class="slide"><a href="https://prima-assistant.vercel.app/" target="_blank" rel="noopener"><img src="/news/img/c/pr-design.jpg" alt="System design: the shared platform every role runs on" loading="lazy" width="960" height="600"></a><figcaption>System design: the shared platform every role runs on</figcaption></figure>
+          <figure class="slide"><a href="https://prima-assistant.vercel.app/" target="_blank" rel="noopener"><img src="/news/img/c/pr-cost.jpg" alt="Cost: about 12¢ per question, with a calculator for 500 people" loading="lazy" width="960" height="600"></a><figcaption>Cost: about 12¢ per question, with a calculator for 500 people</figcaption></figure>
+        </div>
+        <button class="nav prev" type="button" aria-label="Previous screenshot">‹</button><button class="nav next" type="button" aria-label="Next screenshot">›</button>
+        <div class="dots" aria-hidden="true"></div>
+      </div>
       <dl>
         <dt>Problem</dt><dd>Employees are short on headspace, not information.
           <ul class="dd-list">
@@ -350,7 +393,16 @@ try { var v = new URLSearchParams(location.search).get('view');
     <article class="card" aria-labelledby="p0c">
       <div class="card-top"><span class="badge wip">Prototype · in progress</span><span class="when">Concept · 2026</span></div>
       <h2 id="p0c">AI Program Dashboard</h2>
-      <a class="shot" href="https://ai-program-dashboard.vercel.app/" target="_blank" rel="noopener" aria-label="Open AI Program Dashboard overview"><img src="/news/img/dashboard.jpg" alt="AI Program Dashboard overview" loading="lazy" width="960" height="600"></a>
+      <div class="carousel" data-carousel aria-roledescription="carousel" aria-label="Screenshots">
+        <div class="track" tabindex="0">
+          <figure class="slide"><a href="https://ai-program-dashboard.vercel.app/" target="_blank" rel="noopener"><img src="/news/img/c/db-home.jpg" alt="Is our AI paying off? Spend, adoption, rating and hours saved" loading="lazy" width="960" height="600"></a><figcaption>Is our AI paying off? Spend, adoption, rating and hours saved</figcaption></figure>
+          <figure class="slide"><a href="https://ai-program-dashboard.vercel.app/" target="_blank" rel="noopener"><img src="/news/img/c/db-decisions.jpg" alt="Expand, keep, fix or cut: leaders approve each call" loading="lazy" width="960" height="600"></a><figcaption>Expand, keep, fix or cut: leaders approve each call</figcaption></figure>
+          <figure class="slide"><a href="https://ai-program-dashboard.vercel.app/" target="_blank" rel="noopener"><img src="/news/img/c/db-shadow.jpg" alt="Unapproved AI that Legal needs to see" loading="lazy" width="960" height="600"></a><figcaption>Unapproved AI that Legal needs to see</figcaption></figure>
+          <figure class="slide"><a href="https://ai-program-dashboard.vercel.app/" target="_blank" rel="noopener"><img src="/news/img/c/db-subs.jpg" alt="Every AI subscription, its cost and when it renews" loading="lazy" width="960" height="600"></a><figcaption>Every AI subscription, its cost and when it renews</figcaption></figure>
+        </div>
+        <button class="nav prev" type="button" aria-label="Previous screenshot">‹</button><button class="nav next" type="button" aria-label="Next screenshot">›</button>
+        <div class="dots" aria-hidden="true"></div>
+      </div>
       <p class="decision">AI Tools Usage</p>
       <dl>
         <dt>Problem</dt><dd>Companies add AI tools faster than they can tell what works.
@@ -403,7 +455,14 @@ try { var v = new URLSearchParams(location.search).get('view');
     <article class="card" aria-labelledby="p0b">
       <div class="card-top"><span class="badge wip">Prototype · in progress</span><span class="when">Concept · 2026</span></div>
       <h2 id="p0b">Analyst Brief Assistant</h2>
-      <a class="shot" href="https://analyst-brief-assistant.vercel.app/brief" target="_blank" rel="noopener" aria-label="Open Analyst Brief Assistant questionnaire draft"><img src="/news/img/analyst.jpg" alt="Analyst Brief Assistant questionnaire draft" loading="lazy" width="960" height="600"></a>
+      <div class="carousel" data-carousel aria-roledescription="carousel" aria-label="Screenshots">
+        <div class="track" tabindex="0">
+          <figure class="slide"><a href="https://analyst-brief-assistant.vercel.app/brief" target="_blank" rel="noopener"><img src="/news/img/c/ab-brief.jpg" alt="The analyst asks 20 questions; AI drafts, every sentence is checked" loading="lazy" width="960" height="600"></a><figcaption>The analyst asks 20 questions; AI drafts, every sentence is checked</figcaption></figure>
+          <figure class="slide"><a href="https://analyst-brief-assistant.vercel.app/brief" target="_blank" rel="noopener"><img src="/news/img/c/ab-search.jpg" alt="Work search: each person sees only what they&#x27;re allowed to" loading="lazy" width="960" height="600"></a><figcaption>Work search: each person sees only what they&#x27;re allowed to</figcaption></figure>
+        </div>
+        <button class="nav prev" type="button" aria-label="Previous screenshot">‹</button><button class="nav next" type="button" aria-label="Next screenshot">›</button>
+        <div class="dots" aria-hidden="true"></div>
+      </div>
       <p class="decision">AI drafts it, rules decide what can go out.</p>
       <dl>
         <dt>Problem</dt><dd>Analyst reports shape which vendors buyers shortlist.
@@ -453,7 +512,14 @@ try { var v = new URLSearchParams(location.search).get('view');
     <article class="card" aria-labelledby="p0">
       <div class="card-top"><span class="badge wip">Prototype · in progress</span><span class="when">Concept · 2026</span></div>
       <h2 id="p0">VPN Outage to Resolution</h2>
-      <a class="shot" href="/vpn-outage/" aria-label="Open VPN Outage to Resolution simulation"><img src="/news/img/vpn.jpg" alt="VPN Outage to Resolution simulation" loading="lazy" width="960" height="600"></a>
+      <div class="carousel" data-carousel aria-roledescription="carousel" aria-label="Screenshots">
+        <div class="track" tabindex="0">
+          <figure class="slide"><a href="/vpn-outage/"><img src="/news/img/c/vpn-1.jpg" alt="Pick the agent&#x27;s confidence, then watch the Monday outage play out" loading="lazy" width="960" height="600"></a><figcaption>Pick the agent&#x27;s confidence, then watch the Monday outage play out</figcaption></figure>
+          <figure class="slide"><a href="/vpn-outage/"><img src="/news/img/c/vpn-2.jpg" alt="Network, service desk and incident lifecycle side by side" loading="lazy" width="960" height="600"></a><figcaption>Network, service desk and incident lifecycle side by side</figcaption></figure>
+        </div>
+        <button class="nav prev" type="button" aria-label="Previous screenshot">‹</button><button class="nav next" type="button" aria-label="Next screenshot">›</button>
+        <div class="dots" aria-hidden="true"></div>
+      </div>
       <p class="decision">Fix the cause, not each ticket.</p>
       <dl>
         <dt>Problem</dt><dd>
@@ -496,7 +562,14 @@ try { var v = new URLSearchParams(location.search).get('view');
     <article class="card" aria-labelledby="p1">
       <div class="card-top"><span class="badge proto">Prototype</span><span class="when">Concept · 2026</span></div>
       <h2 id="p1">Webinar Answer Desk</h2>
-      <a class="shot" href="https://live-qa-copilot.vercel.app" target="_blank" rel="noopener" aria-label="Open Webinar Answer Desk moderator view"><img src="/news/img/webinar.jpg" alt="Webinar Answer Desk moderator view" loading="lazy" width="960" height="600"></a>
+      <div class="carousel" data-carousel aria-roledescription="carousel" aria-label="Screenshots">
+        <div class="track" tabindex="0">
+          <figure class="slide"><a href="https://live-qa-copilot.vercel.app" target="_blank" rel="noopener"><img src="/news/img/c/lq-home.jpg" alt="14 similar questions merged into one; the moderator approves" loading="lazy" width="960" height="600"></a><figcaption>14 similar questions merged into one; the moderator approves</figcaption></figure>
+          <figure class="slide"><a href="https://live-qa-copilot.vercel.app" target="_blank" rel="noopener"><img src="/news/img/c/lq-dash.jpg" alt="After the webinar: every question answered or given an owner" loading="lazy" width="960" height="600"></a><figcaption>After the webinar: every question answered or given an owner</figcaption></figure>
+        </div>
+        <button class="nav prev" type="button" aria-label="Previous screenshot">‹</button><button class="nav next" type="button" aria-label="Next screenshot">›</button>
+        <div class="dots" aria-hidden="true"></div>
+      </div>
       <p class="decision">Where AI should not act alone.</p>
       <dl>
         <dt>Problem</dt><dd>Webinars bring the best customer questions, but:
@@ -539,7 +612,17 @@ try { var v = new URLSearchParams(location.search).get('view');
     <article class="card" aria-labelledby="p2">
       <div class="card-top"><span class="badge pivot">Pivot</span><span class="when">Sivan Cooks · 2026</span></div>
       <h2 id="p2">Sivan Cooks</h2>
-      <a class="shot" href="/news/#p2" aria-label="Open Sivan Cooks marketplace cook directory"><img src="/news/img/cooks-directory.jpg" alt="Sivan Cooks marketplace cook directory" loading="lazy" width="960" height="600"></a>
+      <div class="carousel" data-carousel aria-roledescription="carousel" aria-label="Screenshots">
+        <div class="track" tabindex="0">
+          <figure class="slide"><a href="/news/#p2"><img src="/news/img/cooks-directory.jpg" alt="Cook directory: specialties, dish photos and hourly rate" loading="lazy" width="960" height="600"></a><figcaption>Cook directory: specialties, dish photos and hourly rate</figcaption></figure>
+          <figure class="slide"><a href="/news/#p2"><img src="/news/img/cooks-cravings.jpg" alt="Community Cravings: what clients want cooked" loading="lazy" width="960" height="600"></a><figcaption>Community Cravings: what clients want cooked</figcaption></figure>
+          <figure class="slide fit"><a href="/news/#p2"><img src="/news/img/cooks-hire.jpg" alt="Hire a Cook by form, voice or assistant" loading="lazy" width="960" height="600"></a><figcaption>Hire a Cook by form, voice or assistant</figcaption></figure>
+          <figure class="slide fit"><a href="/news/#p2"><img src="/news/img/cooks-review.jpg" alt="Review &amp; Confirm before the request is posted" loading="lazy" width="960" height="600"></a><figcaption>Review &amp; Confirm before the request is posted</figcaption></figure>
+          <figure class="slide"><a href="/news/#p2"><img src="/news/img/c/sc-plan.jpg" alt="Today: a free planning tool for home cooks" loading="lazy" width="960" height="600"></a><figcaption>Today: a free planning tool for home cooks</figcaption></figure>
+        </div>
+        <button class="nav prev" type="button" aria-label="Previous screenshot">‹</button><button class="nav next" type="button" aria-label="Next screenshot">›</button>
+        <div class="dots" aria-hidden="true"></div>
+      </div>
       <p class="decision">From marketplace to planning tool.</p>
       <dl>
         <dt>Problem</dt><dd>Matching clients with home cooks made the platform liable for possibly unpermitted food sales, even with vetting.</dd>
@@ -573,7 +656,14 @@ try { var v = new URLSearchParams(location.search).get('view');
     <article class="card" aria-labelledby="p3">
       <div class="card-top"><span class="badge stay">Family-owned venture</span><span class="when">Sivan Spices · 2026</span></div>
       <h2 id="p3">Sivan Spices &amp; Sivan Ops</h2>
-      <a class="shot" href="https://sivanspices.com" target="_blank" rel="noopener" aria-label="Open Sivan Spices home page"><img src="/news/img/spices.jpg" alt="Sivan Spices home page" loading="lazy" width="960" height="600"></a>
+      <div class="carousel" data-carousel aria-roledescription="carousel" aria-label="Screenshots">
+        <div class="track" tabindex="0">
+          <figure class="slide"><a href="https://sivanspices.com" target="_blank" rel="noopener"><img src="/news/img/spices.jpg" alt="Sivan Spices: healthy home cooking blends" loading="lazy" width="960" height="600"></a><figcaption>Sivan Spices: healthy home cooking blends</figcaption></figure>
+          <figure class="slide"><a href="https://sivanspices.com" target="_blank" rel="noopener"><img src="/news/img/c/ss-catalog.jpg" alt="The product catalog" loading="lazy" width="960" height="600"></a><figcaption>The product catalog</figcaption></figure>
+        </div>
+        <button class="nav prev" type="button" aria-label="Previous screenshot">‹</button><button class="nav next" type="button" aria-label="Next screenshot">›</button>
+        <div class="dots" aria-hidden="true"></div>
+      </div>
       <p class="decision">Grow sustainably, not with outside money.</p>
       <dl>
         <dt>Problem</dt><dd>
@@ -610,7 +700,11 @@ try { var v = new URLSearchParams(location.search).get('view');
     <article class="card" aria-labelledby="p4">
       <div class="card-top"><span class="badge stop">Stop</span><span class="when">Sivan Properties · 2024–2025</span></div>
       <h2 id="p4">Sivan Properties</h2>
-      <a class="shot" href="https://sivanproperties.vercel.app/listings/cmtrx1zpz000004jzcdpgeugl" target="_blank" rel="noopener" aria-label="Open Sivan Properties sample listing"><img src="/news/img/properties.jpg" alt="Sivan Properties sample listing" loading="lazy" width="960" height="600"></a>
+      <div class="carousel" data-carousel aria-roledescription="carousel" aria-label="Screenshots">
+        <div class="track" tabindex="0">
+          <figure class="slide"><a href="https://sivanproperties.vercel.app/listings/cmtrx1zpz000004jzcdpgeugl" target="_blank" rel="noopener"><img src="/news/img/properties.jpg" alt="A sample listing built with Claude Code" loading="lazy" width="960" height="600"></a><figcaption>A sample listing built with Claude Code</figcaption></figure>
+        </div>
+      </div>
       <p class="decision">Wind down the pilot.</p>
       <dl>
         <dt>Problem</dt><dd>6 sales and rentals closed through referral realtors. But growth depended on:
@@ -661,6 +755,21 @@ setTimeout(function(){if(act)send({ev:'end',vid:vid,secs:secs(),act:1});},20000)
 function bye(){if(done)return;var s=secs();if(!act&&s<2)return;done=1;send({ev:'end',vid:vid,secs:s,act:act});}
 addEventListener('pagehide',bye);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')bye();});
 })();
+</script>
+<script>
+document.querySelectorAll('[data-carousel]').forEach(function (c) {
+  var t = c.querySelector('.track'), n = t.children.length, dots = c.querySelector('.dots'), prev = c.querySelector('.prev'), next = c.querySelector('.next');
+  if (n < 2) return;
+  for (var i = 0; i < n; i++) (function (i) { var b = document.createElement('button'); b.type = 'button'; b.tabIndex = -1; b.addEventListener('click', function () { go(i); }); dots.appendChild(b); })(i);
+  function cur() { return Math.round(t.scrollLeft / t.clientWidth); }
+  function go(i) { t.scrollTo({ left: Math.max(0, Math.min(n - 1, i)) * t.clientWidth }); }
+  function upd() { var k = cur(); [].forEach.call(dots.children, function (d, j) { d.setAttribute('aria-current', j === k); }); prev.disabled = k === 0; next.disabled = k === n - 1; }
+  prev.addEventListener('click', function () { go(cur() - 1); });
+  next.addEventListener('click', function () { go(cur() + 1); });
+  t.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') { e.preventDefault(); go(cur() + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur() - 1); } });
+  t.addEventListener('scroll', function () { clearTimeout(t._u); t._u = setTimeout(upd, 60); }, { passive: true });
+  upd();
+});
 </script>
 </body>
 </html>
