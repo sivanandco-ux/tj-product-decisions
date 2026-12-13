@@ -50,85 +50,40 @@
   .mast .motto { font-style: italic; color: var(--ink-2); margin: 0; font-size: 15px; }
   .dateline { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-bottom: 3px double var(--rule); padding: 7px 0; font: 600 12px/1.4 var(--sans); text-transform: uppercase; letter-spacing: .08em; }
 
-  /* Breaking bar */
-  .flash { display: flex; gap: 14px; align-items: baseline; border-bottom: 1px solid var(--rule); padding: 9px 0; font-size: 15px; }
-  .flash .tag { flex: none; font: 700 11px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; background: var(--red); color: #fff; padding: 5px 8px; }
-  .flash p { margin: 0; }
-  .flash a { font-weight: 600; text-decoration: none; }
-  .flash a:hover { text-decoration: underline; }
-  .flash .sep { color: var(--red); margin: 0 8px; }
-
-  /* Front page grid */
-  .front { display: grid; grid-template-columns: repeat(12, 1fr); }
-  .cell { padding: 18px 18px 20px; border-bottom: 1px solid var(--rule); position: relative; }
+  /* Front page grid: six fixed sections, two rows of three */
+  .front { display: grid; grid-template-columns: repeat(12, 1fr); border-bottom: 3px double var(--rule); }
+  .cell { padding: 18px 18px 22px; position: relative; }
   .cell + .cell { border-left: 1px solid var(--rule-soft); }
-  .left  { grid-column: span 3; padding-left: 0; }
-  .lead  { grid-column: span 6; }
-  .right { grid-column: span 3; padding-right: 0; }
-  .wide  { grid-column: span 8; padding-left: 0; }
-  .tall  { grid-column: span 4; padding-right: 0; }
-  .half  { grid-column: span 6; }
-  .half.l { padding-left: 0; border-left: 0; }
-  .half.r { padding-right: 0; }
-  .row-start { border-left: 0 !important; }
+  .side-l { grid-column: span 3; padding-left: 0; }
+  .lead   { grid-column: span 6; }
+  .side-r { grid-column: span 3; padding-right: 0; }
+  .third  { grid-column: span 4; border-top: 1px solid var(--rule); }
+  .third.first { padding-left: 0; border-left: 0; }
+  .third.last { padding-right: 0; }
 
-  .section { font: 700 11px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--ink); border-bottom: 2px solid var(--ink); padding-bottom: 6px; margin: 0 0 12px; display: flex; justify-content: space-between; gap: 8px; }
-  .section span { color: var(--red); }
+  .section { font: 700 11px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--ink); border-bottom: 2px solid var(--ink); padding-bottom: 6px; margin: 0 0 14px; display: flex; justify-content: space-between; gap: 8px; }
+  .section .count { color: var(--muted); font-weight: 600; letter-spacing: .08em; }
 
   .story { position: relative; }
-  .story + .story { border-top: 1px solid var(--rule-soft); margin-top: 16px; padding-top: 16px; }
+  .story + .story { border-top: 1px solid var(--rule-soft); margin-top: 14px; padding-top: 14px; }
   .kicker { font: 700 11px/1.2 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--red); margin: 0 0 6px; }
-  .story h2, .story h3 { font-family: var(--hd); font-weight: 800; line-height: 1.08; margin: 0 0 8px; letter-spacing: -.005em; }
-  .story h2 { font-size: clamp(30px, 3.6vw, 46px); font-weight: 900; }
-  .story h3 { font-size: 24px; }
-  .story.sm h3 { font-size: 20px; }
-  .story h2 a, .story h3 a { text-decoration: none; }
-  .story h2 a::after, .story h3 a::after { content: ""; position: absolute; inset: 0; }
-  .story:hover h2 a, .story:hover h3 a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
-  .deck { font-style: italic; color: var(--ink-2); margin: 0 0 10px; font-size: 17px; }
-  .lead .deck { font-size: 20px; }
+  .new { display: inline-block; margin-left: 6px; padding: 2px 5px; background: var(--red); color: #fff; font: 700 9.5px/1.2 var(--sans); letter-spacing: .1em; vertical-align: 1px; }
+  .story h2, .story h3, .story h4 { font-family: var(--hd); font-weight: 800; line-height: 1.1; margin: 0 0 6px; letter-spacing: -.005em; }
+  .story h2 { font-size: clamp(30px, 3.6vw, 44px); font-weight: 900; }
+  .story h3 { font-size: 23px; }
+  .story h4 { font-size: 18px; font-weight: 700; }
+  .story a.hl { text-decoration: none; }
+  .story a.hl::after { content: ""; position: absolute; inset: 0; }
+  .story:hover a.hl { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .deck { font-style: italic; color: var(--ink-2); margin: 0; font-size: 16px; }
+  .lead .deck { font-size: 20px; margin-bottom: 8px; }
   .byline { font: 600 11px/1.3 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
   .copy { margin: 0; color: var(--ink-2); font-size: 16px; }
-  .more { display: inline-block; margin-top: 8px; font: 700 12px/1 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--red); }
+  .brief .deck { font-size: 15px; }
 
   figure { margin: 0 0 10px; }
-  figure img { display: block; width: 100%; height: auto; border: 1px solid var(--ink); filter: grayscale(.85) contrast(1.05) sepia(.12); transition: filter .25s ease; background: var(--paper-2); }
+  figure img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: center top; border: 1px solid var(--ink); filter: grayscale(.85) contrast(1.05) sepia(.12); transition: filter .25s ease; background: var(--paper-2); }
   .story:hover figure img, .story:focus-within figure img { filter: none; }
-  figcaption { font: 500 12px/1.35 var(--sans); color: var(--muted); margin-top: 5px; }
-  .crop-tall img { aspect-ratio: 4 / 5; object-fit: cover; object-position: left top; }
-  .crop-wide img { aspect-ratio: 16 / 10; object-fit: cover; object-position: center top; }
-
-  .horiz { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; align-items: start; }
-  .stamp { display: inline-block; font: 700 10px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; border: 1.5px solid currentColor; padding: 3px 6px; transform: rotate(-2deg); margin-left: 6px; vertical-align: 3px; color: var(--red); }
-  .stamp.blue { color: var(--blue); }
-
-
-  /* Feature: Sivan Cooks marketplace */
-  .feature { grid-column: 1 / -1; padding: 18px 0; border-bottom: 3px double var(--rule); }
-  .feature .story h2 { font-size: clamp(28px, 3.4vw, 42px); }
-  .feature .deck { max-width: 760px; }
-  .sides { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-top: 14px; }
-  .side { padding: 0 18px; }
-  .side:first-child { padding-left: 0; }
-  .side + .side { border-left: 1px solid var(--rule-soft); padding-right: 0; }
-  .side h4 { font: 700 12px/1.2 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--ink); border-bottom: 1px solid var(--ink); padding-bottom: 5px; margin: 0 0 10px; }
-  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
-  .steps { margin: 6px 0 0; padding-left: 18px; font-size: 15px; color: var(--ink-2); }
-  .steps li { margin: 0 0 4px; }
-  @media (max-width: 1000px) { .sides { grid-template-columns: 1fr; } .side, .side + .side { padding: 0; border-left: 0; } .side + .side { margin-top: 18px; } }
-  @media (max-width: 640px) { .pair { grid-template-columns: 1fr; } }
-
-  /* Ventures in brief */
-  .briefs { grid-column: 1 / -1; padding: 16px 0 6px; border-bottom: 3px double var(--rule); }
-  .briefs ul { list-style: none; margin: 0; padding: 0; }
-  .briefs li { position: relative; display: flex; gap: 12px; align-items: baseline; padding: 10px 0; border-top: 1px dotted var(--rule-soft); font-size: 17px; }
-  .briefs li:first-child { border-top: 0; }
-  .briefs .verdict { flex: none; width: 64px; font: 700 11px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; }
-  .v-pivot { color: #9a5b00; } .v-stay { color: #1f6b47; } .v-stop { color: var(--red); }
-  .briefs a { text-decoration: none; font-weight: 600; }
-  .briefs a::after { content: ""; position: absolute; inset: 0; }
-  .briefs li:hover a { text-decoration: underline; }
-  .briefs .what { color: var(--muted); font-style: italic; }
 
   footer { padding: 18px 0 0; font: 500 13px/1.5 var(--sans); color: var(--muted); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 
@@ -165,21 +120,18 @@
 
   @media (max-width: 1000px) {
     .front { grid-template-columns: 1fr 1fr; }
-    .lead { grid-column: 1 / -1; order: -1; padding-left: 0; padding-right: 0; border-left: 0 !important; }
-    .left { grid-column: span 1; border-left: 0 !important; }
-    .right { grid-column: span 1; }
-    .wide, .tall, .half { grid-column: 1 / -1; padding-left: 0; padding-right: 0; border-left: 0 !important; }
+    .lead { grid-column: 1 / -1; order: -1; padding-left: 0; padding-right: 0; border-left: 0 !important; border-bottom: 1px solid var(--rule); }
+    .side-l, .side-r, .third { grid-column: span 1; border-top: 1px solid var(--rule); }
+    .side-l, .third.first { padding-left: 0; border-left: 0 !important; }
+    .third.last { grid-column: 1 / -1; padding-left: 0; border-left: 0 !important; }
   }
   @media (max-width: 640px) {
     body { font-size: 16px; }
     .front { grid-template-columns: 1fr; }
-    .left, .right { grid-column: 1 / -1; padding-left: 0; padding-right: 0; border-left: 0 !important; }
-    .horiz { grid-template-columns: 1fr; }
+    .cell, .side-l, .side-r, .third, .third.last { grid-column: 1 / -1; padding-left: 0; padding-right: 0; border-left: 0 !important; }
     .mast .ears { display: none; }
     .dateline { justify-content: center; text-align: center; }
-    .flash { flex-direction: column; gap: 6px; }
     .art { padding: 16px 16px 22px; }
-    .briefs li { flex-direction: column; gap: 4px; }
   }
   @media (prefers-reduced-motion: reduce) { figure img { transition: none; } }
 </style>
@@ -208,157 +160,98 @@
     <span>By Tara Jagannathan</span>
   </div>
 
-  <div class="flash" role="region" aria-label="Latest">
-    <span class="tag">Latest</span>
-    <p><a href="#p-dcr">Data Center Rack Manager goes live, built entirely with Kiro CLI</a><span class="sep">◆</span><a href="#p0f">8 controls between an AI agent and your data</a><span class="sep">◆</span><a href="#p0e">AI Request Intake logs 17 requests from 10 departments</a></p>
-  </div>
-
+  <!-- Six fixed sections, matching the card-view index.
+       To add a prototype: put it at the top of its section with the image and a "New" tag;
+       move the previous top story down as a brief (kicker, headline, one line, no image).
+       Keep at most four stories per section. -->
   <main class="front">
-    <!-- Row 1: Marketing (left) · AI deployment status (lead) · The Lab (right) -->
-    <section class="cell left" aria-label="Marketing and customers">
-      <p class="section">Marketing &amp; Customers</p>
-      <article class="story" data-id="p0b">
-        <p class="kicker">Analyst Relations</p>
-        <h3><a href="#p0b">AI Drafts the Analyst Brief. Rules Decide What Goes Out.</a></h3>
-        <figure class="crop-wide"><img src="img/analyst.jpg" alt="Analyst Brief Assistant drafting a questionnaire with sources" loading="lazy" width="960" height="600"></figure>
-        <p class="deck">20 analyst questions drafted and checked in under 2 minutes for about $0.35.</p>
-        <span class="more">Read more →</span>
+    <section class="cell side-l" aria-label="Productivity Tools">
+      <p class="section">Productivity Tools<span class="count">4</span></p>
+      <article class="story" data-id="p0e">
+        <p class="kicker">AI Request Intake</p>
+        <h3><a class="hl" href="#p0e">One Front Door for Every AI Request</a></h3>
+        <figure><img src="img/intake.jpg" alt="AI Request Intake dashboard with open requests by department" loading="lazy" width="960" height="600"></figure>
+        <p class="deck">17 requests from 10 departments. AI sums each one up and links duplicates; a person sends the follow-up.</p>
       </article>
-      <article class="story sm" data-id="p1">
-        <p class="kicker">Events</p>
-        <h3><a href="#p1">Webinar Questions Grouped; the Moderator Stays in Charge</a></h3>
-        <figure class="crop-wide"><img src="img/webinar.jpg" alt="Webinar Answer Desk moderator view with grouped questions" loading="lazy" width="960" height="600"></figure>
+      <article class="story brief" data-id="p0d">
+        <p class="kicker">Prima Personal Assistant</p>
+        <h4><a class="hl" href="#p0d">An Assistant That Checks Its Own Work</a></h4>
+        <p class="deck">One AI drafts, a second checks, the employee decides.</p>
+      </article>
+      <article class="story brief" data-id="p0b">
+        <p class="kicker">Analyst Brief Assistant</p>
+        <h4><a class="hl" href="#p0b">AI Drafts the Analyst Brief; Rules Decide What Goes Out</a></h4>
+        <p class="deck">20 questions drafted and checked in under 2 minutes.</p>
+      </article>
+      <article class="story brief" data-id="p1">
+        <p class="kicker">Webinar Answer Desk</p>
+        <h4><a class="hl" href="#p1">Webinar Questions Grouped; the Moderator Stays in Charge</a></h4>
         <p class="deck">Where AI should not act alone.</p>
       </article>
     </section>
 
-    <section class="cell lead" aria-label="AI deployment status">
-      <p class="section">AI Deployment Status <span>Lead story</span></p>
+    <section class="cell lead" aria-label="Executive View of AI Adoption">
+      <p class="section">Executive View of AI Adoption</p>
       <article class="story" data-id="p0c">
         <p class="kicker">AI Program Dashboard</p>
-        <h2><a href="#p0c">$99,100 in Unused AI Seats Found as Leaders Finally See What AI Delivers</a></h2>
+        <h2><a class="hl" href="#p0c">$99,100 in Unused AI Seats Found as Leaders Finally See What AI Delivers</a></h2>
         <p class="byline">1,500 employees · 9 countries · 18 AI tools · fictional chip company</p>
         <figure><img src="img/dashboard.jpg" alt="AI Program Dashboard showing usage, cost and recommendations per AI tool" width="960" height="600"></figure>
-        <p class="deck">One dashboard shows who uses each AI tool, what it costs, the hours it saves, and which unapproved tools Legal needs to see.</p>
-        <p class="copy">The AI suggests whether to expand, keep, fix or cut each tool. Leaders decide, and IT carries it out. Three tools were flagged to expand; checks flag any number the AI can't back up.</p>
-        <span class="more">Read the full story →</span>
+        <p class="deck">Who uses each AI tool, what it costs and the hours it saves, in one view.</p>
+        <p class="copy">The AI suggests whether to expand, keep, fix or cut each tool. Leaders decide, and IT carries it out.</p>
       </article>
     </section>
 
-    <section class="cell right" aria-label="The Lab">
-      <p class="section">The Lab <span>New</span></p>
+    <section class="cell side-r" aria-label="Data Center &amp; Network">
+      <p class="section">Data Center &amp; Network<span class="count">2</span></p>
       <article class="story" data-id="p-dcr">
-        <p class="kicker">Data Center <span class="stamp blue">Built with Kiro</span></p>
-        <h3><a href="#p-dcr">Lab Teams See Every Device in Every Rack at a Glance</a></h3>
-        <figure class="crop-tall"><img src="img/dcr.jpg" alt="Data Center Rack Manager showing device counts and rack inventory" width="960" height="600"></figure>
-        <p class="deck">Spreadsheets out. Live status, rack contacts and one-click Excel export in.</p>
-        <span class="more">Read more →</span>
+        <p class="kicker">Data Center Rack Manager <span class="new">New</span></p>
+        <h3><a class="hl" href="#p-dcr">Every Device in Every Rack, at a Glance</a></h3>
+        <figure><img src="img/dcr.jpg" alt="Data Center Rack Manager showing device counts and rack inventory" loading="lazy" width="960" height="600"></figure>
+        <p class="deck">Spreadsheets out. Live status, rack contacts and Excel export in.</p>
+      </article>
+      <article class="story brief" data-id="p0">
+        <p class="kicker">VPN Outage to Resolution</p>
+        <h4><a class="hl" href="#p0">40 Tickets, One Cause: Fix It Once</a></h4>
+        <p class="deck">A Monday-morning outage, first alert to closed incident.</p>
       </article>
     </section>
 
-    <!-- Row 2: Employees (wide) · Assistants (tall) -->
-    <section class="cell wide row-start" aria-label="Employee AI requests">
-      <p class="section">Employees &amp; AI Requests</p>
-      <article class="story" data-id="p0e">
-        <div class="horiz">
-          <figure><img src="img/intake.jpg" alt="AI Request Intake dashboard with open requests by department" loading="lazy" width="960" height="600"></figure>
-          <div>
-            <p class="kicker">AI Request Intake</p>
-            <h3><a href="#p0e">One Front Door for Every AI Request: 17 Requests, 10 Departments</a></h3>
-            <p class="deck">Find the problem before picking the tool.</p>
-            <p class="copy">Employees describe the task in their own words. AI sums it up, suggests urgency, links duplicate requests and drafts the follow-up for a person to send.</p>
-            <span class="more">Read more →</span>
-          </div>
-        </div>
-      </article>
-    </section>
-
-    <section class="cell tall" aria-label="Assistants">
-      <p class="section">Assistants</p>
-      <article class="story" data-id="p0d">
-        <p class="kicker">Prima Personal Assistant</p>
-        <h3><a href="#p0d">An Assistant That Checks Its Own Work Before You See It</a></h3>
-        <figure class="crop-wide"><img src="img/prima.jpg" alt="Prima Personal Assistant persona picker" loading="lazy" width="960" height="600"></figure>
-        <p class="deck">One AI drafts, a second AI checks, the employee decides. All 7 test requests passed; 4 mistakes were caught first.</p>
-        <span class="more">Read more →</span>
-      </article>
-    </section>
-
-    <!-- Row 3: Security · IT Operations -->
-    <section class="cell half l row-start" aria-label="Security">
-      <p class="section">Security &amp; Governance</p>
+    <section class="cell third first" aria-label="Platform Design">
+      <p class="section">Platform Design</p>
       <article class="story" data-id="p0f">
-        <div class="horiz">
-          <figure><img src="img/secure.jpg" alt="Securing AI Agents: eight controls inside one AI gateway" loading="lazy" width="960" height="600"></figure>
-          <div>
-            <p class="kicker">Guide</p>
-            <h3><a href="#p0f">8 Controls Between an AI Agent and Your Data</a></h3>
-            <p class="deck">One request, eight checkpoints: sign-in, permissions, agent identity, guardrails, injection defenses, privacy, sandboxing and human approval.</p>
-            <span class="more">Read more →</span>
-          </div>
-        </div>
+        <p class="kicker">Securing AI Agents</p>
+        <h3><a class="hl" href="#p0f">8 Controls Between an AI Agent and Your Data</a></h3>
+        <figure><img src="img/secure.jpg" alt="Securing AI Agents: eight controls inside one AI gateway" loading="lazy" width="960" height="600"></figure>
+        <p class="deck">One request, eight checkpoints, from sign-in to human approval.</p>
       </article>
     </section>
 
-    <section class="cell half r" aria-label="IT operations">
-      <p class="section">IT Operations</p>
-      <article class="story" data-id="p0">
-        <div class="horiz">
-          <figure><img src="img/vpn.jpg" alt="VPN Outage to Resolution simulation with network, service desk and incident lifecycle" loading="lazy" width="960" height="600"></figure>
-          <div>
-            <p class="kicker">VPN Outage to Resolution</p>
-            <h3><a href="#p0">40 Tickets, One Cause: Fix It Once</a></h3>
-            <p class="deck">A Monday-morning outage, first alert to closed incident, in a 1-minute demo.</p>
-            <span class="more">Read more →</span>
-          </div>
-        </div>
-      </article>
-    </section>
-
-    <!-- Feature: Sivan Cooks two-sided marketplace -->
-    <section class="feature" aria-label="Sivan Cooks marketplace">
-      <p class="section">Marketplace <span>Pivot</span></p>
+    <section class="cell third" aria-label="Marketplaces">
+      <p class="section">Marketplaces<span class="count">2</span></p>
       <article class="story" data-id="p2">
-        <p class="kicker">Sivan Cooks</p>
-        <h2><a href="#p2">Sivan Cooks Built a Two-Sided Marketplace</a></h2>
-        <p class="deck">Clients post what they crave and hire a home cook. Cooks sign up, show their dishes and get hired.</p>
-        <div class="sides">
-          <div class="side">
-            <h4>For clients</h4>
-            <figure><img src="img/cooks-cravings.jpg" alt="Community Cravings board listing open client requests by city" loading="lazy" width="960" height="645"><figcaption>Community Cravings: a public board of what clients want cooked.</figcaption></figure>
-            <div class="pair">
-              <figure><img src="img/cooks-hire.jpg" alt="Hire a Cook panel offering a form, voice description, or assistant conversation" loading="lazy" width="480" height="751"><figcaption>Hire a Cook: fill a form, describe it by voice, or talk to the assistant.</figcaption></figure>
-              <figure><img src="img/cooks-review.jpg" alt="Review and Confirm panel showing a sample client request" loading="lazy" width="480" height="751"><figcaption>Review &amp; Confirm before the request is posted.</figcaption></figure>
-            </div>
-          </div>
-          <div class="side">
-            <h4>For cooks</h4>
-            <figure><img src="img/cooks-directory.jpg" alt="Find a Home Cook directory with cook profiles, specialties, dish photos and rates" loading="lazy" width="960" height="653"><figcaption>Cook directory: specialties, dietary tags, dish photos and hourly rate.</figcaption></figure>
-            <div class="pair">
-              <figure><img src="img/cooks-signup.jpg" alt="Cook sign-up starts with email verification" loading="lazy" width="480" height="335"><figcaption>Sign-up starts with email verification.</figcaption></figure>
-              <div>
-                <ol class="steps">
-                  <li>Verify email, then build a profile</li>
-                  <li>Add specialties, dishes and rate</li>
-                  <li>See client cravings and express interest</li>
-                  <li>Message clients, with a "Report this conversation" link for safety</li>
-                </ol>
-              </div>
-            </div>
-          </div>
-        </div>
-        <span class="more">Read more →</span>
+        <p class="kicker">Sivan Cooks · Pivot</p>
+        <h3><a class="hl" href="#p2">Clients Post Cravings; Home Cooks Get Hired</a></h3>
+        <figure><img src="img/cooks-cravings.jpg" alt="Community Cravings board listing open client requests by city" loading="lazy" width="960" height="600"></figure>
+        <p class="deck">A two-sided marketplace, now a free planning tool for new home cooks.</p>
+      </article>
+      <article class="story brief" data-id="p4">
+        <p class="kicker">Sivan Properties · Stop</p>
+        <h4><a class="hl" href="#p4">Pilot Winds Down After 6 Closed Deals</a></h4>
+        <p class="deck">Growth needed a dedicated local lead.</p>
       </article>
     </section>
 
-    <!-- Row 4: Ventures in brief (single lines) -->
-    <section class="briefs" aria-label="Ventures in brief">
-      <p class="section">Ventures in Brief <span>Stay · Stop</span></p>
-      <ul>
-        <li data-id="p3"><span class="verdict v-stay">Stay</span><a href="#p3">Sivan Spices stays small on purpose as family takes the helm</a><span class="what">2,000+ units sold; ops tool built in a day for under $10.</span></li>
-        <li data-id="p4"><span class="verdict v-stop">Stop</span><a href="#p4">Sivan Properties winds down pilot after 6 closed deals</a><span class="what">Growth needed a dedicated local lead.</span></li>
-      </ul>
+    <section class="cell third last" aria-label="Consumer Packaged Goods">
+      <p class="section">Consumer Packaged Goods</p>
+      <article class="story" data-id="p3">
+        <p class="kicker">Sivan Spices &amp; Sivan Ops · Stay</p>
+        <h3><a class="hl" href="#p3">Sivan Spices Stays Small on Purpose</a></h3>
+        <figure><img src="img/spices.jpg" alt="Sivan Spices" loading="lazy" width="960" height="600"></figure>
+        <p class="deck">2,000+ units sold; the ops tool was built in a day for under $10.</p>
+      </article>
     </section>
+
   </main>
 
   <footer>
