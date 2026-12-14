@@ -77,7 +77,7 @@ try { var v = new URLSearchParams(location.search).get('view');
   .track::-webkit-scrollbar { display: none; }
   .slide { flex: 0 0 100%; margin: 0; scroll-snap-align: start; }
   .slide a { display: block; }
-  .slide img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: top center; }
+  .slide img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; object-position: top center; }
   .slide.fit img { object-fit: contain; background: #fff; }
   .slide figcaption { font-size: 13.5px; color: var(--muted); padding: 8px 12px 10px; border-top: 1px solid var(--border); min-height: 2.6em; }
   .nav { position: absolute; top: calc(50% - 34px); transform: translateY(-50%); width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--fg); font-size: 22px; line-height: 1; cursor: pointer; opacity: .92; display: grid; place-items: center; padding: 0 0 3px; }
@@ -236,13 +236,13 @@ try { var v = new URLSearchParams(location.search).get('view');
       <h2 id="p0g">AI Tool Release Management</h2>
       <div class="carousel" data-carousel aria-roledescription="carousel" aria-label="Screenshots">
         <div class="track" tabindex="0">
-          <figure class="slide"><a href="/ai-tools/"><img src="/news/img/c/tl-pm.jpg" alt="AI PM: triage feedback and plan it into releases" loading="lazy" width="960" height="600"></a><figcaption>AI PM: triage feedback and plan it into releases</figcaption></figure>
-          <figure class="slide"><a href="/ai-tools/"><img src="/news/img/c/tl-pkg.jpg" alt="Release package: changelog, what changed, quality scores, risk note" loading="lazy" width="960" height="600"></a><figcaption>Release package: changelog, what changed, quality scores, risk note</figcaption></figure>
-          <figure class="slide"><a href="/ai-tools/#it"><img src="/news/img/c/tl-it.jpg" alt="IT harness queue: standard tests plus tests added for what changed" loading="lazy" width="960" height="600"></a><figcaption>IT harness queue: standard tests plus tests added for what changed</figcaption></figure>
-          <figure class="slide"><a href="/ai-tools/#it"><img src="/news/img/c/tl-fail.jpg" alt="A hidden instruction in a test contract fails v1.4-rc1" loading="lazy" width="960" height="600"></a><figcaption>A hidden instruction in a test contract fails v1.4-rc1</figcaption></figure>
-          <figure class="slide"><a href="/ai-tools/#it"><img src="/news/img/c/tl-rollout.jpg" alt="Rollout by LDAP group: Pilot, Department, then Everyone" loading="lazy" width="960" height="600"></a><figcaption>Rollout by LDAP group: Pilot, Department, then Everyone</figcaption></figure>
-          <figure class="slide"><a href="/ai-tools/#tools"><img src="/news/img/c/tl-deployed.jpg" alt="Every tool and the version each group is using" loading="lazy" width="960" height="600"></a><figcaption>Every tool and the version each group is using</figcaption></figure>
-          <figure class="slide"><a href="/ai-tools/#tools"><img src="/news/img/c/tl-history.jpg" alt="Version history with the harness result for each release" loading="lazy" width="960" height="600"></a><figcaption>Version history with the harness result for each release</figcaption></figure>
+          <figure class="slide"><a href="/ai-tools/"><img src="/news/img/c/tl-pm.jpg" alt="AI PM: triage feedback and plan it into releases" loading="lazy" width="1440" height="810"></a><figcaption>AI PM: triage feedback and plan it into releases</figcaption></figure>
+          <figure class="slide"><a href="/ai-tools/"><img src="/news/img/c/tl-pkg.jpg" alt="Release package: changelog, what changed, quality scores, risk note" loading="lazy" width="1440" height="810"></a><figcaption>Release package: changelog, what changed, quality scores, risk note</figcaption></figure>
+          <figure class="slide"><a href="/ai-tools/#it"><img src="/news/img/c/tl-it.jpg" alt="IT harness queue: standard tests plus tests added for what changed" loading="lazy" width="1440" height="810"></a><figcaption>IT harness queue: standard tests plus tests added for what changed</figcaption></figure>
+          <figure class="slide"><a href="/ai-tools/#it"><img src="/news/img/c/tl-fail.jpg" alt="A hidden instruction in a test contract fails v1.4-rc1" loading="lazy" width="1440" height="810"></a><figcaption>A hidden instruction in a test contract fails v1.4-rc1</figcaption></figure>
+          <figure class="slide"><a href="/ai-tools/#it"><img src="/news/img/c/tl-rollout.jpg" alt="Rollout by LDAP group: Pilot, Department, then Everyone" loading="lazy" width="1440" height="810"></a><figcaption>Rollout by LDAP group: Pilot, Department, then Everyone</figcaption></figure>
+          <figure class="slide"><a href="/ai-tools/#tools"><img src="/news/img/c/tl-deployed.jpg" alt="Every tool and the version each group is using" loading="lazy" width="1440" height="810"></a><figcaption>Every tool and the version each group is using</figcaption></figure>
+          <figure class="slide"><a href="/ai-tools/#tools"><img src="/news/img/c/tl-history.jpg" alt="Version history with the harness result for each release" loading="lazy" width="1440" height="810"></a><figcaption>Version history with the harness result for each release</figcaption></figure>
         </div>
         <button class="nav prev" type="button" aria-label="Previous screenshot">‹</button><button class="nav next" type="button" aria-label="Next screenshot">›</button>
         <div class="dots" aria-hidden="true"></div>
