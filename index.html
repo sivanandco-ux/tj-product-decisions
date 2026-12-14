@@ -207,6 +207,7 @@ try { var v = new URLSearchParams(location.search).get('view');
         <h3>Productivity Tools</h3>
         <ul>
           <li><a href="#p0e">AI Request Intake</a></li>
+          <li><a href="#p0g">AI Tool Releases</a></li>
           <li><a href="#p0d">Prima Personal Assistant</a></li>
           <li><a href="#p0b">Analyst Brief Assistant</a></li>
           <li><a href="#p1">Webinar Answer Desk</a></li>
@@ -405,6 +406,48 @@ try { var v = new URLSearchParams(location.search).get('view');
       <p class="note">Portfolio concept. All people and data are fictional. Emails open in your own mail app; nothing is sent automatically.</p>
     </article>
 
+    <article class="card" aria-labelledby="p0g">
+      <div class="card-top"><span class="badge wip">Prototype · in progress</span><span class="when">Concept · December 2026</span></div>
+      <h2 id="p0g">AI Tool Releases</h2>
+      <p class="decision">Build fast, but nothing reaches everyone without passing security tests.</p>
+      <dl>
+        <dt>Problem</dt><dd>A company builds many AI tools for non-engineering teams. Each tool keeps changing based on feedback.
+          <ul class="dd-list">
+            <li>Feedback arrives from many people and tools</li>
+            <li>Every change can open a security gap</li>
+            <li>No one can see which version each team is using</li>
+          </ul>
+        </dd>
+        <dt>Solution</dt><dd>Three views of one release process.
+          <ul class="dd-list">
+            <li><b>AI PM:</b> triage feedback, plan it into a release, submit a release package with quality test results</li>
+            <li><b>IT Harness:</b> security tests for every release, with extra tests added based on what changed</li>
+            <li><b>Deployed Tools:</b> every tool with its version for Pilot, Department and Everyone, plus history</li>
+          </ul>
+        </dd>
+        <dt>How it works</dt><dd>
+          <ul class="dd-list">
+            <li>Access comes from LDAP groups, one per rollout stage</li>
+            <li>A new SharePoint connector adds prompt-injection and access tests</li>
+            <li>A failed test sends the release back to the PM; the fix goes in as a new release candidate</li>
+            <li>IT gives the final approval to release to everyone</li>
+          </ul>
+        </dd>
+        <dt>Result</dt><dd>In progress. Six sample tools at a fictional chip company. Try it: submit the Contract Clause Checker v1.4, watch it fail a test, fix it and roll it out.</dd>
+        <dt>Built with</dt><dd>
+          <ul class="dd-list">
+            <li><b>Claude Code</b> — Anthropic's agentic coding tool, run in the terminal.</li>
+            <li><b>Stack:</b> Plain HTML · JavaScript · browser storage (no AI model; sample data)</li>
+          </ul>
+        </dd>
+      </dl>
+      <div class="links">
+        <a class="btn primary" href="/ai-tools/">Try the demo</a>
+        <a class="btn f-blue" href="/ai-tools/#it">IT Harness</a>
+        <a class="btn f-purple" href="/ai-tools/#tools">Deployed Tools</a>
+      </div>
+      <p class="note">Portfolio concept. All people and data are fictional.</p>
+    </article>
     <article class="card" aria-labelledby="p0d">
       <div class="card-top"><span class="badge wip">Prototype · in progress</span><span class="when">Concept · 2026</span></div>
       <h2 id="p0d">Prima Personal Assistant</h2>
