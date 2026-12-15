@@ -188,6 +188,7 @@ try { var v = new URLSearchParams(location.search).get('view');
         <h3>Data Center &amp; Network</h3>
         <ul>
           <li><a href="#p-dcr">Data Center Rack Manager</a></li>
+          <li><a href="#p-snmp">Device Monitoring Using SNMP v2c</a></li>
           <li><a href="#p0">VPN Outage to Resolution</a></li>
         </ul>
       </section>
@@ -345,6 +346,47 @@ try { var v = new URLSearchParams(location.search).get('view');
         <a class="btn f-blue" href="https://github.com/sivanandco-ux/datacenter-rack-manager" target="_blank" rel="noopener">GitHub ↗</a>
       </div>
       <p class="note">Portfolio concept. All racks, devices and contacts are fictional. Built entirely with Kiro CLI — no manual code written.</p>
+    </article>
+
+    <article class="card" aria-labelledby="p-snmp">
+      <div class="card-top"><span class="badge wip">Prototype · in progress</span><span class="when">Plan · December 2026</span></div>
+      <h2 id="p-snmp">Device Monitoring Using SNMP v2c</h2>
+      <p class="decision">Find devices, poll them on a schedule, store the values, show them per device.</p>
+      <dl>
+        <dt>Problem</dt><dd>
+          <ul class="dd-list">
+            <li>Sites already monitored over Modbus also have switches, routers, UPS units, PDUs and servers</li>
+            <li>Those devices report over SNMP, so they are not monitored today</li>
+          </ul>
+        </dd>
+        <dt>Solution</dt><dd>
+          <ul class="dd-list">
+            <li>A three-phase plan you can check off: SNMP support, a test environment, then integration with the existing product</li>
+            <li>The standard MIBs to poll, how often, and the database tables to store the values</li>
+          </ul>
+        </dd>
+        <dt>How it works</dt><dd>
+          <ul class="dd-list">
+            <li>Discover a subnet and see every device that answers</li>
+            <li>Click a device for its details, SNMP version and settings, every monitored item and its latest value</li>
+            <li>Change a device's polling interval with one click (default 60 minutes)</li>
+            <li>Ports, 7-day history and a poll log, including a device that doesn't respond</li>
+          </ul>
+        </dd>
+        <dt>Built with</dt><dd>
+          <ul class="dd-list">
+            <li><b>Claude Code</b> — Anthropic's agentic coding tool, run in the terminal.</li>
+            <li><b>Stack:</b> Plain HTML · JavaScript · Neon Postgres (shared plan checklist) · Vercel</li>
+            <li><b>All devices and values are simulated.</b> No real network is scanned.</li>
+          </ul>
+        </dd>
+      </dl>
+      <div class="links">
+        <a class="btn primary" href="/snmp-support/#demo">Try the demo</a>
+        <a class="btn f-blue" href="/snmp-support/#plan">Plan</a>
+        <a class="btn f-purple" href="/snmp-support/#ref">MIBs &amp; database</a>
+      </div>
+      <p class="note">Portfolio concept. All devices and values are invented.</p>
     </article>
 
     <article class="card" aria-labelledby="p0f">

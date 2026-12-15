@@ -1,0 +1,762 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Device Monitoring Using SNMP v2c</title>
+<meta name="description" content="Plan, demo and data model for adding SNMP v2c device monitoring: discovery, polling, storage and per-device views.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f5f6f8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232459c7'/%3E%3Ctext x='16' y='21' font-family='Arial' font-weight='700' font-size='11' fill='%23fff' text-anchor='middle'%3ESNMP%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f5f6f8; --surface: #ffffff; --stripe: #f1f4f8; --hover: #e7eefb;
+    --fg: #1b1f24; --muted: #5b6472; --subtle: #7a8290; --border: #e1e5eb;
+    --accent: #2459c7; --accent-soft: #e8effc;
+    --good: #1f7a3d; --good-bg: #e6f4ea; --warn: #8a5a00; --warn-bg: #fdf1d8; --bad: #b42318; --bad-bg: #fde8e6;
+    --series-1: #257de0; --series-2: #f47230;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+  header { padding: 26px 0 0; }
+  .back { font-size: 13px; text-decoration: none; }
+  h1 { font-size: clamp(22px, 4vw, 30px); margin: 12px 0 0; letter-spacing: -0.02em; }
+  .sub { color: var(--muted); margin: 6px 0 0; max-width: 760px; }
+  h2 { font-size: 19px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  h3 { font-size: 15px; margin: 0 0 8px; }
+  p { margin: 0 0 10px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 13px; }
+
+  nav.tabs { display: flex; gap: 4px; margin: 20px 0 18px; border-bottom: 1px solid var(--border); overflow-x: auto; }
+  nav.tabs button { background: none; border: 0; color: var(--muted); font: inherit; font-weight: 600; padding: 10px 16px; border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap; }
+  nav.tabs button[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); }
+  .panel { display: none; padding-bottom: 70px; }
+  .panel.on { display: block; }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+  .card-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; margin-bottom: 12px; }
+  button, .btn { font: inherit; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--fg); padding: 8px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; text-decoration: none; }
+  .btn:hover { background: var(--stripe); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { background: #1d4aa8; }
+  .btn:disabled { opacity: .55; cursor: default; }
+  button:focus-visible, input:focus-visible, select:focus-visible, tr:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  input[type=text], select { background: var(--surface); color: var(--fg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font: inherit; }
+
+  /* Tables: alternating rows everywhere */
+  .tbl-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; font-weight: 600; font-size: 12px; letter-spacing: .03em; text-transform: uppercase; color: var(--muted); background: #eceff4; padding: 9px 12px; white-space: nowrap; }
+  td { padding: 9px 12px; vertical-align: top; border-top: 1px solid #edf0f4; }
+  tbody tr:nth-child(even) td { background: var(--stripe); }
+  tbody tr.group td { background: #e4e9f1 !important; font-weight: 700; font-size: 12px; letter-spacing: .03em; text-transform: uppercase; color: #3d4654; }
+  tr.click { cursor: pointer; }
+  tr.click:hover td { background: var(--hover) !important; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  th.num { text-align: right; }
+  code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; }
+  td .mono { color: var(--muted); }
+
+  .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+  .pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .pill.up { color: var(--good); background: var(--good-bg); }
+  .pill.warn { color: var(--warn); background: var(--warn-bg); }
+  .pill.down { color: var(--bad); background: var(--bad-bg); }
+  .tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); }
+
+  /* Plan */
+  .progress { display: flex; align-items: center; gap: 12px; margin: 4px 0 4px; }
+  .bar { flex: 1; height: 10px; background: #e4e8ee; border-radius: 999px; overflow: hidden; }
+  .bar span { display: block; height: 100%; background: var(--good); border-radius: 999px; transition: width .3s; }
+  .timeline { position: relative; margin-top: 18px; }
+  .phase { position: relative; padding-left: 52px; margin-bottom: 18px; }
+  .phase::before { content: ""; position: absolute; left: 17px; top: 40px; bottom: -18px; width: 2px; background: var(--border); }
+  .phase:last-child::before { display: none; }
+  .phase-num { position: absolute; left: 0; top: 18px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: var(--accent); color: #fff; }
+  .phase.complete .phase-num { background: var(--good); }
+  .items { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .items li.sub { background: #e4e9f1; font-weight: 700; font-size: 12px; letter-spacing: .03em; text-transform: uppercase; color: #3d4654; padding: 7px 14px; }
+  .items li.item { display: flex; gap: 12px; align-items: flex-start; padding: 10px 14px; border-top: 1px solid #edf0f4; cursor: pointer; }
+  .items li.item.alt { background: var(--stripe); }
+  .items li.item:hover { background: var(--hover); }
+  .items input[type=checkbox] { width: 19px; height: 19px; margin: 2px 0 0; accent-color: var(--good); flex: none; cursor: pointer; }
+  .items .t { font-weight: 600; }
+  .items .d { color: var(--muted); font-size: 14px; }
+  .items li.done .t { color: var(--good); }
+  .items li.done .t::after { content: "  ✓ Done"; font-size: 12px; font-weight: 700; }
+  .items li.done .d { color: var(--subtle); }
+  .save-note { font-size: 13px; color: var(--muted); }
+  .save-note.err { color: var(--bad); }
+
+  /* Demo */
+  .disc { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+  .disc label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .disc input { width: 200px; }
+  .scanlog { margin-top: 14px; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+  .tile { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+  .tile b { display: block; font-size: 26px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .tile span { font-size: 13px; color: var(--muted); }
+  @media (max-width: 640px) { .tiles { grid-template-columns: 1fr 1fr; } }
+  .empty { text-align: center; padding: 36px 16px; color: var(--muted); }
+  .dhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .dhead h2 { font-size: 22px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .seg { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 6px; }
+  .seg button { border: 1px solid var(--border); background: var(--surface); color: var(--fg); border-radius: 8px; padding: 8px 14px; font-weight: 600; cursor: pointer; min-width: 72px; }
+  .seg button:hover { background: var(--stripe); }
+  .seg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 800px) { .grid2 { grid-template-columns: 1fr; } }
+  .kv td:first-child { color: var(--muted); width: 38%; white-space: nowrap; }
+  .alert { border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: 14px; }
+  .alert.down { background: var(--bad-bg); color: #7a1a12; }
+  .alert.warn { background: var(--warn-bg); color: #6b4600; }
+  .chart-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-bottom: 8px; }
+  .legend { display: flex; gap: 16px; font-size: 13px; color: var(--muted); }
+  .legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+  .chart { position: relative; }
+  .chart svg { display: block; width: 100%; height: 240px; }
+  .chart .tip { position: absolute; pointer-events: none; background: #1b1f24; color: #fff; font-size: 12.5px; padding: 6px 9px; border-radius: 6px; white-space: nowrap; transform: translate(-50%, -110%); display: none; }
+  .simnote { font-size: 12px; color: var(--subtle); margin-top: 4px; }
+  details summary { cursor: pointer; font-size: 13px; color: var(--accent); margin-top: 8px; }
+  .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: #1b1f24; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.18); opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 10; }
+  .toast.on { opacity: 1; }
+
+  /* Reference */
+  .steps { margin: 0; padding-left: 22px; }
+  .steps li { padding: 4px 0; }
+  .tables-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 800px) { .tables-grid { grid-template-columns: 1fr; } }
+  footer { color: var(--subtle); font-size: 13px; padding: 10px 0 40px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="/">← All prototypes</a>
+    <h1>Device Monitoring Using SNMP v2c</h1>
+    <p class="sub">A plan, a working demo and the data model for monitoring network and power devices with SNMP v2c: find devices, poll them on a schedule, store the values and show them per device.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" id="tab-plan" aria-controls="plan" aria-selected="true">Plan</button>
+    <button role="tab" id="tab-demo" aria-controls="demo" aria-selected="false">Demo</button>
+    <button role="tab" id="tab-ref" aria-controls="ref" aria-selected="false">MIBs, polling &amp; database</button>
+  </nav>
+
+  <!-- ============ PLAN ============ -->
+  <section class="panel on" id="plan" role="tabpanel" aria-labelledby="tab-plan">
+    <div class="card">
+      <div class="card-head">
+        <h2>Timeline</h2>
+        <span class="save-note" id="saveNote">Loading saved progress…</span>
+      </div>
+      <p class="muted">Three phases, in order. Check off each item as it's done. Checks are saved and everyone who opens this page sees the same progress.</p>
+      <div class="progress"><div class="bar"><span id="barAll" style="width:0"></span></div><b id="countAll">0 of 0 done</b></div>
+    </div>
+    <div class="timeline" id="timeline"></div>
+  </section>
+
+  <!-- ============ DEMO ============ -->
+  <section class="panel" id="demo" role="tabpanel" aria-labelledby="tab-demo">
+    <div id="demoList">
+      <div class="card">
+        <div class="card-head"><h2>Find devices</h2><button class="btn" id="resetDemo" type="button" hidden>Reset demo</button></div>
+        <p class="muted">Scan a subnet with an SNMP v2c read-only community string. Every device that answers is added to the list below.</p>
+        <div class="disc">
+          <div><label for="subnet">Subnet</label><input type="text" id="subnet" value="10.20.0.0/24"></div>
+          <div><label for="community">Community string (read-only)</label><input type="text" id="community" value="monitor-ro"></div>
+          <button class="btn primary" id="discover" type="button">Discover devices</button>
+        </div>
+        <div class="scanlog" id="scanlog"></div>
+      </div>
+      <div id="listArea"></div>
+    </div>
+    <div id="demoDetail" hidden></div>
+    <p class="simnote">All devices, addresses and values in this demo are simulated. No real network is scanned.</p>
+  </section>
+
+  <!-- ============ REFERENCE ============ -->
+  <section class="panel" id="ref" role="tabpanel" aria-labelledby="tab-ref">
+    <div class="card">
+      <h2>Standard MIBs to poll</h2>
+      <p class="muted">Vendor-neutral MIBs that most devices answer. These are the starting set.</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>MIB</th><th>What it gives us</th><th>Key values</th><th>Used for</th></tr></thead>
+        <tbody>
+          <tr><td><b>SNMPv2-MIB</b><br><span class="mono">1.3.6.1.2.1.1</span></td><td>Who the device is</td><td>sysName, sysDescr, sysObjectID, sysUpTime, sysLocation, sysContact</td><td>Every device</td></tr>
+          <tr><td><b>IF-MIB</b><br><span class="mono">1.3.6.1.2.1.2 / .31</span></td><td>Ports and traffic</td><td>ifName, ifAlias, ifHighSpeed, ifAdminStatus, ifOperStatus, ifHCInOctets, ifHCOutOctets, ifInErrors, ifOutErrors, ifInDiscards, ifOutDiscards</td><td>Switches, routers, servers</td></tr>
+          <tr><td><b>ENTITY-MIB</b><br><span class="mono">1.3.6.1.2.1.47</span></td><td>Hardware inventory</td><td>entPhysicalModelName, entPhysicalSerialNum, entPhysicalSoftwareRev</td><td>Switches, routers, PDUs</td></tr>
+          <tr><td><b>HOST-RESOURCES-MIB</b><br><span class="mono">1.3.6.1.2.1.25</span></td><td>Server load</td><td>hrProcessorLoad, hrStorageUsed / hrStorageSize (memory, disk), hrSystemProcesses</td><td>Servers, appliances</td></tr>
+          <tr><td><b>ENTITY-SENSOR-MIB</b><br><span class="mono">1.3.6.1.2.1.99</span></td><td>Physical health</td><td>entPhySensorValue, entPhySensorType, entPhySensorOperStatus (temperature, current, power, humidity)</td><td>Switches, routers, PDUs</td></tr>
+          <tr><td><b>UPS-MIB</b> (RFC 1628)<br><span class="mono">1.3.6.1.2.1.33</span></td><td>Power backup</td><td>upsBatteryStatus, upsEstimatedChargeRemaining, upsEstimatedMinutesRemaining, upsInputVoltage, upsOutputVoltage, upsOutputPercentLoad, upsOutputSource</td><td>UPS units</td></tr>
+        </tbody>
+      </table></div>
+      <p class="small muted" style="margin-top:10px">Not in the first release: vendor MIBs (for example CPU and memory on Cisco or Aruba switches), LLDP topology, and traps.</p>
+    </div>
+
+    <div class="card">
+      <h2>How often to poll</h2>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Tier</th><th>Values</th><th>Default interval</th></tr></thead>
+        <tbody>
+          <tr><td><b>Inventory</b></td><td>System group, ENTITY-MIB, port names and speeds</td><td>Once a day, and at discovery</td></tr>
+          <tr><td><b>Metrics</b></td><td>Uptime, port status, traffic, errors, CPU, memory, disk, sensors, UPS values</td><td><b>Every 60 minutes</b>. Can be changed per device with one click (5 min to 24 h).</td></tr>
+        </tbody>
+      </table></div>
+      <h3 style="margin-top:16px">Two things to keep in mind</h3>
+      <div class="tbl-wrap"><table><tbody>
+        <tr><td><b>Use 64-bit traffic counters</b></td><td>The older 32-bit counters (ifInOctets) wrap around in minutes on a busy port, so readings an hour apart can't be trusted. SNMP v2c supports the 64-bit ones (ifHCInOctets), so the poller reads those.</td></tr>
+        <tr><td><b>60 minutes is slow for outages</b></td><td>A device can be down for up to an hour before it shows. Fine to start with. A later option is a quick status check (uptime and port status only) every 5 minutes.</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <div class="card">
+      <h2>How one poll works</h2>
+      <ol class="steps">
+        <li>The scheduler picks every device whose next poll time has passed.</li>
+        <li>The poller sends SNMP v2c GET and GETBULK requests on UDP 161 with the device's community string (2-second timeout, 2 retries).</li>
+        <li>Each reply is matched to the metric catalog, and counters are turned into rates using the previous reading.</li>
+        <li>Values go into <code>metric_samples</code>. The device's status, uptime and last-polled time are updated.</li>
+        <li>The result is logged in <code>poll_runs</code>. After 2 failed polls in a row the device is marked <i>Not responding</i>.</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h2>Database tables</h2>
+      <p class="muted">Postgres. The <code>protocol</code> column lets SNMP and Modbus devices share one device list later.</p>
+      <div class="tables-grid" id="dbTables"></div>
+      <h3 style="margin-top:18px">How much data</h3>
+      <p class="muted" style="margin:0">100 devices × about 50 values × 24 polls a day ≈ 120,000 rows a day, or about 11 million rows over 90 days. Plain Postgres with an index on (device_id, metric_id, ts) handles this. Partitioning by month or TimescaleDB is only needed at thousands of devices.</p>
+    </div>
+
+    <div class="card">
+      <h2>Later options</h2>
+      <div class="tbl-wrap"><table><tbody>
+        <tr><td><b>SNMP v3</b></td><td>Username, authentication and encryption instead of a community string. Needs a new credential type.</td></tr>
+        <tr><td><b>Traps</b></td><td>Devices report problems the moment they happen, on UDP 162.</td></tr>
+        <tr><td><b>Quick status check</b></td><td>Uptime and port status every 5 minutes, separate from the full 60-minute poll.</td></tr>
+        <tr><td><b>Vendor MIBs</b></td><td>CPU, memory and power supply status on switches and routers from Cisco, Aruba, Juniper and others.</td></tr>
+        <tr><td><b>Topology</b></td><td>LLDP-MIB to show which device is plugged into which port.</td></tr>
+      </tbody></table></div>
+    </div>
+  </section>
+
+  <footer>Planning prototype. All devices and values are simulated.</footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+'use strict';
+var $ = function (s, r) { return (r || document).querySelector(s); };
+var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+function toast(msg) { var t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(function () { t.classList.remove('on'); }, 2600); }
+
+/* ---------- Tabs ---------- */
+var TABS = { plan: 'tab-plan', demo: 'tab-demo', ref: 'tab-ref' };
+function showTab(id) {
+  Object.keys(TABS).forEach(function (k) {
+    $('#' + TABS[k]).setAttribute('aria-selected', String(k === id));
+    $('#' + k).classList.toggle('on', k === id);
+  });
+  if (id === 'demo' && openId) requestAnimationFrame(drawChart);
+}
+Object.keys(TABS).forEach(function (k) {
+  $('#' + TABS[k]).addEventListener('click', function () { history.replaceState(null, '', '#' + k); showTab(k); });
+});
+
+/* ---------- PLAN ---------- */
+var PLAN = [
+  { n: 1, title: 'SNMP support', sub: 'Build discovery, storage, polling and the device views.', groups: [
+    ['Device discovery', [
+      ['p1-1', 'Subnet and IP-list scan', 'Send an SNMP v2c GET for sysObjectID to each address; add every device that answers.'],
+      ['p1-2', 'Identify the device', 'Read sysDescr, sysObjectID and ENTITY-MIB to set vendor, model, serial number, firmware and device type.'],
+      ['p1-3', 'Community strings', 'Store read-only community strings encrypted, per site, with a per-device override.']]],
+    ['Database', [
+      ['p1-4', 'Create the tables', 'devices, snmp_credentials, interfaces, metric_catalog, metric_samples, poll_runs.'],
+      ['p1-5', 'Load the metric catalog', 'Standard MIB values with their OID, unit, kind (gauge, counter or text) and polling tier.']]],
+    ['Device polling', [
+      ['p1-6', 'Scheduler', 'Poll metrics every 60 minutes by default, inventory once a day; interval can be set per device.'],
+      ['p1-7', 'Poller', 'GET and GETBULK on UDP 161, 2-second timeout, 2 retries; log every run in poll_runs.'],
+      ['p1-8', 'Not-responding rule', 'Mark a device Not responding after 2 failed polls in a row; clear it on the next good poll.']]],
+    ['Data storage', [
+      ['p1-9', 'Write samples', 'Save each value with device, port (if any), metric and time; turn 64-bit counters into rates.'],
+      ['p1-10', 'Retention', 'Keep raw samples 90 days and daily averages 2 years.']]],
+    ['Display', [
+      ['p1-11', 'Device list', 'Every device with status, type, IP, polling interval and last polled time.'],
+      ['p1-12', 'Device detail', 'On click: device details, SNMP version and settings, every monitored item with its latest value, ports, history and poll log.'],
+      ['p1-13', 'One-click polling interval', 'Change a device\'s polling interval from its detail page with a single click.']]]
+  ]},
+  { n: 2, title: 'Test environment', sub: 'Prove it works before it touches the product.', groups: [
+    [null, [
+      ['p2-1', 'Simulated devices', 'Run snmpsim with a switch, router, UPS, PDU, server and gateway.'],
+      ['p2-2', 'Recordings of real devices', 'Where lab hardware exists, record an snmpwalk and replay it in snmpsim.'],
+      ['p2-3', 'Failure cases', 'No reply, wrong community string, port goes down, device reboot (uptime resets), counter wrap.'],
+      ['p2-4', 'Check stored values', 'Compare what is stored against snmpwalk output for the same device and time.'],
+      ['p2-5', 'Scale test', 'Poll 500 simulated devices and confirm one 60-minute cycle finishes well inside the hour.'],
+      ['p2-6', 'Sign-off', 'Test checklist complete, issues fixed or logged.']]]
+  ]},
+  { n: 3, title: 'Integration with the Modbus product', sub: 'Bring SNMP into the existing code base and screens.', groups: [
+    [null, [
+      ['p3-1', 'Review the Modbus side', 'Learn how Modbus devices and readings are stored and shown today.'],
+      ['p3-2', 'Map the device model', 'Fit SNMP devices into the existing device model, with a protocol field (modbus or snmp).'],
+      ['p3-3', 'One device list', 'Show Modbus and SNMP devices together, with a protocol filter.'],
+      ['p3-4', 'Alerts and dashboards', 'Connect SNMP values to the existing alert rules and dashboards.'],
+      ['p3-5', 'Feature flag and beta', 'Turn SNMP on for one customer site first.'],
+      ['p3-6', 'Docs and support', 'Setup guide (enable SNMP v2c on devices, allow UDP 161 from the collector) and support training.'],
+      ['p3-7', 'General release', 'Turn SNMP on for all customers.']]]
+  ]}
+];
+var done = {};
+var ALL = [];
+PLAN.forEach(function (p) { p.groups.forEach(function (g) { g[1].forEach(function (it) { ALL.push(it[0]); }); }); });
+
+function renderPlan() {
+  var html = '';
+  PLAN.forEach(function (p) {
+    var ids = [], body = '';
+    p.groups.forEach(function (g) {
+      if (g[0]) body += '<li class="sub">' + esc(g[0]) + '</li>';
+      g[1].forEach(function (it, i) {
+        ids.push(it[0]);
+        var on = !!done[it[0]];
+        body += '<li class="item' + (i % 2 ? ' alt' : '') + (on ? ' done' : '') + '" data-id="' + it[0] + '">' +
+          '<input type="checkbox" id="cb-' + it[0] + '"' + (on ? ' checked' : '') + ' aria-label="' + esc(it[1]) + '">' +
+          '<div><div class="t">' + esc(it[1]) + '</div><div class="d">' + esc(it[2]) + '</div></div></li>';
+      });
+    });
+    var n = ids.filter(function (id) { return done[id]; }).length;
+    html += '<div class="phase' + (n === ids.length ? ' complete' : '') + '"><div class="phase-num">' + (n === ids.length ? '✓' : p.n) + '</div>' +
+      '<div class="card"><div class="card-head"><div><h2>Phase ' + p.n + ': ' + esc(p.title) + '</h2><span class="muted small">' + esc(p.sub) + '</span></div>' +
+      '<b class="small">' + n + ' of ' + ids.length + ' done</b></div><ul class="items">' + body + '</ul></div></div>';
+  });
+  $('#timeline').innerHTML = html;
+  var total = ALL.filter(function (id) { return done[id]; }).length;
+  $('#countAll').textContent = total + ' of ' + ALL.length + ' done';
+  $('#barAll').style.width = Math.round(100 * total / ALL.length) + '%';
+}
+$('#timeline').addEventListener('click', function (e) {
+  var li = e.target.closest('li.item'); if (!li) return;
+  var id = li.getAttribute('data-id');
+  var val = e.target.type === 'checkbox' ? e.target.checked : !done[id];
+  if (val) done[id] = true; else delete done[id];
+  renderPlan();
+  var cb = $('#cb-' + id); if (cb) cb.focus();
+  saveItem(id, val);
+});
+var LOCAL_PLAN = 'snmp-plan-local';
+function note(msg, err) { var n = $('#saveNote'); n.textContent = msg; n.classList.toggle('err', !!err); }
+function saveItem(id, val) {
+  fetch('/api/snmp-plan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id, done: val }) })
+    .then(function (r) { if (!r.ok) throw 0; note('Saved'); })
+    .catch(function () { try { localStorage.setItem(LOCAL_PLAN, JSON.stringify(done)); } catch (e) {} note('Could not reach the server. Saved in this browser only.', true); });
+}
+fetch('/api/snmp-plan').then(function (r) { if (!r.ok) throw 0; return r.json(); })
+  .then(function (d) { done = {}; (d.done || []).forEach(function (id) { done[id] = true; }); note('Progress is shared'); renderPlan(); })
+  .catch(function () { try { done = JSON.parse(localStorage.getItem(LOCAL_PLAN)) || {}; } catch (e) { done = {}; } note('Could not reach the server. Showing progress saved in this browser.', true); renderPlan(); });
+renderPlan();
+
+/* ---------- DB tables (reference) ---------- */
+var DB = [
+  ['devices', 'One row per monitored device', [
+    ['id', 'uuid', 'Primary key'], ['site_id', 'uuid', 'Which customer site'], ['protocol', 'text', "'snmp' or 'modbus'"], ['ip_address', 'inet', ''],
+    ['sys_name', 'text', 'sysName'], ['sys_descr', 'text', 'sysDescr'], ['sys_object_id', 'text', 'sysObjectID'], ['device_type', 'text', 'Switch, UPS, …'],
+    ['vendor, model, serial, firmware', 'text', 'From ENTITY-MIB or UPS-MIB'], ['location, contact', 'text', 'sysLocation, sysContact'],
+    ['snmp_version', 'text', "'v2c'"], ['credential_id', 'uuid', 'Community string to use'], ['poll_interval_min', 'int', 'Default 60'],
+    ['status', 'text', 'up, warning, not_responding'], ['last_polled_at, next_poll_at', 'timestamptz', ''], ['discovered_at', 'timestamptz', '']]],
+  ['snmp_credentials', 'Community strings, stored encrypted', [
+    ['id', 'uuid', ''], ['site_id', 'uuid', 'Site default'], ['community_enc', 'bytea', 'Encrypted, never shown in full'], ['access', 'text', "Always 'read-only'"], ['created_at', 'timestamptz', '']]],
+  ['interfaces', 'Ports on a device (IF-MIB)', [
+    ['id', 'uuid', ''], ['device_id', 'uuid', ''], ['if_index', 'int', 'ifIndex'], ['if_name, if_alias', 'text', 'ifName, ifAlias'], ['speed_mbps', 'int', 'ifHighSpeed'],
+    ['admin_status, oper_status', 'text', 'up or down'], ['updated_at', 'timestamptz', '']]],
+  ['metric_catalog', 'Every value the poller knows how to read', [
+    ['id', 'int', ''], ['mib', 'text', 'IF-MIB, UPS-MIB, …'], ['name', 'text', 'ifHCInOctets'], ['oid', 'text', '1.3.6.1.2.1.31.1.1.1.6'],
+    ['kind', 'text', 'gauge, counter or text'], ['unit', 'text', '%, °C, Mbps, …'], ['tier', 'text', 'inventory or metrics'], ['per_interface', 'boolean', '']]],
+  ['metric_samples', 'One row per value per poll (the big table)', [
+    ['device_id', 'uuid', ''], ['interface_id', 'uuid', 'Null for device-level values'], ['metric_id', 'int', ''], ['ts', 'timestamptz', 'Poll time'],
+    ['value', 'double', 'Rate for counters'], ['raw_value', 'numeric', 'Counter as read, for the next rate'], ['', '', 'Index on (device_id, metric_id, ts)']]],
+  ['poll_runs', 'One row per poll, good or bad', [
+    ['id', 'bigserial', ''], ['device_id', 'uuid', ''], ['started_at, finished_at', 'timestamptz', ''], ['ok', 'boolean', ''],
+    ['values_returned', 'int', ''], ['error', 'text', 'timeout, auth, …']]]
+];
+$('#dbTables').innerHTML = DB.map(function (t) {
+  return '<div><h3><code>' + t[0] + '</code> <span class="muted small" style="font-weight:400">' + esc(t[1]) + '</span></h3><div class="tbl-wrap"><table><thead><tr><th>Column</th><th>Type</th><th>Notes</th></tr></thead><tbody>' +
+    t[2].map(function (c) { return '<tr><td class="mono" style="color:var(--fg)">' + esc(c[0]) + '</td><td class="mono">' + esc(c[1]) + '</td><td>' + esc(c[2]) + '</td></tr>'; }).join('') +
+    '</tbody></table></div></div>';
+}).join('');
+
+/* ---------- DEMO: simulated devices ---------- */
+var HOUR = 3600000, MIN = 60000;
+function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function rnd(s) { return hash(s) / 4294967296; }
+function smooth(key, t) { var k = Math.floor(t / HOUR), f = (t % HOUR) / HOUR; return rnd(key + k) * (1 - f) + rnd(key + (k + 1)) * f; }
+function daily(t) { var d = new Date(t), h = d.getHours() + d.getMinutes() / 60; return Math.cos(2 * Math.PI * (h - 14) / 24); }
+function wave(key, t, base, amp, jit, lo, hi) { var v = base + amp * daily(t) + jit * (smooth(key, t) - 0.5); return Math.max(lo, Math.min(hi, v)); }
+
+var DEVICES = [
+  { id: 'edge-rtr-01', type: 'Router', ip: '10.20.0.1', vendor: 'Cisco', model: 'ISR 4331', serial: 'FDO2231A0KX', fw: 'IOS XE 17.9.4',
+    descr: 'Cisco IOS XE Software, ISR Software (X86_64_LINUX_IOSD-UNIVERSALK9-M), Version 17.9.4', oid: '1.3.6.1.4.1.9.1.1861', loc: 'Main building · network room, rack 1', boot: 63, temp: 41,
+    ports: [['Gi0/0/0', 'WAN · internet uplink', 1000, 180], ['Gi0/0/1', 'LAN · to core-sw-01', 1000, 150], ['Gi0/0/2', 'Spare', 1000, 0, 'down']] },
+  { id: 'core-sw-01', type: 'Switch', ip: '10.20.0.2', vendor: 'Cisco', model: 'Catalyst 9200L-24T-4G', serial: 'JAE24410ABC', fw: 'IOS XE 17.9.4',
+    descr: 'Cisco IOS XE Software, Catalyst L3 Switch Software (CAT9K_LITE_IOSXE), Version 17.9.4', oid: '1.3.6.1.4.1.9.1.2694', loc: 'Main building · network room, rack 1', boot: 63, temp: 38,
+    ports: [['Gi1/0/1', 'Uplink · edge-rtr-01', 1000, 150], ['Gi1/0/2', 'access-sw-02', 1000, 95], ['Gi1/0/3', 'hist-srv-01', 1000, 60], ['Gi1/0/4', 'ups-a mgmt', 100, 0.2],
+      ['Gi1/0/5', 'pdu-rack1 mgmt', 100, 0.1], ['Gi1/0/6', 'Office floor', 1000, 40], ['Gi1/0/7', 'Wi-Fi AP 1', 1000, 25], ['Gi1/0/8', 'Wi-Fi AP 2', 1000, 22]], unused: 20 },
+  { id: 'access-sw-02', type: 'Switch', ip: '10.20.0.3', vendor: 'Aruba', model: '2930F-24G', serial: 'CN0AKP12XY', fw: 'WC.16.11.0012',
+    descr: 'Aruba JL259A 2930F-24G-4SFP Switch, revision WC.16.11.0012', oid: '1.3.6.1.4.1.11.2.3.7.11.181', loc: 'Plant floor · cabinet B', boot: 21, temp: 44,
+    ports: [['1', 'Uplink · core-sw-01', 1000, 95], ['2', 'mb-gw-03', 100, 0.4], ['3', 'ups-b mgmt', 100, 0.2], ['4', 'Line 1 controller', 100, 3], ['5', 'Line 2 controller', 100, 0, 'up', 'down'], ['6', 'Camera 1', 100, 6]], unused: 22 },
+  { id: 'ups-a', type: 'UPS', ip: '10.20.0.21', vendor: 'APC', model: 'Smart-UPS SRT 5000', serial: 'AS2031123456', fw: 'UPS 15.5 · NMC 2.4',
+    descr: 'APC Web/SNMP Management Card (MB:v4.2.6 PF:v2.4.0) Smart-UPS SRT 5000', oid: '1.3.6.1.4.1.318.1.3.27', loc: 'Main building · network room, rack 1', boot: 118, load: 42, runtime: 38 },
+  { id: 'ups-b', type: 'UPS', ip: '10.20.0.22', vendor: 'Eaton', model: '9PX 6000', serial: 'GA201A0123', fw: 'Network-M2 2.0.5',
+    descr: 'Eaton 9PX 6000i Network-M2 card', oid: '1.3.6.1.4.1.705.1', loc: 'Plant floor · cabinet B', boot: 87, load: 55, runtime: 24 },
+  { id: 'pdu-rack1', type: 'PDU', ip: '10.20.0.31', vendor: 'Raritan', model: 'PX3-5190R', serial: '1QJ0123456', fw: '4.2.10',
+    descr: 'Raritan PX3-5190R rack PDU, firmware 4.2.10', oid: '1.3.6.1.4.1.13742.6', loc: 'Main building · network room, rack 1', boot: 140, kw: 2.1 },
+  { id: 'hist-srv-01', type: 'Server', ip: '10.20.0.50', vendor: 'Dell', model: 'PowerEdge R650', serial: '7XK2M93', fw: 'Ubuntu 22.04 · net-snmp 5.9.1',
+    descr: 'Linux hist-srv-01 5.15.0-91-generic #101-Ubuntu SMP x86_64', oid: '1.3.6.1.4.1.8072.3.2.10', loc: 'Main building · network room, rack 1', boot: 34,
+    ports: [['eno1', 'Primary', 1000, 60], ['eno2', 'Backup network', 1000, 4]] },
+  { id: 'mb-gw-03', type: 'Gateway', ip: '10.20.0.40', vendor: 'Moxa', model: 'MGate 5105-MB-EIP', serial: '—', fw: '—',
+    descr: '—', oid: '—', loc: 'Plant floor · cabinet B', boot: 0, fail: true }
+];
+var BY = {}; DEVICES.forEach(function (d) { BY[d.id] = d; });
+
+/* ---- values at time t ---- */
+function portRate(d, p, t, dir) {
+  if (p[4] === 'down' || p[5] === 'down' || !p[3]) return 0;
+  var base = p[3] * (dir === 'out' ? 0.7 : 1);
+  return Math.max(0, wave(d.id + p[0] + dir, t, base, base * 0.45, base * 0.4, 0, p[2]));
+}
+function portStatus(p) { return { admin: p[4] || 'up', oper: p[5] || p[4] || 'up' }; }
+function sumRate(d, t, dir) { return (d.ports || []).reduce(function (a, p) { return a + portRate(d, p, t, dir); }, 0); }
+function errs(d, p, t) { if (portStatus(p).oper !== 'up') return 0; var r = rnd(d.id + p[0] + 'e' + Math.floor(t / HOUR)); return r > 0.93 ? Math.ceil((r - 0.93) * 60) : 0; }
+
+var V = {
+  temp: function (d, t) { return wave(d.id + 't', t, d.temp, 2, 2, 20, 80); },
+  cpu: function (d, t) { return wave(d.id + 'c', t, 28, 14, 16, 2, 99); },
+  mem: function (d, t) { return wave(d.id + 'm', t, 61, 4, 6, 10, 99); },
+  disk: function (d, t) { return 52 + (t - Date.UTC(2026, 0, 1)) / (86400000 * 365) * 9 + smooth(d.id + 'd', t) * 0.3; },
+  procs: function (d, t) { return Math.round(wave(d.id + 'p', t, 212, 10, 20, 100, 400)); },
+  charge: function (d, t) { return Math.min(100, Math.round(wave(d.id + 'ch', t, 99, 0, 3, 90, 100))); },
+  load: function (d, t) { return wave(d.id + 'l', t, d.load, 8, 6, 5, 100); },
+  runtime: function (d, t) { return Math.round(d.runtime * (d.load / V.load(d, t))); },
+  vin: function (d, t) { return wave(d.id + 'vi', t, 230, -2, 4, 210, 250); },
+  vout: function (d, t) { return wave(d.id + 'vo', t, 230, 0, 1, 225, 235); },
+  btemp: function (d, t) { return wave(d.id + 'bt', t, 27, 1, 1.5, 15, 45); },
+  kw: function (d, t) { return wave(d.id + 'kw', t, d.kw, 0.3, 0.25, 0, 10); },
+  amps: function (d, t) { return V.kw(d, t) * 1000 / 230; },
+  inlet: function (d, t) { return wave(d.id + 'in', t, 24, 1.5, 1.2, 15, 40); },
+  hum: function (d, t) { return wave(d.id + 'hu', t, 41, -3, 4, 20, 70); }
+};
+var f0 = function (v) { return Math.round(v).toString(); }, f1 = function (v) { return (Math.round(v * 10) / 10).toFixed(1); };
+function upFor(ms) { var m = Math.floor(ms / MIN), dd = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60); return dd + ' days ' + h + ' h'; }
+
+/* Monitored items: [MIB, name, object, OID, value(d,t,st) ] */
+function items(d) {
+  var L = [];
+  var sys = function (name, obj, oid, fn) { L.push(['SNMPv2-MIB', name, obj, oid, fn]); };
+  sys('Name', 'sysName', '1.3.6.1.2.1.1.5.0', function () { return d.id; });
+  sys('Description', 'sysDescr', '1.3.6.1.2.1.1.1.0', function () { return d.descr; });
+  sys('Object ID', 'sysObjectID', '1.3.6.1.2.1.1.2.0', function () { return d.oid; });
+  sys('Uptime', 'sysUpTime', '1.3.6.1.2.1.1.3.0', function (d, t, st) { return upFor(t - st.boot); });
+  sys('Location', 'sysLocation', '1.3.6.1.2.1.1.6.0', function () { return d.loc; });
+  sys('Contact', 'sysContact', '1.3.6.1.2.1.1.4.0', function () { return 'Network operations team'; });
+  if (d.ports) {
+    L.push(['IF-MIB', 'Ports up', 'ifOperStatus', '1.3.6.1.2.1.2.2.1.8', function () { var up = d.ports.filter(function (p) { return portStatus(p).oper === 'up'; }).length; return up + ' of ' + d.ports.length + ' in use'; }]);
+    L.push(['IF-MIB', 'Traffic in (all ports)', 'ifHCInOctets', '1.3.6.1.2.1.31.1.1.1.6', function (d, t) { return f1(sumRate(d, t, 'in')) + ' Mbps'; }]);
+    L.push(['IF-MIB', 'Traffic out (all ports)', 'ifHCOutOctets', '1.3.6.1.2.1.31.1.1.1.10', function (d, t) { return f1(sumRate(d, t, 'out')) + ' Mbps'; }]);
+    L.push(['IF-MIB', 'Input errors (since last poll)', 'ifInErrors', '1.3.6.1.2.1.2.2.1.14', function (d, t) { return f0(d.ports.reduce(function (a, p) { return a + errs(d, p, t); }, 0)); }]);
+    L.push(['IF-MIB', 'Output errors (since last poll)', 'ifOutErrors', '1.3.6.1.2.1.2.2.1.20', function () { return '0'; }]);
+    L.push(['IF-MIB', 'Discards (since last poll)', 'ifInDiscards / ifOutDiscards', '1.3.6.1.2.1.2.2.1.13 / .19', function (d, t) { return f0(rnd(d.id + 'dc' + Math.floor(t / HOUR)) * 4); }]);
+  }
+  if (d.type === 'Switch' || d.type === 'Router' || d.type === 'PDU') {
+    L.push(['ENTITY-MIB', 'Model', 'entPhysicalModelName', '1.3.6.1.2.1.47.1.1.1.1.13', function () { return d.model; }]);
+    L.push(['ENTITY-MIB', 'Serial number', 'entPhysicalSerialNum', '1.3.6.1.2.1.47.1.1.1.1.11', function () { return d.serial; }]);
+    L.push(['ENTITY-MIB', 'Software version', 'entPhysicalSoftwareRev', '1.3.6.1.2.1.47.1.1.1.1.10', function () { return d.fw; }]);
+  }
+  if (d.type === 'Switch' || d.type === 'Router') {
+    L.push(['ENTITY-SENSOR-MIB', 'Temperature', 'entPhySensorValue (celsius)', '1.3.6.1.2.1.99.1.1.1.4', function (d, t) { return f1(V.temp(d, t)) + ' °C'; }]);
+    L.push(['ENTITY-SENSOR-MIB', 'Sensor status', 'entPhySensorOperStatus', '1.3.6.1.2.1.99.1.1.1.5', function () { return 'ok'; }]);
+  }
+  if (d.type === 'PDU') {
+    L.push(['ENTITY-SENSOR-MIB', 'Total power', 'entPhySensorValue (watts)', '1.3.6.1.2.1.99.1.1.1.4', function (d, t) { return f1(V.kw(d, t)) + ' kW'; }]);
+    L.push(['ENTITY-SENSOR-MIB', 'Inlet current', 'entPhySensorValue (amperes)', '1.3.6.1.2.1.99.1.1.1.4', function (d, t) { return f1(V.amps(d, t)) + ' A'; }]);
+    L.push(['ENTITY-SENSOR-MIB', 'Inlet temperature', 'entPhySensorValue (celsius)', '1.3.6.1.2.1.99.1.1.1.4', function (d, t) { return f1(V.inlet(d, t)) + ' °C'; }]);
+    L.push(['ENTITY-SENSOR-MIB', 'Humidity', 'entPhySensorValue (percentRH)', '1.3.6.1.2.1.99.1.1.1.4', function (d, t) { return f0(V.hum(d, t)) + ' %'; }]);
+  }
+  if (d.type === 'Server') {
+    L.push(['HOST-RESOURCES-MIB', 'CPU load', 'hrProcessorLoad', '1.3.6.1.2.1.25.3.3.1.2', function (d, t) { return f0(V.cpu(d, t)) + ' %'; }]);
+    L.push(['HOST-RESOURCES-MIB', 'Memory used', 'hrStorageUsed / hrStorageSize (RAM)', '1.3.6.1.2.1.25.2.3.1.6', function (d, t) { return f0(V.mem(d, t)) + ' % of 64 GB'; }]);
+    L.push(['HOST-RESOURCES-MIB', 'Disk used ( / )', 'hrStorageUsed / hrStorageSize (disk)', '1.3.6.1.2.1.25.2.3.1.6', function (d, t) { return f1(V.disk(d, t)) + ' % of 1.9 TB'; }]);
+    L.push(['HOST-RESOURCES-MIB', 'Processes', 'hrSystemProcesses', '1.3.6.1.2.1.25.1.6.0', function (d, t) { return String(V.procs(d, t)); }]);
+  }
+  if (d.type === 'UPS') {
+    L.push(['UPS-MIB', 'Model', 'upsIdentModel', '1.3.6.1.2.1.33.1.1.2.0', function () { return d.model; }]);
+    L.push(['UPS-MIB', 'Software version', 'upsIdentAgentSoftwareVersion', '1.3.6.1.2.1.33.1.1.4.0', function () { return d.fw; }]);
+    L.push(['UPS-MIB', 'Battery status', 'upsBatteryStatus', '1.3.6.1.2.1.33.1.2.1.0', function () { return 'Normal'; }]);
+    L.push(['UPS-MIB', 'Battery charge', 'upsEstimatedChargeRemaining', '1.3.6.1.2.1.33.1.2.4.0', function (d, t) { return V.charge(d, t) + ' %'; }]);
+    L.push(['UPS-MIB', 'Runtime left on battery', 'upsEstimatedMinutesRemaining', '1.3.6.1.2.1.33.1.2.3.0', function (d, t) { return V.runtime(d, t) + ' min'; }]);
+    L.push(['UPS-MIB', 'Battery temperature', 'upsBatteryTemperature', '1.3.6.1.2.1.33.1.2.7.0', function (d, t) { return f0(V.btemp(d, t)) + ' °C'; }]);
+    L.push(['UPS-MIB', 'Input voltage', 'upsInputVoltage', '1.3.6.1.2.1.33.1.3.3.1.3', function (d, t) { return f0(V.vin(d, t)) + ' V'; }]);
+    L.push(['UPS-MIB', 'Output voltage', 'upsOutputVoltage', '1.3.6.1.2.1.33.1.4.4.1.2', function (d, t) { return f0(V.vout(d, t)) + ' V'; }]);
+    L.push(['UPS-MIB', 'Output load', 'upsOutputPercentLoad', '1.3.6.1.2.1.33.1.4.4.1.5', function (d, t) { return f0(V.load(d, t)) + ' %'; }]);
+    L.push(['UPS-MIB', 'Power source', 'upsOutputSource', '1.3.6.1.2.1.33.1.4.1.0', function () { return 'Normal (mains)'; }]);
+  }
+  return L;
+}
+var NOT_STD = { Switch: 'CPU and memory need the vendor MIB (planned for a later phase).', Router: 'CPU and memory need the vendor MIB (planned for a later phase).' };
+
+/* Chart metrics per type */
+function chartMetrics(d) {
+  var traffic = { key: 'traffic', label: d.type === 'Router' ? 'Traffic (all ports)' : 'Traffic (all ports)', unit: 'Mbps',
+    series: [['In', function (t) { return sumRate(d, t, 'in'); }], ['Out', function (t) { return sumRate(d, t, 'out'); }]] };
+  var one = function (key, label, unit, fn) { return { key: key, label: label, unit: unit, series: [[label, function (t) { return fn(d, t); }]] }; };
+  switch (d.type) {
+    case 'Switch': case 'Router': return [traffic, one('temp', 'Temperature', '°C', V.temp)];
+    case 'UPS': return [one('charge', 'Battery charge', '%', V.charge), one('load', 'Output load', '%', V.load), one('runtime', 'Runtime left', 'min', V.runtime)];
+    case 'PDU': return [one('kw', 'Total power', 'kW', V.kw), one('inlet', 'Inlet temperature', '°C', V.inlet)];
+    case 'Server': return [one('cpu', 'CPU load', '%', V.cpu), one('mem', 'Memory used', '%', V.mem), traffic];
+    default: return [];
+  }
+}
+
+/* ---- state ---- */
+var KEY = 'snmp-demo-v1';
+var S = load();
+function load() { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function status(d) {
+  if (d.fail) return { cls: 'down', label: 'Not responding' };
+  var down = (d.ports || []).filter(function (p) { var s = portStatus(p); return s.admin === 'up' && s.oper === 'down'; });
+  if (down.length) return { cls: 'warn', label: 'Warning', why: down.length + ' port down: ' + down.map(function (p) { return p[0] + ' (' + p[1] + ')'; }).join(', ') };
+  return { cls: 'up', label: 'Up' };
+}
+function pill(s) { return '<span class="pill ' + s.cls + '">' + s.label + '</span>'; }
+function ivLabel(m) { return m < 60 ? m + ' min' : (m / 60) + (m === 60 ? ' hour' : ' hours'); }
+function tfmt(t) {
+  var d = new Date(t), now = new Date(), tm = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  if (d.toDateString() === now.toDateString()) return 'Today ' + tm;
+  return d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ', ' + tm;
+}
+function ago(t) { var m = Math.round((Date.now() - t) / MIN); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.round(m / 60) + ' h ago'; }
+
+function doPoll(id, t, kind) {
+  var d = BY[id], st = S.dev[id];
+  var n = d.fail ? 0 : items(d).length + (d.ports ? d.ports.length * 8 : 0);
+  st.log.unshift({ t: t, ok: !d.fail, n: n, ms: d.fail ? 6000 : 120 + Math.round(rnd(id + t) * 380), kind: kind });
+  st.log = st.log.slice(0, 25);
+  st.last = t;
+}
+
+/* ---- discovery ---- */
+$('#discover').addEventListener('click', function () {
+  var btn = this; btn.disabled = true;
+  var comm = $('#community').value.trim() || 'monitor-ro';
+  var now = Date.now(), rows = [], i = 0;
+  var order = DEVICES.slice().sort(function (a, b) { return +a.ip.split('.')[3] - +b.ip.split('.')[3]; });
+  $('#scanlog').innerHTML = '<p class="muted small">Scanning ' + esc($('#subnet').value) + ' (254 addresses) with community <b>' + esc(comm) + '</b>…</p><div class="tbl-wrap"><table><thead><tr><th>Address</th><th>Result</th></tr></thead><tbody id="scanRows"></tbody></table></div>';
+  S = { at: now, community: comm, dev: {} };
+  (function step() {
+    if (i < order.length) {
+      var d = order[i++];
+      S.dev[d.id] = { interval: 60, boot: now - d.boot * 86400000 - Math.round(rnd(d.id) * 20 * HOUR), last: now, log: [] };
+      doPoll(d.id, now, 'Discovery');
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td class="mono" style="color:var(--fg)">' + d.ip + '</td><td>' + (d.fail
+        ? '<span class="pill down">No SNMP reply</span> Answers ping but not SNMP. Check the community string or the device\'s access list. Added as <b>' + d.id + '</b>.'
+        : '<span class="pill up">Found</span> <b>' + d.id + '</b> · ' + d.vendor + ' ' + d.model + ' (' + d.type + ')');
+      $('#scanRows').appendChild(tr);
+      setTimeout(step, 280);
+    } else {
+      var p = document.createElement('p'); p.className = 'small muted'; p.style.margin = '10px 0 0';
+      p.textContent = 'Done. ' + (order.length - 1) + ' devices answered SNMP, 1 did not. ' + (254 - order.length) + ' addresses had nothing there. First poll done for each device.';
+      $('#scanlog').appendChild(p);
+      save(); btn.disabled = false; btn.textContent = 'Scan again'; renderList();
+    }
+  })();
+});
+$('#resetDemo').addEventListener('click', function () { S = null; save(); localStorage.removeItem(KEY); $('#scanlog').innerHTML = ''; $('#discover').textContent = 'Discover devices'; openId = null; renderList(); });
+
+/* ---- device list ---- */
+function renderList() {
+  $('#resetDemo').hidden = !S;
+  if (!S) { $('#listArea').innerHTML = '<div class="card empty"><b>No devices yet.</b><br>Click <b>Discover devices</b> above to scan the subnet.</div>'; return; }
+  var c = { up: 0, warn: 0, down: 0 };
+  DEVICES.forEach(function (d) { c[status(d).cls]++; });
+  var rows = DEVICES.map(function (d) {
+    var st = S.dev[d.id], s = status(d);
+    return '<tr class="click" tabindex="0" data-id="' + d.id + '"><td>' + pill(s) + '</td><td><b>' + d.id + '</b><br><span class="small muted">' + esc(d.vendor + ' ' + d.model) + '</span></td><td>' + d.type +
+      '</td><td class="mono" style="color:var(--fg)">' + d.ip + '</td><td><span class="tag">SNMP v2c</span></td><td>' + ivLabel(st.interval) + '</td><td>' + (st.log[0] && !st.log[0].ok ? '<span style="color:var(--bad)">Failed</span> · ' : '') + ago(st.last) + '</td></tr>';
+  }).join('');
+  $('#listArea').innerHTML =
+    '<div class="tiles"><div class="tile"><b>' + DEVICES.length + '</b><span>Devices</span></div><div class="tile"><b style="color:var(--good)">' + c.up + '</b><span>Up</span></div>' +
+    '<div class="tile"><b style="color:var(--warn)">' + c.warn + '</b><span>Warning</span></div><div class="tile"><b style="color:var(--bad)">' + c.down + '</b><span>Not responding</span></div></div>' +
+    '<div class="card"><div class="card-head"><h2>Devices</h2><span class="muted small">Click a device to see its details and everything monitored.</span></div>' +
+    '<div class="tbl-wrap"><table><thead><tr><th>Status</th><th>Device</th><th>Type</th><th>IP address</th><th>Protocol</th><th>Polls every</th><th>Last polled</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+}
+$('#listArea').addEventListener('click', function (e) { var tr = e.target.closest('tr[data-id]'); if (tr) openDevice(tr.getAttribute('data-id')); });
+$('#listArea').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { var tr = e.target.closest('tr[data-id]'); if (tr) { e.preventDefault(); openDevice(tr.getAttribute('data-id')); } } });
+
+/* ---- device detail ---- */
+var openId = null, chartKey = null;
+var IVS = [5, 15, 30, 60, 360, 1440];
+function openDevice(id) { openId = id; chartKey = null; $('#demoList').hidden = true; $('#demoDetail').hidden = false; renderDetail(); window.scrollTo(0, 0); }
+function closeDevice() { openId = null; $('#demoDetail').hidden = true; $('#demoList').hidden = false; renderList(); }
+function kv(rows) { return '<div class="tbl-wrap"><table class="kv"><tbody>' + rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join('') + '</tbody></table></div>'; }
+
+function renderDetail() {
+  var d = BY[openId], st = S.dev[openId], s = status(d), t = st.last;
+  var next = st.last + st.interval * MIN;
+  var h = '<p><a href="#" id="backList" class="back">← All devices</a></p>';
+  h += '<div class="card"><div class="dhead"><div><h2>' + d.id + ' ' + pill(s) + '</h2><span class="muted">' + d.type + ' · ' + esc(d.vendor + ' ' + d.model) + ' · <span class="mono">' + d.ip + '</span></span></div>' +
+    '<button class="btn primary" id="pollNow" type="button">Poll now</button></div></div>';
+  if (s.cls === 'down') h += '<div class="alert down"><b>Not responding.</b> The device answers ping but not SNMP. The last polls timed out after 2 retries. Most likely the community string on the device doesn\'t match <b>' + esc(S.community) + '</b>, or its access list blocks the collector.</div>';
+  if (s.cls === 'warn') h += '<div class="alert warn"><b>Warning.</b> ' + esc(s.why) + ', while the port is set to on (admin up).</div>';
+
+  h += '<div class="card"><h3>Polling frequency</h3><p class="muted small" style="margin:0">One click changes how often this device is polled.</p><div class="seg" role="group" aria-label="Polling frequency">' +
+    IVS.map(function (m) { return '<button type="button" data-iv="' + m + '" aria-pressed="' + (st.interval === m) + '">' + ivLabel(m) + '</button>'; }).join('') +
+    '</div><p class="small muted" style="margin:0">Last polled <b>' + tfmt(st.last) + '</b> (' + ago(st.last) + ') · Next poll <b>' + tfmt(next) + '</b></p></div>';
+
+  var det = [['Name (sysName)', '<b>' + d.id + '</b>'], ['Device type', d.type], ['Vendor', d.vendor], ['Model', esc(d.model)], ['Serial number', d.serial], ['Firmware / software', esc(d.fw)],
+    ['Location', esc(d.loc)], ['IP address', '<span class="mono" style="color:var(--fg)">' + d.ip + '</span>'], ['Uptime', d.fail ? '—' : upFor(t - st.boot)], ['Discovered', tfmt(S.at)]];
+  var snmp = [['SNMP version', '<b>v2c</b>'], ['Community string', esc(S.community.slice(0, 2)) + '•••••• (read-only)'], ['Port', 'UDP 161'], ['Timeout / retries', '2 seconds / 2 retries'],
+    ['Metrics polled every', ivLabel(st.interval)], ['Inventory refreshed', 'Once a day'], ['Object ID (sysObjectID)', '<span class="mono">' + d.oid + '</span>'], ['Items monitored', d.fail ? 'None yet (no SNMP reply)' : String(items(d).length + (d.ports ? ' + ' + d.ports.length + ' ports' : ''))]];
+  h += '<div class="grid2"><div class="card"><h3>Device details</h3>' + kv(det) + '</div><div class="card"><h3>SNMP settings</h3>' + kv(snmp) + '</div></div>';
+
+  if (!d.fail) {
+    var L = items(d), last = null, rows = '', k = 0;
+    L.forEach(function (it) {
+      if (it[0] !== last) { rows += '<tr class="group"><td colspan="3">' + it[0] + '</td></tr>'; last = it[0]; }
+      rows += '<tr><td><b>' + esc(it[1]) + '</b></td><td>' + esc(it[4](d, t, st)) + '</td><td class="mono">' + esc(it[2]) + '<br>' + esc(it[3]) + '</td></tr>';
+    });
+    if (NOT_STD[d.type]) rows += '<tr class="group"><td colspan="3">Not covered by standard MIBs</td></tr><tr><td colspan="3" class="muted">' + NOT_STD[d.type] + '</td></tr>';
+    h += '<div class="card"><div class="card-head"><h3 style="margin:0">Items monitored using SNMP (' + L.length + ')</h3><span class="small muted">Values as of the last poll, ' + tfmt(t) + '</span></div>' +
+      '<div class="tbl-wrap"><table class="items-tbl"><thead><tr><th>Item</th><th>Latest value</th><th>SNMP object and OID</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+
+    if (d.ports) {
+      var pr = d.ports.map(function (p) {
+        var ps = portStatus(p), cls = ps.oper === 'up' ? 'up' : (ps.admin === 'up' ? 'warn' : 'down');
+        var lab = ps.oper === 'up' ? 'Up' : (ps.admin === 'up' ? 'Down' : 'Turned off');
+        return '<tr><td><b>' + p[0] + '</b></td><td>' + esc(p[1]) + '</td><td class="num">' + (p[2] >= 1000 ? p[2] / 1000 + ' Gbps' : p[2] + ' Mbps') + '</td><td>' + '<span class="pill ' + cls + '">' + lab + '</span></td>' +
+          '<td class="num">' + f1(portRate(d, p, t, 'in')) + '</td><td class="num">' + f1(portRate(d, p, t, 'out')) + '</td><td class="num">' + errs(d, p, t) + '</td></tr>';
+      }).join('');
+      h += '<div class="card"><div class="card-head"><h3 style="margin:0">Ports (IF-MIB)</h3>' + (d.unused ? '<span class="small muted">' + d.unused + ' unused ports not shown</span>' : '') + '</div>' +
+        '<div class="tbl-wrap"><table><thead><tr><th>Port</th><th>Description (ifAlias)</th><th class="num">Speed</th><th>Status</th><th class="num">In Mbps</th><th class="num">Out Mbps</th><th class="num">Errors</th></tr></thead><tbody>' + pr + '</tbody></table></div></div>';
+    }
+
+    var M = chartMetrics(d); if (!chartKey) chartKey = M[0].key;
+    h += '<div class="card"><h3>History</h3><div class="chart-ctl"><label class="small" for="metricSel">Show</label><select id="metricSel">' +
+      M.map(function (m) { return '<option value="' + m.key + '"' + (m.key === chartKey ? ' selected' : '') + '>' + m.label + ' (' + m.unit + ')</option>'; }).join('') +
+      '</select><span class="legend" id="legend"></span></div><div class="chart" id="chart"><svg aria-hidden="true"></svg><div class="tip"></div></div>' +
+      '<p class="simnote">Simulated hourly samples for the last 7 days, so the chart has something to show right after discovery.</p>' +
+      '<details><summary>Show the last 24 hours as a table</summary><div id="chartTable" style="margin-top:8px"></div></details></div>';
+  }
+
+  var lg = st.log.map(function (r) {
+    return '<tr><td>' + tfmt(r.t) + '</td><td>' + esc(r.kind) + '</td><td>' + (r.ok ? '<span class="pill up">OK</span>' : '<span class="pill down">Timed out</span>') + '</td><td class="num">' + r.n + '</td><td class="num">' + (r.ms >= 1000 ? (r.ms / 1000) + ' s' : r.ms + ' ms') + '</td></tr>';
+  }).join('');
+  h += '<div class="card"><h3>Poll log (poll_runs)</h3><div class="tbl-wrap"><table><thead><tr><th>Time</th><th>Type</th><th>Result</th><th class="num">Values returned</th><th class="num">Took</th></tr></thead><tbody>' + lg + '</tbody></table></div></div>';
+
+  $('#demoDetail').innerHTML = h;
+  $('#backList').addEventListener('click', function (e) { e.preventDefault(); closeDevice(); });
+  $('#pollNow').addEventListener('click', function () {
+    var b = this; b.disabled = true; b.textContent = d.fail ? 'Waiting for reply…' : 'Polling…';
+    setTimeout(function () { doPoll(openId, Date.now(), 'Manual'); save(); renderDetail(); toast(d.fail ? d.id + ': no reply after 2 retries' : d.id + ': poll complete'); }, d.fail ? 1600 : 700);
+  });
+  $('#demoDetail .seg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-iv]'); if (!b) return;
+    st.interval = +b.getAttribute('data-iv'); save(); renderDetail();
+    toast(d.id + ' now polls every ' + ivLabel(st.interval) + '. Next poll ' + tfmt(st.last + st.interval * MIN));
+  });
+  var sel = $('#metricSel'); if (sel) sel.addEventListener('change', function () { chartKey = sel.value; drawChart(); });
+  drawChart();
+}
+
+/* ---- chart: single axis, hover crosshair + tooltip ---- */
+function drawChart() {
+  var box = $('#chart'); if (!box || !openId) return;
+  var d = BY[openId], st = S.dev[openId], m = chartMetrics(d).filter(function (x) { return x.key === chartKey; })[0];
+  var end = Math.floor(st.last / HOUR) * HOUR, N = 168, ts = [];
+  for (var i = N - 1; i >= 0; i--) ts.push(end - i * HOUR);
+  var data = m.series.map(function (s) { return ts.map(function (t) { return s[1](t); }); });
+  var colors = ['var(--series-1)', 'var(--series-2)'];
+  $('#legend').innerHTML = m.series.length > 1 ? m.series.map(function (s, i) { return '<span><i style="background:' + colors[i] + '"></i>' + s[0] + '</span>'; }).join('') : '';
+  var W = box.clientWidth || 700, H = 240, pl = 44, pr = 12, pt = 12, pb = 28;
+  var max = 0, min = Infinity; data.forEach(function (a) { a.forEach(function (v) { max = Math.max(max, v); min = Math.min(min, v); }); });
+  var lo = m.unit === 'Mbps' || m.unit === 'kW' ? 0 : Math.floor(min - (max - min) * 0.2);
+  if (m.unit === '%') lo = Math.max(0, lo);
+  var step = niceStep((max - lo) / 4), hi = lo + step * Math.ceil((max - lo) / step || 1);
+  var x = function (i) { return pl + (W - pl - pr) * i / (N - 1); };
+  var y = function (v) { return pt + (H - pt - pb) * (1 - (v - lo) / (hi - lo)); };
+  var svg = '';
+  for (var g = lo; g <= hi + 1e-9; g += step) {
+    svg += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(g) + '" y2="' + y(g) + '" stroke="#e6e9ee" stroke-width="1"/>' +
+      '<text x="' + (pl - 8) + '" y="' + (y(g) + 4) + '" text-anchor="end" font-size="11" fill="#5b6472">' + (step < 1 ? g.toFixed(1) : Math.round(g)) + '</text>';
+  }
+  ts.forEach(function (t, i) {
+    var dt = new Date(t); if (dt.getHours() === 0 && i > 0) {
+      svg += '<line x1="' + x(i) + '" x2="' + x(i) + '" y1="' + (H - pb) + '" y2="' + (H - pb + 4) + '" stroke="#b9c0ca"/>' +
+        '<text x="' + x(i) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" fill="#5b6472">' + dt.toLocaleDateString([], { month: 'short', day: 'numeric' }) + '</text>';
+    }
+  });
+  data.forEach(function (a, si) {
+    svg += '<path d="' + a.map(function (v, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); }).join('') + '" fill="none" stroke="' + colors[si] + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+  });
+  svg += '<g id="hov" style="display:none"><line id="hl" y1="' + pt + '" y2="' + (H - pb) + '" stroke="#8a93a0" stroke-width="1"/>' + data.map(function (a, si) { return '<circle id="hc' + si + '" r="4.5" fill="' + colors[si] + '" stroke="#fff" stroke-width="2"/>'; }).join('') + '</g>';
+  svg += '<rect x="' + pl + '" y="0" width="' + (W - pl - pr) + '" height="' + H + '" fill="transparent" id="hit"/>';
+  var el = box.querySelector('svg'); el.setAttribute('viewBox', '0 0 ' + W + ' ' + H); el.innerHTML = svg;
+  var tip = box.querySelector('.tip'), hov = el.querySelector('#hov');
+  var fmt = function (v) { return (m.unit === 'min' ? Math.round(v) : f1(v)) + ' ' + m.unit; };
+  function move(ev) {
+    var r = el.getBoundingClientRect(), px = (ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left;
+    var i = Math.max(0, Math.min(N - 1, Math.round((px - pl) / (W - pl - pr) * (N - 1))));
+    hov.style.display = ''; el.querySelector('#hl').setAttribute('x1', x(i)); el.querySelector('#hl').setAttribute('x2', x(i));
+    data.forEach(function (a, si) { var c = el.querySelector('#hc' + si); c.setAttribute('cx', x(i)); c.setAttribute('cy', y(a[i])); });
+    tip.style.display = 'block'; tip.style.left = Math.min(Math.max(x(i), 80), W - 80) + 'px'; tip.style.top = y(Math.max.apply(null, data.map(function (a) { return a[i]; }))) + 'px';
+    tip.innerHTML = '<b>' + tfmt(ts[i]) + '</b><br>' + m.series.map(function (s, si) { return (m.series.length > 1 ? s[0] + ': ' : '') + fmt(data[si][i]); }).join(' · ');
+  }
+  function out() { hov.style.display = 'none'; tip.style.display = 'none'; }
+  var hit = el.querySelector('#hit');
+  hit.addEventListener('mousemove', move); hit.addEventListener('touchmove', move, { passive: true }); hit.addEventListener('mouseleave', out); hit.addEventListener('touchend', out);
+  var rows = ''; for (var j = N - 1; j >= N - 24; j--) rows += '<tr><td>' + tfmt(ts[j]) + '</td>' + data.map(function (a) { return '<td class="num">' + fmt(a[j]) + '</td>'; }).join('') + '</tr>';
+  $('#chartTable').innerHTML = '<div class="tbl-wrap"><table><thead><tr><th>Time</th>' + m.series.map(function (s) { return '<th class="num">' + esc(s[0]) + '</th>'; }).join('') + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+}
+function niceStep(raw) { if (!(raw > 0)) return 1; var p = Math.pow(10, Math.floor(Math.log10(raw))), n = raw / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p; }
+var rz; addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(drawChart, 150); });
+
+/* ---- scheduler: poll any device that is due ---- */
+setInterval(function () {
+  if (!S) return; var now = Date.now(), changed = false;
+  DEVICES.forEach(function (d) { var st = S.dev[d.id]; if (st && now >= st.last + st.interval * MIN) { doPoll(d.id, now, 'Scheduled'); changed = true; } });
+  if (changed) { save(); if (openId) renderDetail(); else if ($('#demo').classList.contains('on')) renderList(); }
+}, 20000);
+
+renderList();
+var h0 = location.hash.slice(1); if (TABS[h0]) showTab(h0);
+})();
+</script>
+})();
+</script>
+<script>
+(function(){try{var q=new URLSearchParams(location.search);if(q.get('me')==='1')localStorage.setItem('tj_owner','1');if(q.get('me')==='0')localStorage.removeItem('tj_owner');if(localStorage.getItem('tj_owner')==='1'){navigator.sendBeacon&&navigator.sendBeacon('/api/hit',JSON.stringify({me:1}));return;}}catch(e){}
+function send(o){try{var d=JSON.stringify(o);if(navigator.sendBeacon)navigator.sendBeacon('/api/hit',d);else fetch('/api/hit',{method:'POST',body:d,keepalive:true});}catch(e){}}
+var vid=Math.random().toString(36).slice(2)+Date.now().toString(36),t0=Date.now(),act=0,done=0,tz='',f=[],E=['scroll','pointermove','touchstart','keydown','click'];
+try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}
+if(navigator.webdriver)f.push('webdriver');if(/HeadlessChrome/.test(navigator.userAgent))f.push('headless');if(!navigator.languages||!navigator.languages.length)f.push('nolang');
+send({path:location.pathname,ref:document.referrer||'',vid:vid,tz:tz,f:f.join(',')});
+function secs(){return Math.round((Date.now()-t0)/1000);}
+function on(){act=1;E.forEach(function(e){removeEventListener(e,on,true);});}
+E.forEach(function(e){addEventListener(e,on,{capture:true,passive:true});});
+setTimeout(function(){if(act)send({ev:'end',vid:vid,secs:secs(),act:1});},20000);
+function bye(){if(done)return;var s=secs();if(!act&&s<2)return;done=1;send({ev:'end',vid:vid,secs:s,act:act});}
+addEventListener('pagehide',bye);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')bye();});
+})();
+</script>
+</body>
+</html>
