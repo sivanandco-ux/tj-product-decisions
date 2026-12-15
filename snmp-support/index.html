@@ -237,6 +237,52 @@
     <div class="card">
       <h2>Database tables</h2>
       <p class="muted">Postgres. The <code>protocol</code> column lets SNMP and Modbus devices share one device list later.</p>
+      <h3 style="margin-top:14px">Device ID (uuid): how a device is recognised</h3>
+      <p class="muted">SNMP v2c doesn't give a device a uuid. The database creates <code>devices.id</code> (uuid) the first time a device is discovered. On every later scan, the poller matches the device using the first key below that the device answers, so it keeps the same uuid even if its IP address changes.</p>
+      <div class="tbl-wrap" style="margin-bottom:16px"><table>
+        <thead><tr><th>Match order</th><th>SNMP object</th><th>OID</th><th>Stored in</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td><b>1</b></td><td>snmpEngineID (SNMP-FRAMEWORK-MIB)</td><td class="mono">1.3.6.1.6.3.10.2.1.1.0</td><td class="mono">devices.snmp_engine_id</td><td>Unique per device. Many v2c agents answer it, and it becomes the key if the team moves to SNMP v3.</td></tr>
+          <tr><td><b>2</b></td><td>entPhysicalSerialNum + sysObjectID</td><td class="mono">1.3.6.1.2.1.47.1.1.1.1.11<br>1.3.6.1.2.1.1.2.0</td><td class="mono">devices.serial<br>devices.sys_object_id</td><td>Serial number plus vendor and model ID. Unique when the device reports a serial number.</td></tr>
+          <tr><td><b>3</b></td><td>IP address + sysName</td><td class="mono">—<br>1.3.6.1.2.1.1.5.0</td><td class="mono">devices.ip_address<br>devices.sys_name</td><td>Fallback for simple devices. Breaks if the IP address or name changes, so it is used last.</td></tr>
+        </tbody>
+      </table></div>
+      <p class="muted">The other tables link back with uuids too: <code>interfaces.id</code> is created once per port and matched by (device, ifName), because ifIndex can change after a reboot. <code>metric_samples</code> points to <code>devices.id</code>, <code>interfaces.id</code> and <code>metric_catalog.id</code>.</p>
+
+      <h3 style="margin-top:18px">Where each SNMP value is stored</h3>
+      <div class="tbl-wrap" style="margin-bottom:18px"><table>
+        <thead><tr><th>SNMP object</th><th>OID</th><th>Table . column</th><th>Polled</th></tr></thead>
+        <tbody>
+          <tr class="group"><td colspan="4">Device information: updates the device row</td></tr>
+          <tr><td>sysName</td><td class="mono">1.3.6.1.2.1.1.5.0</td><td class="mono">devices.sys_name</td><td>Once a day</td></tr>
+          <tr><td>sysDescr</td><td class="mono">1.3.6.1.2.1.1.1.0</td><td class="mono">devices.sys_descr</td><td>Once a day</td></tr>
+          <tr><td>sysObjectID</td><td class="mono">1.3.6.1.2.1.1.2.0</td><td class="mono">devices.sys_object_id, devices.vendor</td><td>Once a day</td></tr>
+          <tr><td>sysLocation</td><td class="mono">1.3.6.1.2.1.1.6.0</td><td class="mono">devices.location</td><td>Once a day</td></tr>
+          <tr><td>sysContact</td><td class="mono">1.3.6.1.2.1.1.4.0</td><td class="mono">devices.contact</td><td>Once a day</td></tr>
+          <tr><td>snmpEngineID</td><td class="mono">1.3.6.1.6.3.10.2.1.1.0</td><td class="mono">devices.snmp_engine_id</td><td>Once a day</td></tr>
+          <tr><td>entPhysicalModelName / upsIdentModel</td><td class="mono">1.3.6.1.2.1.47.1.1.1.1.13<br>1.3.6.1.2.1.33.1.1.2.0</td><td class="mono">devices.model</td><td>Once a day</td></tr>
+          <tr><td>entPhysicalSerialNum</td><td class="mono">1.3.6.1.2.1.47.1.1.1.1.11</td><td class="mono">devices.serial</td><td>Once a day</td></tr>
+          <tr><td>entPhysicalSoftwareRev / upsIdentAgentSoftwareVersion</td><td class="mono">1.3.6.1.2.1.47.1.1.1.1.10<br>1.3.6.1.2.1.33.1.1.4.0</td><td class="mono">devices.firmware</td><td>Once a day</td></tr>
+          <tr class="group"><td colspan="4">Port information: updates the interface rows</td></tr>
+          <tr><td>ifIndex</td><td class="mono">1.3.6.1.2.1.2.2.1.1</td><td class="mono">interfaces.if_index</td><td>Once a day</td></tr>
+          <tr><td>ifName</td><td class="mono">1.3.6.1.2.1.31.1.1.1.1</td><td class="mono">interfaces.if_name</td><td>Once a day</td></tr>
+          <tr><td>ifAlias</td><td class="mono">1.3.6.1.2.1.31.1.1.1.18</td><td class="mono">interfaces.if_alias</td><td>Once a day</td></tr>
+          <tr><td>ifHighSpeed</td><td class="mono">1.3.6.1.2.1.31.1.1.1.15</td><td class="mono">interfaces.speed_mbps</td><td>Once a day</td></tr>
+          <tr><td>ifAdminStatus</td><td class="mono">1.3.6.1.2.1.2.2.1.7</td><td class="mono">interfaces.admin_status</td><td>Every 60 min</td></tr>
+          <tr><td>ifOperStatus</td><td class="mono">1.3.6.1.2.1.2.2.1.8</td><td class="mono">interfaces.oper_status + metric_samples</td><td>Every 60 min</td></tr>
+          <tr class="group"><td colspan="4">Component information: one new row in metric_samples per value per poll</td></tr>
+          <tr><td>sysUpTime</td><td class="mono">1.3.6.1.2.1.1.3.0</td><td class="mono">metric_samples (device level)</td><td>Every 60 min</td></tr>
+          <tr><td>ifHCInOctets / ifHCOutOctets</td><td class="mono">1.3.6.1.2.1.31.1.1.1.6<br>1.3.6.1.2.1.31.1.1.1.10</td><td class="mono">metric_samples (interface_id set; value = Mbps, raw_value = counter)</td><td>Every 60 min</td></tr>
+          <tr><td>ifInErrors / ifOutErrors</td><td class="mono">1.3.6.1.2.1.2.2.1.14<br>1.3.6.1.2.1.2.2.1.20</td><td class="mono">metric_samples (interface_id set)</td><td>Every 60 min</td></tr>
+          <tr><td>ifInDiscards / ifOutDiscards</td><td class="mono">1.3.6.1.2.1.2.2.1.13<br>1.3.6.1.2.1.2.2.1.19</td><td class="mono">metric_samples (interface_id set)</td><td>Every 60 min</td></tr>
+          <tr><td>hrProcessorLoad</td><td class="mono">1.3.6.1.2.1.25.3.3.1.2</td><td class="mono">metric_samples (instance = CPU index)</td><td>Every 60 min</td></tr>
+          <tr><td>hrStorageUsed / hrStorageSize</td><td class="mono">1.3.6.1.2.1.25.2.3.1.6<br>1.3.6.1.2.1.25.2.3.1.5</td><td class="mono">metric_samples (instance = memory or disk)</td><td>Every 60 min</td></tr>
+          <tr><td>entPhySensorValue</td><td class="mono">1.3.6.1.2.1.99.1.1.1.4</td><td class="mono">metric_samples (instance = sensor index)</td><td>Every 60 min</td></tr>
+          <tr><td>upsBatteryStatus, upsEstimatedChargeRemaining, upsEstimatedMinutesRemaining</td><td class="mono">1.3.6.1.2.1.33.1.2.1.0<br>1.3.6.1.2.1.33.1.2.4.0<br>1.3.6.1.2.1.33.1.2.3.0</td><td class="mono">metric_samples (device level)</td><td>Every 60 min</td></tr>
+          <tr><td>upsInputVoltage, upsOutputVoltage, upsOutputPercentLoad, upsOutputSource</td><td class="mono">1.3.6.1.2.1.33.1.3.3.1.3<br>1.3.6.1.2.1.33.1.4.4.1.2<br>1.3.6.1.2.1.33.1.4.4.1.5<br>1.3.6.1.2.1.33.1.4.1.0</td><td class="mono">metric_samples (device level)</td><td>Every 60 min</td></tr>
+        </tbody>
+      </table></div>
+      <h3>Tables and columns</h3>
       <div class="tables-grid" id="dbTables"></div>
       <h3 style="margin-top:18px">How much data</h3>
       <p class="muted" style="margin:0">100 devices × about 50 values × 24 polls a day ≈ 120,000 rows a day, or about 11 million rows over 90 days. Plain Postgres with an index on (device_id, metric_id, ts) handles this. Partitioning by month or TimescaleDB is only needed at thousands of devices.</p>
@@ -372,7 +418,7 @@ renderPlan();
 /* ---------- DB tables (reference) ---------- */
 var DB = [
   ['devices', 'One row per monitored device', [
-    ['id', 'uuid', 'Primary key'], ['site_id', 'uuid', 'Which customer site'], ['protocol', 'text', "'snmp' or 'modbus'"], ['ip_address', 'inet', ''],
+    ['id', 'uuid', 'Primary key, created at discovery'], ['site_id', 'uuid', 'Which customer site'], ['snmp_engine_id', 'text', 'snmpEngineID; first match key'], ['protocol', 'text', "'snmp' or 'modbus'"], ['ip_address', 'inet', ''],
     ['sys_name', 'text', 'sysName'], ['sys_descr', 'text', 'sysDescr'], ['sys_object_id', 'text', 'sysObjectID'], ['device_type', 'text', 'Switch, UPS, …'],
     ['vendor, model, serial, firmware', 'text', 'From ENTITY-MIB or UPS-MIB'], ['location, contact', 'text', 'sysLocation, sysContact'],
     ['snmp_version', 'text', "'v2c'"], ['credential_id', 'uuid', 'Community string to use'], ['component_poll_min', 'int', 'Default 60; device information is daily'],
@@ -380,14 +426,14 @@ var DB = [
   ['snmp_credentials', 'Community strings, stored encrypted', [
     ['id', 'uuid', ''], ['site_id', 'uuid', 'Site default'], ['community_enc', 'bytea', 'Encrypted, never shown in full'], ['access', 'text', "Always 'read-only'"], ['created_at', 'timestamptz', '']]],
   ['interfaces', 'Ports on a device (IF-MIB)', [
-    ['id', 'uuid', ''], ['device_id', 'uuid', ''], ['if_index', 'int', 'ifIndex'], ['if_name, if_alias', 'text', 'ifName, ifAlias'], ['speed_mbps', 'int', 'ifHighSpeed'],
+    ['id', 'uuid', 'Created once per port'], ['device_id', 'uuid', '→ devices.id'], ['if_index', 'int', 'ifIndex (can change after reboot)'], ['if_name, if_alias', 'text', 'ifName, ifAlias'], ['speed_mbps', 'int', 'ifHighSpeed'],
     ['admin_status, oper_status', 'text', 'up or down'], ['updated_at', 'timestamptz', '']]],
   ['metric_catalog', 'Every value the poller knows how to read', [
     ['id', 'int', ''], ['mib', 'text', 'IF-MIB, UPS-MIB, …'], ['name', 'text', 'ifHCInOctets'], ['oid', 'text', '1.3.6.1.2.1.31.1.1.1.6'],
     ['kind', 'text', 'gauge, counter or text'], ['unit', 'text', '%, °C, Mbps, …'], ['tier', 'text', 'device_info (daily) or component (60 min)'], ['per_interface', 'boolean', '']]],
   ['metric_samples', 'One row per value per poll (the big table)', [
-    ['device_id', 'uuid', ''], ['interface_id', 'uuid', 'Null for device-level values'], ['metric_id', 'int', ''], ['ts', 'timestamptz', 'Poll time'],
-    ['value', 'double', 'Rate for counters'], ['raw_value', 'numeric', 'Counter as read, for the next rate'], ['', '', 'Index on (device_id, metric_id, ts)']]],
+    ['device_id', 'uuid', '→ devices.id'], ['interface_id', 'uuid', '→ interfaces.id; null for device-level values'], ['metric_id', 'int', '→ metric_catalog.id'], ['ts', 'timestamptz', 'Poll time'],
+    ['value', 'double', 'Rate for counters'], ['raw_value', 'numeric', 'Counter as read, for the next rate'], ['instance', 'text', 'Sensor, CPU or disk index when a device has several'], ['', '', 'Index on (device_id, metric_id, ts)']]],
   ['poll_runs', 'One row per poll, good or bad', [
     ['id', 'bigserial', ''], ['device_id', 'uuid', ''], ['started_at, finished_at', 'timestamptz', ''], ['ok', 'boolean', ''],
     ['values_returned', 'int', ''], ['error', 'text', 'timeout, auth, …']]]
