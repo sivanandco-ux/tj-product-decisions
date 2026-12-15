@@ -148,7 +148,7 @@
   </header>
 
   <div class="card glance" style="margin-top:18px">
-      <img src="/snmp-support/at-a-glance.png?v=3" width="1280" height="784" alt="Three phases. Phase 1, SNMP support: discover devices, identify vendor and model, store community strings encrypted, create the 6 database tables, load the MIB catalog, poll device information once a day and component information every 60 minutes, store values, set retention, build the device list and detail views, one-click polling interval. Phase 2, test environment: simulated devices, replay real device recordings, failure cases, compare stored values with snmpwalk, scale test with 500 devices, sign-off. Phase 3, integrate with the Modbus product: review the Modbus data model, add a protocol field, one device list, connect alerts and dashboards, feature flag and beta, setup guide and training, general release.">
+      <img src="/snmp-support/at-a-glance.png?v=4" width="1280" height="784" alt="Three phases. Phase 1, SNMP support: discover devices, identify vendor and model, store community strings encrypted, create the 6 database tables, load the MIB catalog, poll device information once a day and component information every 60 minutes, store values, set retention, build the device list and detail views, one-click polling interval. Phase 2, test environment: simulated devices, replay real device recordings, failure cases, compare stored values with snmpwalk, scale test with 500 devices, sign-off. Phase 3, integrate with existing management: review the existing device and data model, add a protocol field, one device list, connect alerts and dashboards, feature flag and beta, setup guide and training, general release.">
     </div>
   <nav class="tabs" role="tablist" aria-label="Sections">
     <button role="tab" id="tab-plan" aria-controls="plan" aria-selected="true">Plan</button>
@@ -236,7 +236,7 @@
 
     <div class="card">
       <h2>Database tables</h2>
-      <p class="muted">Postgres. The <code>protocol</code> column lets SNMP and Modbus devices share one device list later.</p>
+      <p class="muted">Postgres. The <code>protocol</code> column lets SNMP devices share one device list with existing management later.</p>
       <h3 style="margin-top:14px">OID to database mapping</h3>
       <p class="muted">Each OID the poller reads, and the table and column where its value is saved.</p>
       <div class="tbl-wrap" style="margin-bottom:18px"><table>
@@ -345,11 +345,11 @@ var PLAN = [
       ['p2-5', 'Scale test', 'Poll 500 simulated devices and confirm one 60-minute cycle finishes well inside the hour.'],
       ['p2-6', 'Sign-off', 'Test checklist complete, issues fixed or logged.']]]
   ]},
-  { n: 3, title: 'Integration with the Modbus product', sub: 'Bring SNMP into the existing code base and screens.', groups: [
+  { n: 3, title: 'Integration with existing management', sub: 'Bring SNMP into the existing management system and screens.', groups: [
     [null, [
-      ['p3-1', 'Review the Modbus side', 'Learn how Modbus devices and readings are stored and shown today.'],
-      ['p3-2', 'Map the device model', 'Fit SNMP devices into the existing device model, with a protocol field (modbus or snmp).'],
-      ['p3-3', 'One device list', 'Show Modbus and SNMP devices together, with a protocol filter.'],
+      ['p3-1', 'Review existing management', 'Learn how devices and readings are stored and shown today.'],
+      ['p3-2', 'Map the device model', 'Fit SNMP devices into the existing device model, with a protocol field.'],
+      ['p3-3', 'One device list', 'Show SNMP devices together with all other devices, with a protocol filter.'],
       ['p3-4', 'Alerts and dashboards', 'Connect SNMP values to the existing alert rules and dashboards.'],
       ['p3-5', 'Feature flag and beta', 'Turn SNMP on for one customer site first.'],
       ['p3-6', 'Docs and support', 'Setup guide (enable SNMP v2c on devices, allow UDP 161 from the collector) and support training.'],
@@ -408,7 +408,7 @@ renderPlan();
 /* ---------- DB tables (reference) ---------- */
 var DB = [
   ['devices', 'One row per monitored device. Device information OIDs update this row once a day.', [
-    ['id', 'uuid', '', 'Primary key, created at discovery'], ['site_id', 'uuid', '', 'Which customer site'], ['protocol', 'text', '', "'snmp' or 'modbus'"],
+    ['id', 'uuid', '', 'Primary key, created at discovery'], ['site_id', 'uuid', '', 'Which customer site'], ['protocol', 'text', '', "'snmp', or the protocol existing management uses"],
     ['ip_address', 'inet', '', 'Address that answered the discovery scan'],
     ['sys_name', 'text', '1.3.6.1.2.1.1.5.0', 'sysName'], ['sys_descr', 'text', '1.3.6.1.2.1.1.1.0', 'sysDescr'], ['sys_object_id', 'text', '1.3.6.1.2.1.1.2.0', 'sysObjectID'],
     ['vendor', 'text', '1.3.6.1.2.1.1.2.0', 'Looked up from the enterprise number inside sysObjectID'],

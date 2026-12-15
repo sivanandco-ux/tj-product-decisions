@@ -6,7 +6,7 @@
 <path d="M50 164 a14 14 0 0 1 14 -14 h332 a14 14 0 0 1 14 14 v50 h-360 z" fill="#2459c7"/>
 <circle cx="84" cy="182.0" r="17" fill="#fff"/><text x="84" y="188.0" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#2459c7">1</text>
 <text x="112" y="178.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="1" fill="#ffffffcc">PHASE 1</text>
-<text x="112" y="198.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#fff">SNMP support</text>
+<text x="112" y="198.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#fff">SNMP support</text>
 <circle cx="74" cy="235" r="4" fill="#2459c7"/>
 <text x="90" y="240" font-family="Inter, Helvetica, Arial, sans-serif" font-size="15" fill="#1b1f24">Discover devices: subnet or IP-list scan</text>
 <rect x="51" y="254" width="358" height="40" fill="#f1f4f8"/>
@@ -39,7 +39,7 @@
 <path d="M460 164 a14 14 0 0 1 14 -14 h332 a14 14 0 0 1 14 14 v50 h-360 z" fill="#7a4fd1"/>
 <circle cx="494" cy="182.0" r="17" fill="#fff"/><text x="494" y="188.0" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#7a4fd1">2</text>
 <text x="522" y="178.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="1" fill="#ffffffcc">PHASE 2</text>
-<text x="522" y="198.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#fff">Test environment</text>
+<text x="522" y="198.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#fff">Test environment</text>
 <circle cx="484" cy="235" r="4" fill="#7a4fd1"/>
 <text x="500" y="240" font-family="Inter, Helvetica, Arial, sans-serif" font-size="15" fill="#1b1f24">Simulated devices (snmpsim)</text>
 <rect x="461" y="254" width="358" height="40" fill="#f1f4f8"/>
@@ -61,12 +61,12 @@
 <path d="M870 164 a14 14 0 0 1 14 -14 h332 a14 14 0 0 1 14 14 v50 h-360 z" fill="#1f7a3d"/>
 <circle cx="904" cy="182.0" r="17" fill="#fff"/><text x="904" y="188.0" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#1f7a3d">3</text>
 <text x="932" y="178.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="1" fill="#ffffffcc">PHASE 3</text>
-<text x="932" y="198.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#fff">Integrate with Modbus product</text>
+<text x="932" y="198.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#fff">Integrate with existing management</text>
 <circle cx="894" cy="235" r="4" fill="#1f7a3d"/>
-<text x="910" y="240" font-family="Inter, Helvetica, Arial, sans-serif" font-size="15" fill="#1b1f24">Review the Modbus device and data model</text>
+<text x="910" y="240" font-family="Inter, Helvetica, Arial, sans-serif" font-size="15" fill="#1b1f24">Review the existing device and data model</text>
 <rect x="871" y="254" width="358" height="40" fill="#f1f4f8"/>
 <circle cx="894" cy="275" r="4" fill="#1f7a3d"/>
-<text x="910" y="280" font-family="Inter, Helvetica, Arial, sans-serif" font-size="15" fill="#1b1f24">Add a protocol field (modbus / snmp)</text>
+<text x="910" y="280" font-family="Inter, Helvetica, Arial, sans-serif" font-size="15" fill="#1b1f24">Add a protocol field to the device model</text>
 <circle cx="894" cy="315" r="4" fill="#1f7a3d"/>
 <text x="910" y="320" font-family="Inter, Helvetica, Arial, sans-serif" font-size="15" fill="#1b1f24">One device list for both protocols</text>
 <rect x="871" y="334" width="358" height="40" fill="#f1f4f8"/>
