@@ -148,7 +148,7 @@
   </header>
 
   <div class="card glance" style="margin-top:18px">
-      <img src="/snmp-support/at-a-glance.png?v=2" width="1280" height="744" alt="Three phases. Phase 1, SNMP support: discover devices, identify vendor and model, store community strings encrypted, create the 6 database tables, load the MIB catalog, poll every 60 minutes, store values, set retention, build the device list and detail views, one-click polling interval. Phase 2, test environment: simulated devices, replay real device recordings, failure cases, compare stored values with snmpwalk, scale test with 500 devices, sign-off. Phase 3, integrate with the Modbus product: review the Modbus data model, add a protocol field, one device list, connect alerts and dashboards, feature flag and beta, setup guide and training, general release.">
+      <img src="/snmp-support/at-a-glance.png?v=3" width="1280" height="784" alt="Three phases. Phase 1, SNMP support: discover devices, identify vendor and model, store community strings encrypted, create the 6 database tables, load the MIB catalog, poll device information once a day and component information every 60 minutes, store values, set retention, build the device list and detail views, one-click polling interval. Phase 2, test environment: simulated devices, replay real device recordings, failure cases, compare stored values with snmpwalk, scale test with 500 devices, sign-off. Phase 3, integrate with the Modbus product: review the Modbus data model, add a protocol field, one device list, connect alerts and dashboards, feature flag and beta, setup guide and training, general release.">
     </div>
   <nav class="tabs" role="tablist" aria-label="Sections">
     <button role="tab" id="tab-plan" aria-controls="plan" aria-selected="true">Plan</button>
@@ -210,10 +210,10 @@
     <div class="card">
       <h2>How often to poll</h2>
       <div class="tbl-wrap"><table>
-        <thead><tr><th>Tier</th><th>Values</th><th>Default interval</th></tr></thead>
+        <thead><tr><th>What</th><th>Values</th><th>Polled</th></tr></thead>
         <tbody>
-          <tr><td><b>Inventory</b></td><td>System group, ENTITY-MIB, port names and speeds</td><td>Once a day, and at discovery</td></tr>
-          <tr><td><b>Metrics</b></td><td>Uptime, port status, traffic, errors, CPU, memory, disk, sensors, UPS values</td><td><b>Every 60 minutes</b>. Can be changed per device with one click (5 min to 24 h).</td></tr>
+          <tr><td><b>Device information</b></td><td>Name, description, object ID, location, contact (system group); model, serial number, firmware (ENTITY-MIB, UPS-MIB); port names and speeds</td><td><b>Once a day</b>, and at discovery</td></tr>
+          <tr><td><b>Component information</b></td><td>Uptime; port status, traffic, errors and discards; temperature, power and other sensors; CPU, memory and disk; UPS battery, load and voltage</td><td><b>Every 60 minutes</b>. Can be changed per device with one click (5 min to 24 h).</td></tr>
         </tbody>
       </table></div>
       <h3 style="margin-top:16px">Two things to keep in mind</h3>
@@ -289,7 +289,7 @@ var PLAN = [
       ['p1-4', 'Create the tables', 'devices, snmp_credentials, interfaces, metric_catalog, metric_samples, poll_runs.'],
       ['p1-5', 'Load the metric catalog', 'Standard MIB values with their OID, unit, kind (gauge, counter or text) and polling tier.']]],
     ['Device polling', [
-      ['p1-6', 'Scheduler', 'Poll metrics every 60 minutes by default, inventory once a day; interval can be set per device.'],
+      ['p1-6', 'Scheduler', 'Poll device information once a day and component information every 60 minutes; the component interval can be changed per device.'],
       ['p1-7', 'Poller', 'GET and GETBULK on UDP 161, 2-second timeout, 2 retries; log every run in poll_runs.'],
       ['p1-8', 'Not-responding rule', 'Mark a device Not responding after 2 failed polls in a row; clear it on the next good poll.']]],
     ['Data storage', [
@@ -297,8 +297,8 @@ var PLAN = [
       ['p1-10', 'Retention', 'Keep raw samples 90 days and daily averages 2 years.']]],
     ['Display', [
       ['p1-11', 'Device list', 'Every device with status, type, IP, polling interval and last polled time.'],
-      ['p1-12', 'Device detail', 'On click: device details, SNMP version and settings, every monitored item with its latest value, ports, history and poll log.'],
-      ['p1-13', 'One-click polling interval', 'Change a device\'s polling interval from its detail page with a single click.']]]
+      ['p1-12', 'Device detail', 'On click: device details, SNMP version and settings, every monitored item with its latest value and how often it is polled, ports, history and poll log.'],
+      ['p1-13', 'One-click polling interval', 'Change how often a device\'s component information is polled, from its detail page, with a single click.']]]
   ]},
   { n: 2, title: 'Test environment', sub: 'Prove it works before it touches the product.', groups: [
     [null, [
@@ -375,8 +375,8 @@ var DB = [
     ['id', 'uuid', 'Primary key'], ['site_id', 'uuid', 'Which customer site'], ['protocol', 'text', "'snmp' or 'modbus'"], ['ip_address', 'inet', ''],
     ['sys_name', 'text', 'sysName'], ['sys_descr', 'text', 'sysDescr'], ['sys_object_id', 'text', 'sysObjectID'], ['device_type', 'text', 'Switch, UPS, …'],
     ['vendor, model, serial, firmware', 'text', 'From ENTITY-MIB or UPS-MIB'], ['location, contact', 'text', 'sysLocation, sysContact'],
-    ['snmp_version', 'text', "'v2c'"], ['credential_id', 'uuid', 'Community string to use'], ['poll_interval_min', 'int', 'Default 60'],
-    ['status', 'text', 'up, warning, not_responding'], ['last_polled_at, next_poll_at', 'timestamptz', ''], ['discovered_at', 'timestamptz', '']]],
+    ['snmp_version', 'text', "'v2c'"], ['credential_id', 'uuid', 'Community string to use'], ['component_poll_min', 'int', 'Default 60; device information is daily'],
+    ['status', 'text', 'up, warning, not_responding'], ['component_polled_at, info_polled_at', 'timestamptz', 'Last poll of each tier'], ['discovered_at', 'timestamptz', '']]],
   ['snmp_credentials', 'Community strings, stored encrypted', [
     ['id', 'uuid', ''], ['site_id', 'uuid', 'Site default'], ['community_enc', 'bytea', 'Encrypted, never shown in full'], ['access', 'text', "Always 'read-only'"], ['created_at', 'timestamptz', '']]],
   ['interfaces', 'Ports on a device (IF-MIB)', [
@@ -384,7 +384,7 @@ var DB = [
     ['admin_status, oper_status', 'text', 'up or down'], ['updated_at', 'timestamptz', '']]],
   ['metric_catalog', 'Every value the poller knows how to read', [
     ['id', 'int', ''], ['mib', 'text', 'IF-MIB, UPS-MIB, …'], ['name', 'text', 'ifHCInOctets'], ['oid', 'text', '1.3.6.1.2.1.31.1.1.1.6'],
-    ['kind', 'text', 'gauge, counter or text'], ['unit', 'text', '%, °C, Mbps, …'], ['tier', 'text', 'inventory or metrics'], ['per_interface', 'boolean', '']]],
+    ['kind', 'text', 'gauge, counter or text'], ['unit', 'text', '%, °C, Mbps, …'], ['tier', 'text', 'device_info (daily) or component (60 min)'], ['per_interface', 'boolean', '']]],
   ['metric_samples', 'One row per value per poll (the big table)', [
     ['device_id', 'uuid', ''], ['interface_id', 'uuid', 'Null for device-level values'], ['metric_id', 'int', ''], ['ts', 'timestamptz', 'Poll time'],
     ['value', 'double', 'Rate for counters'], ['raw_value', 'numeric', 'Counter as read, for the next rate'], ['', '', 'Index on (device_id, metric_id, ts)']]],
@@ -514,6 +514,7 @@ function items(d) {
   }
   return L;
 }
+var DAILY = { sysName: 1, sysDescr: 1, sysObjectID: 1, sysLocation: 1, sysContact: 1, entPhysicalModelName: 1, entPhysicalSerialNum: 1, entPhysicalSoftwareRev: 1, upsIdentModel: 1, upsIdentAgentSoftwareVersion: 1 };
 var NOT_STD = { Switch: 'CPU and memory need the vendor MIB (planned for a later phase).', Router: 'CPU and memory need the vendor MIB (planned for a later phase).' };
 
 /* Chart metrics per type */
@@ -533,7 +534,7 @@ function chartMetrics(d) {
 /* ---- state ---- */
 var KEY = 'snmp-demo-v1';
 var S = load();
-function load() { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } }
+function load() { try { var v = JSON.parse(localStorage.getItem(KEY)); if (v) Object.keys(v.dev).forEach(function (k) { if (!v.dev[k].info) v.dev[k].info = v.at; }); return v || null; } catch (e) { return null; } }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 function status(d) {
   if (d.fail) return { cls: 'down', label: 'Not responding' };
@@ -542,7 +543,7 @@ function status(d) {
   return { cls: 'up', label: 'Up' };
 }
 function pill(s) { return '<span class="pill ' + s.cls + '">' + s.label + '</span>'; }
-function ivLabel(m) { return m < 60 ? m + ' min' : (m / 60) + (m === 60 ? ' hour' : ' hours'); }
+function ivLabel(m) { return m <= 60 ? m + ' min' : (m / 60) + ' hours'; }
 function tfmt(t) {
   var d = new Date(t), now = new Date(), tm = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   if (d.toDateString() === now.toDateString()) return 'Today ' + tm;
@@ -552,10 +553,11 @@ function ago(t) { var m = Math.round((Date.now() - t) / MIN); return m < 1 ? 'ju
 
 function doPoll(id, t, kind) {
   var d = BY[id], st = S.dev[id];
-  var n = d.fail ? 0 : items(d).length + (d.ports ? d.ports.length * 8 : 0);
+  var L = d.fail ? [] : items(d), n = kind === 'Device information' ? L.filter(function (it) { return DAILY[it[2]]; }).length + (d.ports ? d.ports.length * 2 : 0) : L.length + (d.ports ? d.ports.length * 8 : 0);
+  if ((kind === 'Device information' || kind === 'Discovery' || kind === 'Manual (both)') && !d.fail) st.info = t;
   st.log.unshift({ t: t, ok: !d.fail, n: n, ms: d.fail ? 6000 : 120 + Math.round(rnd(id + t) * 380), kind: kind });
   st.log = st.log.slice(0, 25);
-  st.last = t;
+  if (kind !== 'Device information') st.last = t;
 }
 
 /* ---- discovery ---- */
@@ -569,7 +571,7 @@ $('#discover').addEventListener('click', function () {
   (function step() {
     if (i < order.length) {
       var d = order[i++];
-      S.dev[d.id] = { interval: 60, boot: now - d.boot * 86400000 - Math.round(rnd(d.id) * 20 * HOUR), last: now, log: [] };
+      S.dev[d.id] = { interval: 60, info: now, boot: now - d.boot * 86400000 - Math.round(rnd(d.id) * 20 * HOUR), last: now, log: [] };
       doPoll(d.id, now, 'Discovery');
       var tr = document.createElement('tr');
       tr.innerHTML = '<td class="mono" style="color:var(--fg)">' + d.ip + '</td><td>' + (d.fail
@@ -596,13 +598,13 @@ function renderList() {
   var rows = DEVICES.map(function (d) {
     var st = S.dev[d.id], s = status(d);
     return '<tr class="click" tabindex="0" data-id="' + d.id + '"><td>' + pill(s) + '</td><td><b>' + d.id + '</b><br><span class="small muted">' + esc(d.vendor + ' ' + d.model) + '</span></td><td>' + d.type +
-      '</td><td class="mono" style="color:var(--fg)">' + d.ip + '</td><td><span class="tag">SNMP v2c</span></td><td>' + ivLabel(st.interval) + '</td><td>' + (st.log[0] && !st.log[0].ok ? '<span style="color:var(--bad)">Failed</span> · ' : '') + ago(st.last) + '</td></tr>';
+      '</td><td class="mono" style="color:var(--fg)">' + d.ip + '</td><td><span class="tag">SNMP v2c</span></td><td>Every ' + ivLabel(st.interval) + '</td><td>' + (st.log[0] && !st.log[0].ok ? '<span style="color:var(--bad)">Failed</span> · ' : '') + ago(st.last) + '</td></tr>';
   }).join('');
   $('#listArea').innerHTML =
     '<div class="tiles"><div class="tile"><b>' + DEVICES.length + '</b><span>Devices</span></div><div class="tile"><b style="color:var(--good)">' + c.up + '</b><span>Up</span></div>' +
     '<div class="tile"><b style="color:var(--warn)">' + c.warn + '</b><span>Warning</span></div><div class="tile"><b style="color:var(--bad)">' + c.down + '</b><span>Not responding</span></div></div>' +
     '<div class="card"><div class="card-head"><h2>Devices</h2><span class="muted small">Click a device to see its details and everything monitored.</span></div>' +
-    '<div class="tbl-wrap"><table><thead><tr><th>Status</th><th>Device</th><th>Type</th><th>IP address</th><th>Protocol</th><th>Polls every</th><th>Last polled</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+    '<div class="tbl-wrap"><table><thead><tr><th>Status</th><th>Device</th><th>Type</th><th>IP address</th><th>Protocol</th><th>Components polled</th><th>Last polled</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
 }
 $('#listArea').addEventListener('click', function (e) { var tr = e.target.closest('tr[data-id]'); if (tr) openDevice(tr.getAttribute('data-id')); });
 $('#listArea').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { var tr = e.target.closest('tr[data-id]'); if (tr) { e.preventDefault(); openDevice(tr.getAttribute('data-id')); } } });
@@ -623,25 +625,27 @@ function renderDetail() {
   if (s.cls === 'down') h += '<div class="alert down"><b>Not responding.</b> The device answers ping but not SNMP. The last polls timed out after 2 retries. Most likely the community string on the device doesn\'t match <b>' + esc(S.community) + '</b>, or its access list blocks the collector.</div>';
   if (s.cls === 'warn') h += '<div class="alert warn"><b>Warning.</b> ' + esc(s.why) + ', while the port is set to on (admin up).</div>';
 
-  h += '<div class="card"><h3>Polling frequency</h3><p class="muted small" style="margin:0">One click changes how often this device is polled.</p><div class="seg" role="group" aria-label="Polling frequency">' +
+  h += '<div class="card"><h3>Component polling frequency</h3><p class="muted small" style="margin:0">One click changes how often component information is polled. Device information is polled once a day.</p><div class="seg" role="group" aria-label="Component polling frequency">' +
     IVS.map(function (m) { return '<button type="button" data-iv="' + m + '" aria-pressed="' + (st.interval === m) + '">' + ivLabel(m) + '</button>'; }).join('') +
-    '</div><p class="small muted" style="margin:0">Last polled <b>' + tfmt(st.last) + '</b> (' + ago(st.last) + ') · Next poll <b>' + tfmt(next) + '</b></p></div>';
+    '</div><div class="tbl-wrap" style="margin-top:10px"><table><thead><tr><th>What</th><th>Polled</th><th>Last poll</th><th>Next poll</th></tr></thead><tbody>' +
+    '<tr><td><b>Component information</b></td><td>Every ' + ivLabel(st.interval) + '</td><td>' + tfmt(st.last) + ' (' + ago(st.last) + ')</td><td>' + tfmt(next) + '</td></tr>' +
+    '<tr><td><b>Device information</b></td><td>Once a day</td><td>' + tfmt(st.info) + ' (' + ago(st.info) + ')</td><td>' + tfmt(st.info + 1440 * MIN) + '</td></tr></tbody></table></div></div>';
 
   var det = [['Name (sysName)', '<b>' + d.id + '</b>'], ['Device type', d.type], ['Vendor', d.vendor], ['Model', esc(d.model)], ['Serial number', d.serial], ['Firmware / software', esc(d.fw)],
     ['Location', esc(d.loc)], ['IP address', '<span class="mono" style="color:var(--fg)">' + d.ip + '</span>'], ['Uptime', d.fail ? '—' : upFor(t - st.boot)], ['Discovered', tfmt(S.at)]];
   var snmp = [['SNMP version', '<b>v2c</b>'], ['Community string', esc(S.community.slice(0, 2)) + '•••••• (read-only)'], ['Port', 'UDP 161'], ['Timeout / retries', '2 seconds / 2 retries'],
-    ['Metrics polled every', ivLabel(st.interval)], ['Inventory refreshed', 'Once a day'], ['Object ID (sysObjectID)', '<span class="mono">' + d.oid + '</span>'], ['Items monitored', d.fail ? 'None yet (no SNMP reply)' : String(items(d).length + (d.ports ? ' + ' + d.ports.length + ' ports' : ''))]];
+    ['Component information polled', 'Every ' + ivLabel(st.interval)], ['Device information polled', 'Once a day'], ['Object ID (sysObjectID)', '<span class="mono">' + d.oid + '</span>'], ['Items monitored', d.fail ? 'None yet (no SNMP reply)' : String(items(d).length + (d.ports ? ' + ' + d.ports.length + ' ports' : ''))]];
   h += '<div class="grid2"><div class="card"><h3>Device details</h3>' + kv(det) + '</div><div class="card"><h3>SNMP settings</h3>' + kv(snmp) + '</div></div>';
 
   if (!d.fail) {
     var L = items(d), last = null, rows = '', k = 0;
     L.forEach(function (it) {
-      if (it[0] !== last) { rows += '<tr class="group"><td colspan="3">' + it[0] + '</td></tr>'; last = it[0]; }
-      rows += '<tr><td><b>' + esc(it[1]) + '</b></td><td>' + esc(it[4](d, t, st)) + '</td><td class="mono">' + esc(it[2]) + '<br>' + esc(it[3]) + '</td></tr>';
+      if (it[0] !== last) { rows += '<tr class="group"><td colspan="4">' + it[0] + '</td></tr>'; last = it[0]; }
+      var daily = DAILY[it[2]]; rows += '<tr><td><b>' + esc(it[1]) + '</b></td><td>' + esc(it[4](d, daily ? st.info : t, st)) + '</td><td>' + (daily ? 'Once a day' : 'Every ' + ivLabel(st.interval)) + '</td><td class="mono">' + esc(it[2]) + '<br>' + esc(it[3]) + '</td></tr>';
     });
-    if (NOT_STD[d.type]) rows += '<tr class="group"><td colspan="3">Not covered by standard MIBs</td></tr><tr><td colspan="3" class="muted">' + NOT_STD[d.type] + '</td></tr>';
-    h += '<div class="card"><div class="card-head"><h3 style="margin:0">Items monitored using SNMP (' + L.length + ')</h3><span class="small muted">Values as of the last poll, ' + tfmt(t) + '</span></div>' +
-      '<div class="tbl-wrap"><table class="items-tbl"><thead><tr><th>Item</th><th>Latest value</th><th>SNMP object and OID</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+    if (NOT_STD[d.type]) rows += '<tr class="group"><td colspan="4">Not covered by standard MIBs</td></tr><tr><td colspan="4" class="muted">' + NOT_STD[d.type] + '</td></tr>';
+    h += '<div class="card"><div class="card-head"><h3 style="margin:0">Items monitored using SNMP (' + L.length + ')</h3><span class="small muted">Device information polled once a day; component information every ' + ivLabel(st.interval) + '</span></div>' +
+      '<div class="tbl-wrap"><table class="items-tbl"><thead><tr><th>Item</th><th>Latest value</th><th>Polled</th><th>SNMP object and OID</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
 
     if (d.ports) {
       var pr = d.ports.map(function (p) {
@@ -671,12 +675,12 @@ function renderDetail() {
   $('#backList').addEventListener('click', function (e) { e.preventDefault(); closeDevice(); });
   $('#pollNow').addEventListener('click', function () {
     var b = this; b.disabled = true; b.textContent = d.fail ? 'Waiting for reply…' : 'Polling…';
-    setTimeout(function () { doPoll(openId, Date.now(), 'Manual'); save(); renderDetail(); toast(d.fail ? d.id + ': no reply after 2 retries' : d.id + ': poll complete'); }, d.fail ? 1600 : 700);
+    setTimeout(function () { doPoll(openId, Date.now(), 'Manual (both)'); save(); renderDetail(); toast(d.fail ? d.id + ': no reply after 2 retries' : d.id + ': poll complete'); }, d.fail ? 1600 : 700);
   });
   $('#demoDetail .seg').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-iv]'); if (!b) return;
     st.interval = +b.getAttribute('data-iv'); save(); renderDetail();
-    toast(d.id + ' now polls every ' + ivLabel(st.interval) + '. Next poll ' + tfmt(st.last + st.interval * MIN));
+    toast(d.id + ': component information now polled every ' + ivLabel(st.interval) + '. Next poll ' + tfmt(st.last + st.interval * MIN));
   });
   var sel = $('#metricSel'); if (sel) sel.addEventListener('change', function () { chartKey = sel.value; drawChart(); });
   drawChart();
@@ -737,7 +741,9 @@ var rz; addEventListener('resize', function () { clearTimeout(rz); rz = setTimeo
 /* ---- scheduler: poll any device that is due ---- */
 setInterval(function () {
   if (!S) return; var now = Date.now(), changed = false;
-  DEVICES.forEach(function (d) { var st = S.dev[d.id]; if (st && now >= st.last + st.interval * MIN) { doPoll(d.id, now, 'Scheduled'); changed = true; } });
+  DEVICES.forEach(function (d) { var st = S.dev[d.id]; if (!st) return;
+    if (now >= st.info + 1440 * MIN) { doPoll(d.id, now, 'Device information'); changed = true; }
+    if (now >= st.last + st.interval * MIN) { doPoll(d.id, now, 'Component information'); changed = true; } });
   if (changed) { save(); if (openId) renderDetail(); else if ($('#demo').classList.contains('on')) renderList(); }
 }, 20000);
 
