@@ -135,6 +135,7 @@
   .steps li { padding: 4px 0; }
   .tables-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   @media (max-width: 800px) { .tables-grid { grid-template-columns: 1fr; } }
+  .glance img { display: block; width: 100%; height: auto; border-radius: 10px; margin-top: 8px; pointer-events: none; user-select: none; }
   footer { color: var(--subtle); font-size: 13px; padding: 10px 0 40px; }
 </style>
 </head>
@@ -154,6 +155,10 @@
 
   <!-- ============ PLAN ============ -->
   <section class="panel on" id="plan" role="tabpanel" aria-labelledby="tab-plan">
+    <div class="card glance">
+      <h2>At a glance</h2>
+      <img src="/snmp-support/at-a-glance.svg" width="1280" height="744" alt="Three phases. Phase 1, SNMP support: discover devices, identify vendor and model, store community strings encrypted, create the 6 database tables, load the MIB catalog, poll every 60 minutes, store values, set retention, build the device list and detail views, one-click polling interval. Phase 2, test environment: simulated devices, replay real device recordings, failure cases, compare stored values with snmpwalk, scale test with 500 devices, sign-off. Phase 3, integrate with the Modbus product: review the Modbus data model, add a protocol field, one device list, connect alerts and dashboards, feature flag and beta, setup guide and training, general release.">
+    </div>
     <div class="card">
       <div class="card-head">
         <h2>Timeline</h2>
