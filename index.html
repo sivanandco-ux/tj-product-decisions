@@ -235,13 +235,12 @@ try { var v = new URLSearchParams(location.search).get('view');
     <article class="card" aria-labelledby="p-snmp">
       <div class="card-top"><span class="badge wip">Prototype · in progress</span><span class="when">Plan · December 2026</span></div>
       <h2 id="p-snmp">Device Monitoring Using SNMP v2c</h2>
-      <p class="decision">Find devices, poll them on a schedule, store the values, show them per device.</p>
+      <p class="decision">Use SNMP to discover and manage every device that supports SNMP.</p>
       <dl>
-        <dt>Problem</dt><dd>The network and power equipment on monitored sites goes unwatched.
+        <dt>Problem</dt><dd>
           <ul class="dd-list">
-            <li>The product watches field devices over Modbus only</li>
-            <li>Switches, routers, UPS units, PDUs and servers on the same network speak SNMP, so no one is watching them</li>
-            <li>A failing switch or UPS can take the site down with no warning</li>
+            <li>The product collects data over Modbus only</li>
+            <li>Many devices on the same sites support SNMP, so they are not monitored today</li>
           </ul>
         </dd>
         <dt>Solution</dt><dd>
