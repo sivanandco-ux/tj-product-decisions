@@ -1,7 +1,7 @@
 // Records one portfolio visit: time, page, approximate city (from Vercel's
 // geo headers), referrer host, plus bot-vs-human signals: a random per-visit
 // id, the browser's time zone, automation flags, seconds on page and whether
-// the visitor scrolled/moved/tapped. No IP address, cookie or user agent is stored.
+// the visitor scrolled/moved/tapped, and which demo or page links they opened. No IP address, cookie or user agent is stored.
 // Visits from the owner's networks (see netHash in _db.js) are not counted.
 import { sql, init, netHash, isOwnerNet, markOwnerNet } from './_db.js';
 
@@ -21,6 +21,16 @@ export default async function handler(req, res) {
     if (body.me === 1) { await markOwnerNet(net); return res.status(204).end(); }
     if (await isOwnerNet(net)) return res.status(204).end();
     const vid = str(body.vid, 40);
+
+    if (body.ev === 'click') {
+      const to = str(body.to, 120);
+      if (vid && to) {
+        await sql`UPDATE visits SET clicks = left(concat_ws(' · ', clicks, ${to}::text), 1000), engaged = true
+          WHERE vid = ${vid} AND ts > now() - interval '1 day'
+            AND (clicks IS NULL OR position(${to}::text in clicks) = 0)`;
+      }
+      return res.status(204).end();
+    }
 
     if (body.ev === 'end') {
       if (vid) {

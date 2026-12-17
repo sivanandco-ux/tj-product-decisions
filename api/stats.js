@@ -57,7 +57,7 @@ export default async function handler(req, res) {
   await init();
   const [totals] = await sql`SELECT count(*)::int AS all_time FROM visits WHERE path NOT LIKE ${pat}`;
   const [own] = await sql`SELECT count(*)::int AS n FROM owner_nets WHERE seen > now() - interval '60 days'`;
-  const rows = await sql`SELECT ts, path, city, region, country, referrer, vid, tz, flags, secs, engaged
+  const rows = await sql`SELECT ts, path, city, region, country, referrer, vid, tz, flags, secs, engaged, clicks
     FROM visits WHERE path NOT LIKE ${pat} AND ts > now() - interval '90 days' ORDER BY ts DESC LIMIT 1000`;
   for (const r of rows) r.v = classify(r, rows);
 
@@ -74,6 +74,12 @@ export default async function handler(req, res) {
     c.n++; if (r.v[0] === 'human' || r.v[0] === 'lhuman') c.h++;
     byCity.set(k, c);
   }
+  const opened = new Map();
+  for (const r of rows) for (const c of String(r.clicks || '').split(' · ').filter(Boolean)) {
+    const o = opened.get(c) || { k: c, n: 0, last: r.ts };
+    o.n++; opened.set(c, o);
+  }
+  const opens = [...opened.values()].sort((a, b) => b.n - a.n);
   const cities = [...byCity.values()].sort((a, b) => b.h - a.h || b.n - a.n);
 
   const t = (d) => new Date(d).toLocaleString('en-US', { timeZone: 'America/Los_Angeles', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
@@ -106,11 +112,15 @@ small{color:var(--muted);font-size:12px}
 <div class="tile"><b class="h">${people(d1)}</b><span>People, last 24 hours</span></div>
 <div class="tile"><b class="h">${people(d7)}</b><span>People, last 7 days</span></div>
 <div class="tile"><b class="r">${bots(d7)}</b><span>Bots, last 7 days</span></div>
-<div class="tile"><b>${d7.length}</b><span>All visits, last 7 days</span></div></div>
-<h2>Recent visits</h2><div class="tbl"><table><tr><th>When</th><th>City</th><th>Page</th><th>From</th><th>Verdict</th></tr>
-${rows.slice(0, 100).map((r) => `<tr><td>${esc(t(r.ts))}</td><td>${esc(place(r))}</td><td>${esc(r.path)}</td><td>${esc(r.referrer || 'Direct')}</td><td>${pill(r.v)}</td></tr>`).join('') || '<tr><td colspan="5">No visits yet</td></tr>'}
+<div class="tile"><b>${d7.length}</b><span>All visits, last 7 days</span></div>
+<div class="tile"><b class="h">${d7.filter((r) => r.clicks).length}</b><span>Visits that opened a demo or link, last 7 days</span></div></div>
+<h2>Recent visits</h2><div class="tbl"><table><tr><th>When</th><th>City</th><th>Page</th><th>From</th><th>Verdict</th><th>Opened</th></tr>
+${rows.slice(0, 100).map((r) => `<tr><td>${esc(t(r.ts))}</td><td>${esc(place(r))}</td><td>${esc(r.path)}</td><td>${esc(r.referrer || 'Direct')}</td><td>${pill(r.v)}</td><td>${esc(r.clicks || '')}</td></tr>`).join('') || '<tr><td colspan="6">No visits yet</td></tr>'}
 </table></div>
 <p class="key"><b>Human</b>: scrolled, moved the mouse or tapped. <b>Likely human</b>: stayed 15s+. <b>Likely bot</b>: data-center city, several cities within 3 minutes, or time zone doesn't match location. <b>Bot</b>: automated browser or server clock. <b>Unclear</b>: opened but no signal either way. <b>Probably you</b>: Fremont visits before your network was excluded (not counted). Best guesses, not proof.</p>
+<h2>Most opened (last 90 days)</h2><div class="tbl"><table><tr><th>Demo or link</th><th>Visits</th><th>Last opened</th></tr>
+${opens.map((o) => `<tr><td>${esc(o.k)}</td><td class="n">${o.n}</td><td>${esc(t(o.last))}</td></tr>`).join('') || '<tr><td colspan="3">No clicks recorded yet</td></tr>'}
+</table></div>
 <h2>By city (last 90 days)</h2><div class="tbl"><table><tr><th>City</th><th>People</th><th>All visits</th><th>Last visit</th></tr>
 ${cities.map((c) => `<tr><td>${esc(c.k)}</td><td class="n">${c.h}</td><td class="n">${c.n}</td><td>${esc(t(c.last))}</td></tr>`).join('') || '<tr><td colspan="4">No visits yet</td></tr>'}
 </table></div></div></body></html>`;

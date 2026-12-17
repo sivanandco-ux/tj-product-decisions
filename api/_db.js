@@ -14,7 +14,8 @@ export const init = () => (ready ??= (async () => {
     ADD COLUMN IF NOT EXISTS tz text,
     ADD COLUMN IF NOT EXISTS flags text,
     ADD COLUMN IF NOT EXISTS secs int,
-    ADD COLUMN IF NOT EXISTS engaged boolean NOT NULL DEFAULT false`;
+    ADD COLUMN IF NOT EXISTS engaged boolean NOT NULL DEFAULT false,
+    ADD COLUMN IF NOT EXISTS clicks text`;
   await sql`CREATE TABLE IF NOT EXISTS owner_nets (h text PRIMARY KEY, seen timestamptz NOT NULL DEFAULT now())`;
 })().catch((e) => { ready = undefined; throw e; }));
 
