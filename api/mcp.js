@@ -1,32 +1,64 @@
 // Intelligent Utilization Report using MCP: the MCP server.
 // Streamable HTTP, stateless: every request builds a fresh server, which suits serverless functions.
-// Step 1: read-only tools over the simulated site. All data is SIMULATED.
+// All data is SIMULATED.
+//
+// Access model
+//  - No sandbox header (for example, anyone's Claude Code): read-only tools only, over the shared base data.
+//  - X-Sandbox-Id header (sent by the web page, one random id per visitor): the same read tools see the
+//    visitor's own changes layered over the base data, and change tools are offered. Changes never touch
+//    the base data, are capped per sandbox, and are cleared after SANDBOX_DAYS without use.
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { z } from 'zod';
 import { sql } from './_db.js';
-import { init, parsePeriod, FIRST_DAY, LAST_DAY } from './_um.js';
+import { init, parsePeriod, FIRST_DAY, LAST_DAY, MAX_WRITES, SANDBOX_DAYS } from './_um.js';
 
 export const config = { maxDuration: 60 };
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
+const CHANGE = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false };
 const NOTE = 'Simulated demo data for a fictional office site.';
+const APPROVER = 'Finance approver (simulated)';
+const BILL_CHARGES = ['maintenance', 'insurance', 'gas'];
 
 const ok = (data) => ({ content: [{ type: 'text', text: JSON.stringify({ ...data, note: NOTE }, null, 2) }] });
 const fail = (msg) => ({ isError: true, content: [{ type: 'text', text: msg }] });
 const num = (x, d = 2) => Math.round(Number(x) * 10 ** d) / 10 ** d;
+const DEPT = z.string().optional().describe('Department code: ENG, FIN, SAL, PPL or OPS');
 
 // Wrap each tool so database setup runs first and errors come back as tool errors, not crashes.
 const run = (fn) => async (args) => {
   try { await init(); return await fn(args || {}); } catch (e) { return fail(e.message || String(e)); }
 };
 
-function buildServer() {
-  const server = new McpServer({ name: 'utilization-report', version: '0.1.0' }, {
-    instructions: 'Department chargeback for a simulated office site, built from SNMP readings (power per outlet or circuit, traffic per switch port). '
-      + `Data covers ${FIRST_DAY.slice(0, 7)} to ${LAST_DAY.slice(0, 7)}. Periods look like 2026-11 or 2026-Q3. All tools are read-only.`,
-  });
+// Record a change in the audit log and count it against the sandbox's cap.
+async function useSandbox(sb, tool, args) {
+  const [row] = await sql`INSERT INTO um_sandboxes (id) VALUES (${sb})
+    ON CONFLICT (id) DO UPDATE SET last_seen = now(), writes = um_sandboxes.writes + 1 RETURNING writes`;
+  if (row.writes > MAX_WRITES) throw new Error(`This sandbox has reached its limit of ${MAX_WRITES} changes. Use Reset to start over.`);
+  if (Math.random() < 0.05) await cleanup();
+  await sql`INSERT INTO um_audit (sandbox, tool, args, outcome) VALUES (${sb}, ${tool}, ${JSON.stringify(args)}, 'ok')`;
+}
+async function cleanup() {
+  const old = await sql`DELETE FROM um_sandboxes WHERE last_seen < now() - make_interval(days => ${SANDBOX_DAYS}) RETURNING id`;
+  const ids = old.map((r) => r.id);
+  if (!ids.length) return;
+  await sql`DELETE FROM um_rates WHERE sandbox = ANY(${ids})`;
+  await sql`DELETE FROM um_bills WHERE sandbox = ANY(${ids})`;
+  await sql`DELETE FROM um_assign WHERE sandbox = ANY(${ids})`;
+  await sql`DELETE FROM um_audit WHERE sandbox = ANY(${ids})`;
+}
 
+function buildServer(sb) {
+  const where = sb ? 'your sandbox' : 'shared demo data';
+  const server = new McpServer({ name: 'utilization-report', version: '0.2.0' }, {
+    instructions: 'Department chargeback for a simulated office site, built from SNMP readings (power per outlet or circuit, traffic per switch port). '
+      + `Data covers ${FIRST_DAY.slice(0, 7)} to ${LAST_DAY.slice(0, 7)}. Periods look like 2026-11 or 2026-Q3. `
+      + (sb ? 'This connection has a sandbox: change tools are available and affect only this sandbox.' : 'This connection is read-only.'),
+  });
+  const S = sb || null; // used in SQL; null means base data only
+
+  // ---------------- Read tools ----------------
   server.registerTool('list_departments', {
     title: 'List departments',
     description: 'Departments with cost center, headcount and the rooms each one is charged for. Lobby and kitchen are common areas charged to Operations; the server room is shared and split by usage.',
@@ -54,22 +86,24 @@ function buildServer() {
   server.registerTool('get_assignments', {
     title: 'Get assignments',
     description: 'Which switch ports and power outlets or circuits belong to which room and department. Use unassigned_only to find active items nobody is charged for.',
-    inputSchema: {
-      department: z.string().optional().describe('Department code: ENG, FIN, SAL, PPL or OPS'),
-      unassigned_only: z.boolean().optional().describe('Only active items with no room assigned'),
-    },
+    inputSchema: { department: DEPT, unassigned_only: z.boolean().optional().describe('Only active items with no room assigned') },
     annotations: READ_ONLY,
   }, run(async ({ department, unassigned_only }) => {
-    let rows = await sql`SELECT i.id, i.kind, i.device, i.label, i.active, i.infra, i.note, i.room, r.name AS room_name, r.dept, r.kind AS room_kind
-      FROM um_items i LEFT JOIN um_rooms r ON r.id = i.room ORDER BY i.device, i.id`;
+    let rows = await sql`SELECT i.id, i.kind, i.device, i.label, i.active, i.infra, i.note,
+        (o.item IS NOT NULL) AS changed, r.id AS room, r.name AS room_name, r.dept, r.kind AS room_kind
+      FROM um_items i
+      LEFT JOIN um_assign o ON o.item = i.id AND o.sandbox = ${S}
+      LEFT JOIN um_rooms r ON r.id = (CASE WHEN o.item IS NOT NULL THEN o.room ELSE i.room END)
+      ORDER BY i.device, length(i.id), i.id`;
     if (department) rows = rows.filter((r) => r.dept === department.toUpperCase());
     if (unassigned_only) rows = rows.filter((r) => r.active && !r.room);
     return ok({
-      count: rows.length,
+      data: where, count: rows.length,
       items: rows.map((r) => ({
         id: r.id, kind: r.kind === 'port' ? 'switch port' : 'power outlet/circuit', label: r.label, active: r.active,
-        room: r.room_name || null, department: r.dept || (r.room_kind === 'server' ? 'shared (split by usage)' : null),
-        infrastructure: r.infra || undefined, note: r.note || undefined,
+        room_id: r.room || null, room: r.room_name || null,
+        department: r.dept || (r.room_kind === 'server' ? 'shared (split by usage)' : null),
+        infrastructure: r.infra || undefined, note: r.note || undefined, changed_in_sandbox: r.changed || undefined,
       })),
     });
   }));
@@ -82,9 +116,22 @@ function buildServer() {
   }, run(async ({ as_of }) => {
     const day = as_of || new Date().toISOString().slice(0, 10);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return fail('as_of must be a date like 2026-11-30.');
-    const rows = await sql`SELECT DISTINCT ON (charge) charge, label, unit, method, basis, rate, gl_account, effective::text, version, approved_by
-      FROM um_rates WHERE sandbox = 'base' AND effective <= ${day} ORDER BY charge, effective DESC, version DESC`;
-    return ok({ as_of: day, rates: rows.map((r) => ({ ...r, rate: r.rate == null ? null : Number(r.rate) })) });
+    const rows = await sql`SELECT DISTINCT ON (charge) charge, label, unit, method, basis, rate, gl_account, effective::text, version, approved_by, sandbox
+      FROM um_rates WHERE (sandbox = 'base' OR sandbox = ${S}) AND effective <= ${day} ORDER BY charge, effective DESC, version DESC`;
+    return ok({ data: where, as_of: day, rates: rows.map(({ sandbox, ...r }) => ({ ...r, rate: r.rate == null ? null : Number(r.rate), changed_in_sandbox: sandbox !== 'base' || undefined })) });
+  }));
+
+  server.registerTool('get_rate_history', {
+    title: 'Get rate history',
+    description: 'Every version of the rate card, oldest first. Rates are never edited in place: a change adds a new version with an effective date.',
+    inputSchema: { charge: z.string().optional().describe('One charge, for example power. Omit for all.') },
+    annotations: READ_ONLY,
+  }, run(async ({ charge }) => {
+    const rows = await sql`SELECT charge, label, rate, unit, effective::text, version, approved_by, sandbox, created_at
+      FROM um_rates WHERE (sandbox = 'base' OR sandbox = ${S}) AND (${charge || null}::text IS NULL OR charge = ${charge || null})
+      ORDER BY charge, version`;
+    return ok({ data: where, versions: rows.map((r) => ({ charge: r.charge, label: r.label, version: r.version, rate: r.rate == null ? null : Number(r.rate), unit: r.unit,
+      effective: r.effective, approved_by: r.approved_by, source: r.sandbox === 'base' ? 'shared rate card' : 'your sandbox', recorded: r.created_at })) });
   }));
 
   server.registerTool('list_bills', {
@@ -94,8 +141,12 @@ function buildServer() {
     annotations: READ_ONLY,
   }, run(async ({ period }) => {
     const p = parsePeriod(period);
-    const rows = await sql`SELECT charge, period, amount, note FROM um_bills WHERE sandbox = 'base' AND period = ANY(${p.months}) ORDER BY period, charge`;
-    return ok({ period: p.label, bills: rows.map((r) => ({ ...r, amount: num(r.amount) })), total: num(rows.reduce((s, r) => s + Number(r.amount), 0)) });
+    const rows = await sql`SELECT DISTINCT ON (period, charge) charge, period, amount, note, sandbox FROM um_bills
+      WHERE (sandbox = 'base' OR sandbox = ${S}) AND period = ANY(${p.months})
+      ORDER BY period, charge, (sandbox = 'base'), id DESC`;
+    return ok({ data: where, period: p.label,
+      bills: rows.map(({ sandbox, ...r }) => ({ ...r, amount: num(r.amount), changed_in_sandbox: sandbox !== 'base' || undefined })),
+      total: num(rows.reduce((s, r) => s + Number(r.amount), 0)) });
   }));
 
   server.registerTool('get_usage', {
@@ -103,7 +154,7 @@ function buildServer() {
     description: 'Measured usage for a period: kWh from power outlets or circuits and GB from switch ports, rolled up from daily readings. Filter by department, room or one item. Group by item (default) or by day.',
     inputSchema: {
       period: z.string().describe('Month (2026-11) or quarter (2026-Q3)'),
-      department: z.string().optional().describe('Department code: ENG, FIN, SAL, PPL or OPS'),
+      department: DEPT,
       room: z.string().optional().describe('Room id, for example kitchen or server-room'),
       item: z.string().optional().describe('One item id, for example pdu-floor1:o8 or access-sw-02:p7'),
       group_by: z.enum(['item', 'day']).optional().describe('item (default) or day'),
@@ -112,22 +163,24 @@ function buildServer() {
   }, run(async ({ period, department, room, item, group_by = 'item' }) => {
     const p = parsePeriod(period);
     const dept = department ? department.toUpperCase() : null;
-    const rows = await sql`SELECT d.item, i.kind, i.label, i.infra, i.room, r.name AS room_name, r.dept,
+    const rows = await sql`SELECT d.item, i.kind, i.label, i.infra, r.id AS room, r.name AS room_name, r.dept,
         sum(d.kwh)::float AS kwh, sum(d.gb)::float AS gb, count(*)::int AS days
-      FROM um_daily d JOIN um_items i ON i.id = d.item LEFT JOIN um_rooms r ON r.id = i.room
+      FROM um_daily d JOIN um_items i ON i.id = d.item
+      LEFT JOIN um_assign o ON o.item = i.id AND o.sandbox = ${S}
+      LEFT JOIN um_rooms r ON r.id = (CASE WHEN o.item IS NOT NULL THEN o.room ELSE i.room END)
       WHERE d.day BETWEEN ${p.start} AND ${p.end}
         AND (${dept}::text IS NULL OR r.dept = ${dept})
-        AND (${room || null}::text IS NULL OR i.room = ${room || null})
+        AND (${room || null}::text IS NULL OR r.id = ${room || null})
         AND (${item || null}::text IS NULL OR d.item = ${item || null})
-      GROUP BY d.item, i.kind, i.label, i.infra, i.room, r.name, r.dept ORDER BY d.item`;
+      GROUP BY d.item, i.kind, i.label, i.infra, r.id, r.name, r.dept ORDER BY d.item`;
     if (!rows.length) return fail('No readings match that filter. Check the department code, room id or item id with list_departments or get_assignments.');
     const totals = { kwh: num(rows.reduce((s, r) => s + r.kwh, 0), 1), gb: num(rows.reduce((s, r) => s + r.gb, 0), 1) };
-    const base = { period: p.label, from: p.start, to: p.end, filter: { department: dept, room: room || null, item: item || null }, totals };
+    const base = { data: where, period: p.label, from: p.start, to: p.end, filter: { department: dept, room: room || null, item: item || null }, totals };
     if (group_by === 'day') {
       const ids = rows.map((r) => r.item);
       const daily = await sql`SELECT day::text, sum(kwh)::float AS kwh, sum(gb)::float AS gb FROM um_daily
         WHERE day BETWEEN ${p.start} AND ${p.end} AND item = ANY(${ids}) GROUP BY day ORDER BY day`;
-      return ok({ ...base, by_day: daily.map((d) => ({ day: d.day, kwh: num(d.kwh, 1), gb: num(d.gb, 1) })), source: `um_daily, ${ids.length} items` });
+      return ok({ ...base, by_day: daily.map((d) => ({ day: d.day, kwh: num(d.kwh, 1), gb: num(d.gb, 1) })), source: `Daily readings for ${ids.length} items` });
     }
     return ok({
       ...base,
@@ -136,8 +189,104 @@ function buildServer() {
         kwh: r.kind === 'outlet' ? num(r.kwh, 1) : undefined, gb: r.kind === 'port' ? num(r.gb, 1) : undefined,
         infrastructure: r.infra || undefined, days_of_readings: r.days,
       })),
-      source: 'Daily readings in um_daily (rolled up from hourly SNMP polls)',
+      source: 'Daily readings (rolled up from hourly SNMP polls)',
     });
+  }));
+
+  if (!sb) return server;
+
+  // ---------------- Change tools (sandbox connections only) ----------------
+  server.registerTool('set_rate', {
+    title: 'Set a rate',
+    description: 'Add a new version of a rate, effective from a date. The old version is kept. Metered and fixed charges take a dollar rate; depreciation takes a useful life in months. Bill-based charges (maintenance, insurance, gas) are set with set_bill instead.',
+    inputSchema: {
+      charge: z.enum(['power', 'cooling', 'network', 'ports', 'depreciation']).describe('Which charge'),
+      rate: z.number().describe('Dollars per unit, or months of useful life for depreciation'),
+      effective: z.string().describe('First day the rate applies, as YYYY-MM-01'),
+    },
+    annotations: CHANGE,
+  }, run(async ({ charge, rate, effective }) => {
+    if (!/^\d{4}-(0[1-9]|1[0-2])-01$/.test(effective)) return fail('effective must be the first day of a month, like 2026-07-01.');
+    if (effective < FIRST_DAY || effective > '2027-12-01') return fail(`effective must be between ${FIRST_DAY} and 2027-12-01.`);
+    if (charge === 'depreciation' ? !(Number.isInteger(rate) && rate >= 12 && rate <= 240) : !(rate > 0 && rate <= 1000))
+      return fail(charge === 'depreciation' ? 'Useful life must be a whole number of months between 12 and 240.' : 'Rate must be more than 0 and at most 1000.');
+    const [cur] = await sql`SELECT label, unit, method, basis, gl_account, max(version) OVER () AS maxv FROM um_rates
+      WHERE charge = ${charge} AND (sandbox = 'base' OR sandbox = ${S}) ORDER BY version DESC LIMIT 1`;
+    await useSandbox(sb, 'set_rate', { charge, rate, effective });
+    const version = Number(cur.maxv) + 1;
+    await sql`INSERT INTO um_rates (sandbox, charge, label, unit, method, basis, rate, gl_account, effective, version, approved_by)
+      VALUES (${sb}, ${charge}, ${cur.label}, ${cur.unit}, ${cur.method}, ${cur.basis}, ${rate}, ${cur.gl_account}, ${effective}, ${version}, ${APPROVER})`;
+    return ok({ saved: { charge, label: cur.label, version, rate, unit: cur.unit, effective, approved_by: APPROVER },
+      message: `${cur.label} version ${version} saved in your sandbox, effective ${effective}. Earlier versions are kept.` });
+  }));
+
+  server.registerTool('set_bill', {
+    title: 'Set a bill to allocate',
+    description: 'Set the total of a monthly bill that is split across departments: maintenance contracts, insurance or gas. Replaces that month\'s amount in your sandbox only.',
+    inputSchema: {
+      charge: z.enum(['maintenance', 'insurance', 'gas']).describe('Which bill'),
+      period: z.string().describe('Month, like 2026-11'),
+      amount: z.number().describe('Total for the month, in dollars'),
+      note: z.string().max(120).optional().describe('Optional short note'),
+    },
+    annotations: CHANGE,
+  }, run(async ({ charge, period, amount, note }) => {
+    const p = parsePeriod(period);
+    if (p.kind !== 'month') return fail('Bills are entered per month, like 2026-11.');
+    if (!(amount >= 0 && amount <= 100000)) return fail('Amount must be between 0 and 100,000.');
+    await useSandbox(sb, 'set_bill', { charge, period, amount });
+    await sql`DELETE FROM um_bills WHERE sandbox = ${sb} AND charge = ${charge} AND period = ${p.label}`;
+    await sql`INSERT INTO um_bills (sandbox, charge, period, amount, note) VALUES (${sb}, ${charge}, ${p.label}, ${amount}, ${note || 'Entered by visitor'})`;
+    return ok({ saved: { charge, period: p.label, amount: num(amount) }, message: `${charge} bill for ${p.label} set to $${num(amount).toFixed(2)} in your sandbox.` });
+  }));
+
+  server.registerTool('assign_item', {
+    title: 'Assign an item to a room',
+    description: 'Assign a switch port or power outlet/circuit to a room (the room decides the department), or unassign it with room set to null. Infrastructure links stay in the server room.',
+    inputSchema: {
+      item: z.string().describe('Item id, for example access-sw-02:p25'),
+      room: z.string().nullable().describe('Room id from list_departments, or null to unassign'),
+    },
+    annotations: CHANGE,
+  }, run(async ({ item, room }) => {
+    const [it] = await sql`SELECT id, label, infra, active FROM um_items WHERE id = ${item}`;
+    if (!it) return fail(`No item "${item}". Use get_assignments to see item ids.`);
+    if (it.infra) return fail('Infrastructure links stay in the server room and are covered by shared costs.');
+    if (!it.active) return fail('That item is a spare and is not in use, so there is nothing to charge.');
+    let r = null;
+    if (room) { [r] = await sql`SELECT id, name, dept FROM um_rooms WHERE id = ${room}`; if (!r) return fail(`No room "${room}". Use list_departments to see room ids.`); }
+    await useSandbox(sb, 'assign_item', { item, room });
+    await sql`INSERT INTO um_assign (sandbox, item, room) VALUES (${sb}, ${item}, ${room})
+      ON CONFLICT (sandbox, item) DO UPDATE SET room = excluded.room, changed_at = now()`;
+    return ok({ saved: { item, label: it.label, room: r ? r.name : null, department: r ? (r.dept || 'shared') : null },
+      message: r ? `${it.label} assigned to ${r.name} in your sandbox.` : `${it.label} is now unassigned in your sandbox.` });
+  }));
+
+  server.registerTool('get_activity', {
+    title: 'Get change history',
+    description: 'The audit log of changes made in your sandbox, newest first.',
+    inputSchema: {},
+    annotations: READ_ONLY,
+  }, run(async () => {
+    const rows = await sql`SELECT ts, tool, args FROM um_audit WHERE sandbox = ${sb} ORDER BY id DESC LIMIT 50`;
+    return ok({ changes: rows });
+  }));
+
+  server.registerTool('reset_sandbox', {
+    title: 'Reset sandbox',
+    description: 'Remove every change in your sandbox and return to the shared demo data.',
+    inputSchema: {},
+    annotations: { ...CHANGE, destructiveHint: true, idempotentHint: true },
+  }, run(async () => {
+    const [a] = await sql`SELECT count(*)::int AS n FROM um_rates WHERE sandbox = ${sb}`;
+    const [b] = await sql`SELECT count(*)::int AS n FROM um_bills WHERE sandbox = ${sb}`;
+    const [c] = await sql`SELECT count(*)::int AS n FROM um_assign WHERE sandbox = ${sb}`;
+    await sql`DELETE FROM um_rates WHERE sandbox = ${sb}`;
+    await sql`DELETE FROM um_bills WHERE sandbox = ${sb}`;
+    await sql`DELETE FROM um_assign WHERE sandbox = ${sb}`;
+    await sql`DELETE FROM um_audit WHERE sandbox = ${sb}`;
+    await sql`UPDATE um_sandboxes SET writes = 0, last_seen = now() WHERE id = ${sb}`;
+    return ok({ removed: { rate_versions: a.n, bills: b.n, assignments: c.n }, message: 'Sandbox reset to the shared demo data.' });
   }));
 
   return server;
@@ -158,7 +307,9 @@ export default async function handler(req, res) {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ jsonrpc: '2.0', error: { code: -32000, message: 'Use POST. This server is stateless and has no event stream.' }, id: null });
   }
-  const server = buildServer();
+  const raw = String(req.headers['x-sandbox-id'] || '');
+  const sb = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(raw) ? raw : null;
+  const server = buildServer(sb);
   const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
   res.on('close', () => { transport.close(); server.close(); });
   try {

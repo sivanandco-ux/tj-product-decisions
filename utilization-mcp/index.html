@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intelligent Utilization Report using MCP</title>
+<meta name="description" content="Department chargeback from SNMP usage data. This page is an MCP client: every action is a call to a live MCP server.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f5f6f8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232459c7'/%3E%3Ctext x='16' y='21' font-family='Arial' font-weight='700' font-size='12' fill='%23fff' text-anchor='middle'%3EMCP%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f5f6f8; --surface: #ffffff; --stripe: #f1f4f8; --hover: #e7eefb;
+    --fg: #1b1f24; --muted: #5b6472; --subtle: #7a8290; --border: #e1e5eb;
+    --accent: #2459c7; --accent-soft: #e8effc;
+    --good: #1f7a3d; --good-bg: #e6f4ea; --warn: #8a5a00; --warn-bg: #fdf1d8; --bad: #b42318; --bad-bg: #fde8e6;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 16px; }
+  header { padding: 26px 0 0; }
+  .back { font-size: 13px; text-decoration: none; }
+  h1 { font-size: clamp(22px, 4vw, 30px); margin: 12px 0 0; letter-spacing: -0.02em; }
+  .sub { color: var(--muted); margin: 6px 0 0; max-width: 780px; }
+  h2 { font-size: 18px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  p { margin: 0 0 10px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 13px; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+  .tag.sim { background: var(--warn-bg); color: var(--warn); }
+  .tag.mine { background: var(--good-bg); color: var(--good); }
+
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 14px 0 0; font-size: 13px; color: var(--muted); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--subtle); margin-right: 6px; vertical-align: 1px; }
+  .dot.on { background: var(--good); }
+  .dot.err { background: var(--bad); }
+
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 18px; align-items: start; }
+  @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
+
+  nav.tabs { display: flex; gap: 4px; margin: 18px 0 16px; border-bottom: 1px solid var(--border); overflow-x: auto; }
+  nav.tabs button { background: none; border: 0; color: var(--muted); font: inherit; font-weight: 600; padding: 10px 16px; border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap; }
+  nav.tabs button[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); }
+  .panel { display: none; padding-bottom: 60px; }
+  .panel.on { display: block; }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; }
+  .card-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; margin-bottom: 12px; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--fg); padding: 8px 14px; border-radius: 8px; font: inherit; font-weight: 600; cursor: pointer; }
+  .btn:hover { background: var(--stripe); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { background: #1d4aa8; }
+  .btn.small { padding: 5px 10px; font-size: 13px; }
+  .btn:disabled { opacity: .55; cursor: default; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  input, select { background: var(--surface); color: var(--fg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font: inherit; }
+  td select { padding: 5px 8px; font-size: 14px; max-width: 220px; }
+
+  .form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px 14px; align-items: end; }
+  .form label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .form input, .form select { width: 100%; }
+  .msg { margin-top: 10px; font-size: 14px; min-height: 1.4em; }
+  .msg.ok { color: var(--good); }
+  .msg.err { color: var(--bad); }
+
+  .tbl-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; font-weight: 600; font-size: 12px; letter-spacing: .03em; text-transform: uppercase; color: var(--muted); background: #eceff4; padding: 9px 12px; white-space: nowrap; }
+  td { padding: 8px 12px; vertical-align: middle; border-top: 1px solid #edf0f4; }
+  tbody tr:nth-child(even) td { background: var(--stripe); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; }
+  td .mono { color: var(--muted); }
+  .empty { text-align: center; padding: 26px 16px; color: var(--muted); }
+
+  /* MCP activity panel */
+  aside.activity { position: sticky; top: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; margin-top: 18px; max-height: calc(100vh - 24px); display: flex; flex-direction: column; }
+  @media (max-width: 980px) { aside.activity { position: static; max-height: 460px; } }
+  .act-head { padding: 14px 16px 10px; border-bottom: 1px solid var(--border); }
+  .act-head h2 { font-size: 15px; }
+  .act-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; }
+  .act-list li { border-bottom: 1px solid #edf0f4; }
+  .act-list li:nth-child(even) { background: var(--stripe); }
+  .act-list button { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; width: 100%; text-align: left; background: none; border: 0; font: inherit; padding: 9px 16px; cursor: pointer; color: var(--fg); }
+  .act-list button:hover { background: var(--hover); }
+  .act-name { font-weight: 600; font-size: 13.5px; }
+  .act-meta { font-size: 12px; color: var(--muted); text-align: right; white-space: nowrap; }
+  .act-sum { grid-column: 1 / -1; font-size: 12.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .act-name .st { font-weight: 700; margin-left: 6px; }
+  .st.ok { color: var(--good); } .st.err { color: var(--bad); }
+  .act-detail { padding: 0 16px 12px; }
+  .act-detail h3 { font-size: 11.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 8px 0 4px; }
+  .act-detail pre { margin: 0; background: #f6f8fa; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 11.5px; line-height: 1.45; max-height: 220px; overflow: auto; white-space: pre-wrap; word-break: break-word; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="/">← All prototypes</a>
+    <h1>Intelligent Utilization Report using MCP</h1>
+    <p class="sub">Charge departments for the power and network they use, measured by SNMP. This page is an <b>MCP client</b>: every action below is a call to a live MCP server, shown in the activity panel. <span class="tag sim">Simulated data</span></p>
+    <div class="bar">
+      <span id="conn"><span class="dot"></span>Connecting to the MCP server…</span>
+      <span>Your sandbox: <span class="mono" id="sbid"></span> <span class="muted">(your changes stay here; nobody else sees them)</span></span>
+      <button class="btn small" id="reset" type="button">Reset sandbox</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <main>
+      <nav class="tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-tab="rates">Rate card</button>
+        <button role="tab" aria-selected="false" data-tab="bills">Bills to allocate</button>
+        <button role="tab" aria-selected="false" data-tab="assign">Assignments</button>
+      </nav>
+
+      <!-- Rate card -->
+      <section class="panel on" id="p-rates">
+        <div class="card">
+          <div class="card-head"><h2>Rates in effect today</h2><span class="small muted">Tool: <span class="mono">get_rate_card</span></span></div>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>Charge</th><th>Method</th><th class="num">Rate</th><th>Unit</th><th>How it is split</th><th>Version</th><th>Effective</th><th>GL</th></tr></thead>
+            <tbody id="rates-body"><tr><td colspan="8" class="empty">Loading…</td></tr></tbody>
+          </table></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>Change a rate</h2><span class="small muted">Tool: <span class="mono">set_rate</span></span></div>
+          <p class="small muted">Saved as a new version from the date you pick. Earlier versions are kept, so past charges stay correct. Maintenance, insurance and gas are bills: enter them under <b>Bills to allocate</b>.</p>
+          <form class="form" id="rate-form">
+            <div><label for="rf-charge">Charge</label>
+              <select id="rf-charge">
+                <option value="power">Power</option><option value="cooling">Cooling</option><option value="network">Network traffic</option>
+                <option value="ports">Active ports</option><option value="depreciation">Depreciation</option>
+              </select></div>
+            <div><label for="rf-rate" id="rf-rate-label">Rate ($ per kWh)</label><input id="rf-rate" type="number" step="any" min="0" required></div>
+            <div><label for="rf-eff">Effective from</label><select id="rf-eff"></select></div>
+            <div><button class="btn primary" type="submit">Save new rate version</button></div>
+          </form>
+          <div class="msg" id="rate-msg" role="status"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>Rate history</h2><span class="small muted">Tool: <span class="mono">get_rate_history</span></span></div>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>Charge</th><th>Version</th><th class="num">Rate</th><th>Unit</th><th>Effective</th><th>Approved by</th><th>Where</th></tr></thead>
+            <tbody id="hist-body"><tr><td colspan="7" class="empty">Loading…</td></tr></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- Bills -->
+      <section class="panel" id="p-bills">
+        <div class="card">
+          <div class="card-head"><h2>Bills for a period</h2><span class="small muted">Tool: <span class="mono">list_bills</span></span></div>
+          <div class="form" style="margin-bottom:12px">
+            <div><label for="bl-period">Period</label><select id="bl-period"></select></div>
+          </div>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>Bill</th><th>Month</th><th class="num">Amount</th><th>Note</th></tr></thead>
+            <tbody id="bills-body"></tbody>
+          </table></div>
+          <p class="small muted" style="margin-top:8px">These are split across departments when statements are built: maintenance and insurance by usage share, gas by floor area.</p>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Enter a bill</h2><span class="small muted">Tool: <span class="mono">set_bill</span></span></div>
+          <form class="form" id="bill-form">
+            <div><label for="bf-charge">Bill</label>
+              <select id="bf-charge"><option value="maintenance">Maintenance contracts</option><option value="insurance">Insurance</option><option value="gas">Gas (heating)</option></select></div>
+            <div><label for="bf-month">Month</label><select id="bf-month"></select></div>
+            <div><label for="bf-amount">Amount ($)</label><input id="bf-amount" type="number" step="0.01" min="0" required></div>
+            <div><label for="bf-note">Note (optional)</label><input id="bf-note" type="text" maxlength="120"></div>
+            <div><button class="btn primary" type="submit">Save bill</button></div>
+          </form>
+          <div class="msg" id="bill-msg" role="status"></div>
+        </div>
+      </section>
+
+      <!-- Assignments -->
+      <section class="panel" id="p-assign">
+        <div class="card">
+          <div class="card-head"><h2>Who pays for each port and circuit</h2><span class="small muted">Tools: <span class="mono">get_assignments</span>, <span class="mono">get_usage</span>, <span class="mono">assign_item</span></span></div>
+          <p class="small muted">Pick a room to assign an item. The room decides the department. Lobby and kitchen are charged to Operations; the server room is shared and split by usage.</p>
+          <div class="form" style="margin-bottom:12px">
+            <div><label for="as-filter">Show</label>
+              <select id="as-filter">
+                <option value="">All items</option><option value="unassigned">Not assigned</option>
+                <option value="ENG">Engineering</option><option value="FIN">Finance</option><option value="SAL">Sales</option>
+                <option value="PPL">People</option><option value="OPS">Operations</option><option value="shared">Shared (server room)</option>
+              </select></div>
+          </div>
+          <div class="msg" id="assign-msg" role="status"></div>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>Item</th><th>Type</th><th>Room</th><th>Department</th><th class="num">Nov 2026 use</th><th>Note</th></tr></thead>
+            <tbody id="assign-body"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
+          </table></div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="activity" aria-label="MCP activity">
+      <div class="act-head">
+        <h2>MCP activity</h2>
+        <p class="small muted" style="margin:0">Every action on this page is an MCP call to <span class="mono">/api/mcp</span>. Select one to see what was sent and what came back.</p>
+      </div>
+      <ul class="act-list" id="act-list"></ul>
+    </aside>
+  </div>
+</div>
+
+<script>
+(() => {
+  // ---------- Sandbox id: one random id per visitor, kept in this browser ----------
+  let SB = localStorage.getItem('um-sandbox');
+  if (!/^[0-9a-f-]{36}$/.test(SB || '')) { SB = crypto.randomUUID(); localStorage.setItem('um-sandbox', SB); }
+  document.getElementById('sbid').textContent = SB.slice(0, 8);
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const money = (n, d = 2) => '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const MONTHS = ['2025-12', '2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11'];
+  const monthName = (p) => new Date(p + '-01T00:00:00Z').toLocaleString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+
+  // ---------- A tiny MCP client: JSON-RPC 2.0 over HTTP POST ----------
+  let nextId = 1;
+  const log = [];
+  async function rpc(method, params) {
+    const body = { jsonrpc: '2.0', id: nextId++, method, ...(params ? { params } : {}) };
+    const t0 = performance.now();
+    let json, error;
+    try {
+      const r = await fetch('/api/mcp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json, text/event-stream', 'X-Sandbox-Id': SB },
+        body: JSON.stringify(body),
+      });
+      json = await r.json();
+      if (json.error) error = json.error.message;
+      else if (json.result?.isError) error = json.result.content?.[0]?.text || 'Tool error';
+    } catch (e) { error = 'Network error: ' + e.message; }
+    record({ method, params, body, json, error, ms: Math.round(performance.now() - t0) });
+    if (error) throw new Error(error);
+    return json.result;
+  }
+  async function tool(name, args = {}) {
+    const result = await rpc('tools/call', { name, arguments: args });
+    return JSON.parse(result.content[0].text);
+  }
+
+  // ---------- Activity panel ----------
+  function record(e) {
+    e.at = new Date();
+    log.unshift(e); if (log.length > 40) log.pop();
+    renderLog();
+  }
+  function summary(e) {
+    if (e.method === 'tools/call') {
+      const a = e.params.arguments || {};
+      const keys = Object.keys(a);
+      return keys.length ? keys.map((k) => `${k}: ${JSON.stringify(a[k])}`).join(', ') : 'no inputs';
+    }
+    if (e.method === 'initialize') return 'Handshake: protocol version and server name';
+    if (e.method === 'tools/list') return 'Ask the server which tools it offers';
+    return '';
+  }
+  function renderLog() {
+    $('act-list').innerHTML = log.map((e, i) => {
+      const name = e.method === 'tools/call' ? e.params.name : e.method;
+      return `<li><button type="button" aria-expanded="false" data-i="${i}">
+        <span class="act-name">${esc(name)}<span class="st ${e.error ? 'err' : 'ok'}">${e.error ? 'error' : 'ok'}</span></span>
+        <span class="act-meta">${e.at.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })} · ${e.ms} ms</span>
+        <span class="act-sum">${esc(e.error ? e.error : summary(e))}</span></button></li>`;
+    }).join('');
+  }
+  $('act-list').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button[data-i]'); if (!b) return;
+    const li = b.parentElement, open = b.getAttribute('aria-expanded') === 'true';
+    li.querySelector('.act-detail')?.remove();
+    b.setAttribute('aria-expanded', String(!open));
+    if (open) return;
+    const e = log[+b.dataset.i];
+    let resp = e.json ? JSON.parse(JSON.stringify(e.json)) : { error: e.error };
+    // Tool results arrive as text; show them parsed so they are readable.
+    try { const c = resp.result?.content?.[0]; if (c?.type === 'text') c.text = JSON.parse(c.text); } catch (_) {}
+    let out = JSON.stringify(resp, null, 2); if (out.length > 6000) out = out.slice(0, 6000) + '\n… (truncated)';
+    li.insertAdjacentHTML('beforeend', `<div class="act-detail"><h3>Sent (request)</h3><pre>${esc(JSON.stringify(e.body, null, 2))}</pre>
+      <h3>Received (response)</h3><pre>${esc(out)}</pre></div>`);
+  });
+
+  // ---------- Tabs ----------
+  const loaded = {};
+  document.querySelectorAll('nav.tabs button').forEach((b) => b.addEventListener('click', () => show(b.dataset.tab)));
+  function show(tab) {
+    document.querySelectorAll('nav.tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
+    document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('on', p.id === 'p-' + tab));
+    if (!loaded[tab]) { loaded[tab] = true; ({ rates: loadRates, bills: loadBills, assign: loadAssign })[tab](); }
+  }
+
+  // ---------- Rate card ----------
+  const UNIT_LABEL = { power: 'Rate ($ per kWh)', cooling: 'Rate ($ per server room kWh)', network: 'Rate ($ per GB)', ports: 'Rate ($ per port per month)', depreciation: 'Useful life (months)' };
+  let rates = [];
+  async function loadRates() {
+    try {
+      const d = await tool('get_rate_card');
+      rates = d.rates;
+      $('rates-body').innerHTML = rates.map((r) => `<tr>
+        <td><b>${esc(r.label)}</b>${r.changed_in_sandbox ? ' <span class="tag mine">Your change</span>' : ''}</td>
+        <td>${esc(r.method[0].toUpperCase() + r.method.slice(1))}</td>
+        <td class="num">${r.rate == null ? '<span class="muted">From monthly bill</span>' : r.charge === 'depreciation' ? r.rate + ' months' : money(r.rate, r.rate < 1 ? 3 : 2)}</td>
+        <td>${esc(r.unit)}</td><td class="small">${esc(r.basis)}</td><td>v${r.version}</td><td>${esc(r.effective)}</td><td class="mono">${esc(r.gl_account)}</td></tr>`).join('');
+      fillRateField();
+    } catch (e) { $('rates-body').innerHTML = `<tr><td colspan="8" class="empty">${esc(e.message)}</td></tr>`; }
+    loadHistory();
+  }
+  async function loadHistory() {
+    try {
+      const d = await tool('get_rate_history');
+      $('hist-body').innerHTML = d.versions.map((v) => `<tr><td>${esc(v.label)}</td><td>v${v.version}</td>
+        <td class="num">${v.rate == null ? '<span class="muted">From bill</span>' : v.charge === 'depreciation' ? v.rate + ' months' : money(v.rate, v.rate < 1 ? 3 : 2)}</td>
+        <td>${esc(v.unit)}</td><td>${esc(v.effective)}</td><td>${esc(v.approved_by)}</td>
+        <td>${v.source === 'your sandbox' ? '<span class="tag mine">Your sandbox</span>' : '<span class="muted">Shared</span>'}</td></tr>`).join('');
+    } catch (e) { $('hist-body').innerHTML = `<tr><td colspan="7" class="empty">${esc(e.message)}</td></tr>`; }
+  }
+  function fillRateField() {
+    const c = $('rf-charge').value;
+    $('rf-rate-label').textContent = UNIT_LABEL[c];
+    const cur = rates.find((r) => r.charge === c);
+    $('rf-rate').value = cur?.rate ?? '';
+    $('rf-rate').step = c === 'depreciation' ? '1' : 'any';
+  }
+  $('rf-charge').addEventListener('change', fillRateField);
+  (() => { // Effective-from options: first of each month, Dec 2025 to Dec 2027
+    const opts = []; let y = 2025, m = 12;
+    while (y < 2027 || (y === 2027 && m <= 12)) { opts.push(`${y}-${String(m).padStart(2, '0')}-01`); m++; if (m > 12) { m = 1; y++; } }
+    $('rf-eff').innerHTML = opts.map((o) => `<option value="${o}"${o === '2027-01-01' ? ' selected' : ''}>${monthName(o.slice(0, 7))}</option>`).join('');
+  })();
+  $('rate-form').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const msg = $('rate-msg'); msg.className = 'msg'; msg.textContent = 'Saving…';
+    try {
+      const d = await tool('set_rate', { charge: $('rf-charge').value, rate: Number($('rf-rate').value), effective: $('rf-eff').value });
+      msg.className = 'msg ok'; msg.textContent = d.message;
+      if (d.saved.effective > new Date().toISOString().slice(0, 10)) msg.textContent += ' It starts in the future, so today\'s rate is unchanged; it shows in the history below.';
+      loadRates();
+    } catch (e) { msg.className = 'msg err'; msg.textContent = e.message; }
+  });
+
+  // ---------- Bills ----------
+  $('bl-period').innerHTML = ['2026-Q4 (Oct–Nov)', ...MONTHS.slice().reverse()].map((p) => p.startsWith('2026-Q4')
+    ? `<option value="2026-Q4">Q4 2026 (Oct–Nov so far)</option>` : `<option value="${p}">${monthName(p)}</option>`).join('')
+    + ['2026-Q3', '2026-Q2', '2026-Q1'].map((q) => `<option value="${q}">${q.replace(/(\d{4})-(Q\d)/, '$2 $1')}</option>`).join('');
+  $('bl-period').value = '2026-11';
+  $('bf-month').innerHTML = MONTHS.slice().reverse().map((p) => `<option value="${p}">${monthName(p)}</option>`).join('');
+  $('bl-period').addEventListener('change', loadBills);
+  const BILL_LABEL = { maintenance: 'Maintenance contracts', insurance: 'Insurance', gas: 'Gas (heating)' };
+  async function loadBills() {
+    $('bills-body').innerHTML = '<tr><td colspan="4" class="empty">Loading…</td></tr>';
+    try {
+      const d = await tool('list_bills', { period: $('bl-period').value });
+      $('bills-body').innerHTML = d.bills.map((b) => `<tr><td><b>${esc(BILL_LABEL[b.charge] || b.charge)}</b>${b.changed_in_sandbox ? ' <span class="tag mine">Your change</span>' : ''}</td>
+        <td>${monthName(b.period)}</td><td class="num">${money(b.amount)}</td><td class="small muted">${esc(b.note)}</td></tr>`).join('')
+        + `<tr><td colspan="2"><b>Total</b></td><td class="num"><b>${money(d.total)}</b></td><td></td></tr>`;
+    } catch (e) { $('bills-body').innerHTML = `<tr><td colspan="4" class="empty">${esc(e.message)}</td></tr>`; }
+  }
+  $('bill-form').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const msg = $('bill-msg'); msg.className = 'msg'; msg.textContent = 'Saving…';
+    try {
+      const args = { charge: $('bf-charge').value, period: $('bf-month').value, amount: Number($('bf-amount').value) };
+      if ($('bf-note').value.trim()) args.note = $('bf-note').value.trim();
+      const d = await tool('set_bill', args);
+      msg.className = 'msg ok'; msg.textContent = d.message;
+      $('bl-period').value = args.period; loadBills();
+    } catch (e) { msg.className = 'msg err'; msg.textContent = e.message; }
+  });
+
+  // ---------- Assignments ----------
+  let rooms = [];
+  async function loadRooms() {
+    const d = await tool('list_departments');
+    rooms = [];
+    d.departments.forEach((dep) => dep.rooms.forEach((r) => rooms.push({ ...r, dept: dep.name })));
+    d.shared.forEach((r) => rooms.push({ ...r, dept: 'Shared' }));
+  }
+  $('as-filter').addEventListener('change', loadAssign);
+  async function loadAssign() {
+    $('assign-body').innerHTML = '<tr><td colspan="6" class="empty">Loading…</td></tr>';
+    try {
+      if (!rooms.length) await loadRooms();
+      const f = $('as-filter').value;
+      const args = f === 'unassigned' ? { unassigned_only: true } : /^[A-Z]{3}$/.test(f) ? { department: f } : {};
+      const [a, u] = await Promise.all([tool('get_assignments', args), tool('get_usage', { period: '2026-11' })]);
+      const use = Object.fromEntries(u.by_item.map((i) => [i.item, i]));
+      let items = a.items;
+      if (f === 'shared') items = items.filter((i) => i.room_id === 'server-room');
+      if (!items.length) { $('assign-body').innerHTML = '<tr><td colspan="6" class="empty">Nothing to show.</td></tr>'; return; }
+      $('assign-body').innerHTML = items.map((i) => {
+        const x = use[i.id];
+        const usage = !x ? '<span class="muted">—</span>' : x.kwh != null ? `${x.kwh.toLocaleString()} kWh` : `${x.gb.toLocaleString()} GB`;
+        let roomCell;
+        if (i.infrastructure) roomCell = `${esc(i.room)} <span class="tag">Infrastructure</span>`;
+        else if (!i.active) roomCell = '<span class="muted">Spare (not in use)</span>';
+        else roomCell = `<select data-item="${esc(i.id)}" aria-label="Room for ${esc(i.label)}"><option value="">Not assigned</option>${
+          rooms.map((r) => `<option value="${esc(r.id)}"${r.id === i.room_id ? ' selected' : ''}>${esc(r.name)}</option>`).join('')}</select>`;
+        const dept = i.department || (i.active ? '<span class="tag sim">Not charged</span>' : '<span class="muted">—</span>');
+        return `<tr><td><b>${esc(i.label)}</b>${i.changed_in_sandbox ? ' <span class="tag mine">Your change</span>' : ''}<br><span class="mono">${esc(i.id)}</span></td>
+          <td>${i.kind === 'switch port' ? 'Switch port' : 'Power circuit'}</td><td>${roomCell}</td><td>${dept}</td>
+          <td class="num">${usage}</td><td class="small muted">${esc(i.note || '')}</td></tr>`;
+      }).join('');
+    } catch (e) { $('assign-body').innerHTML = `<tr><td colspan="6" class="empty">${esc(e.message)}</td></tr>`; }
+  }
+  $('assign-body').addEventListener('change', async (ev) => {
+    const s = ev.target.closest('select[data-item]'); if (!s) return;
+    const msg = $('assign-msg'); msg.className = 'msg'; msg.textContent = 'Saving…';
+    try {
+      const d = await tool('assign_item', { item: s.dataset.item, room: s.value || null });
+      msg.className = 'msg ok'; msg.textContent = d.message;
+      loadAssign();
+    } catch (e) { msg.className = 'msg err'; msg.textContent = e.message; }
+  });
+
+  // ---------- Reset ----------
+  $('reset').addEventListener('click', async () => {
+    try {
+      const d = await tool('reset_sandbox');
+      ['rate-msg', 'bill-msg', 'assign-msg'].forEach((id) => { $(id).className = 'msg'; $(id).textContent = ''; });
+      const r = d.removed;
+      $('rate-msg').className = 'msg ok';
+      $('rate-msg').textContent = `Sandbox reset: removed ${r.rate_versions} rate version(s), ${r.bills} bill(s) and ${r.assignments} assignment change(s).`;
+      Object.keys(loaded).forEach((k) => { if (loaded[k]) ({ rates: loadRates, bills: loadBills, assign: loadAssign })[k](); });
+    } catch (e) { $('rate-msg').className = 'msg err'; $('rate-msg').textContent = e.message; }
+  });
+
+  // ---------- Start: handshake, list tools, then load the first tab ----------
+  (async () => {
+    try {
+      const init = await rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'utilization-web', version: '1.0' } });
+      const list = await rpc('tools/list');
+      const reads = list.tools.filter((t) => t.annotations?.readOnlyHint).length;
+      $('conn').innerHTML = `<span class="dot on"></span>Connected to <b>${esc(init.serverInfo.name)}</b> · ${list.tools.length} tools (${reads} read, ${list.tools.length - reads} change)`;
+    } catch (e) {
+      $('conn').innerHTML = `<span class="dot err"></span>Could not reach the MCP server: ${esc(e.message)}`;
+    }
+    show('rates');
+  })();
+})();
+</script>
+<script>
+(function(){try{var q=new URLSearchParams(location.search);if(q.get('me')==='1')localStorage.setItem('tj_owner','1');if(q.get('me')==='0')localStorage.removeItem('tj_owner');if(localStorage.getItem('tj_owner')==='1'){navigator.sendBeacon&&navigator.sendBeacon('/api/hit',JSON.stringify({me:1}));return;}}catch(e){}
+function send(o){try{var d=JSON.stringify(o);if(navigator.sendBeacon)navigator.sendBeacon('/api/hit',d);else fetch('/api/hit',{method:'POST',body:d,keepalive:true});}catch(e){}}
+var vid=Math.random().toString(36).slice(2)+Date.now().toString(36),t0=Date.now(),act=0,done=0,tz='',f=[],E=['scroll','pointermove','touchstart','keydown','click'];
+try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}
+if(navigator.webdriver)f.push('webdriver');if(/HeadlessChrome/.test(navigator.userAgent))f.push('headless');if(!navigator.languages||!navigator.languages.length)f.push('nolang');
+send({path:location.pathname,ref:document.referrer||'',vid:vid,tz:tz,f:f.join(',')});
+function secs(){return Math.round((Date.now()-t0)/1000);}
+function on(){act=1;E.forEach(function(e){removeEventListener(e,on,true);});}
+E.forEach(function(e){addEventListener(e,on,{capture:true,passive:true});});
+setTimeout(function(){if(act)send({ev:'end',vid:vid,secs:secs(),act:1});},20000);
+function bye(){if(done)return;var s=secs();if(!act&&s<2)return;done=1;send({ev:'end',vid:vid,secs:s,act:act});}
+addEventListener('pagehide',bye);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')bye();});
+})();
+</script>
+</body>
+</html>

@@ -4,6 +4,8 @@
 import { sql } from './_db.js';
 
 export const SEED_VERSION = '1';
+export const MAX_WRITES = 300; // per sandbox
+export const SANDBOX_DAYS = 7;
 export const FIRST_DAY = '2025-12-01';
 export const LAST_DAY = '2026-11-30';
 
@@ -166,6 +168,13 @@ export function months() {
 let ready;
 export const init = () => (ready ??= (async () => {
   await sql`CREATE TABLE IF NOT EXISTS um_meta (k text PRIMARY KEY, v text NOT NULL)`;
+  // Per-visitor sandboxes: changes live here and never touch the shared base data.
+  await sql`CREATE TABLE IF NOT EXISTS um_sandboxes (id text PRIMARY KEY, created_at timestamptz NOT NULL DEFAULT now(),
+    last_seen timestamptz NOT NULL DEFAULT now(), writes int NOT NULL DEFAULT 0)`;
+  await sql`CREATE TABLE IF NOT EXISTS um_assign (sandbox text NOT NULL, item text NOT NULL, room text,
+    changed_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (sandbox, item))`;
+  await sql`CREATE TABLE IF NOT EXISTS um_audit (id serial PRIMARY KEY, sandbox text, ts timestamptz NOT NULL DEFAULT now(),
+    tool text NOT NULL, args jsonb, outcome text)`;
   const [row] = await sql`SELECT v FROM um_meta WHERE k = 'seed'`;
   if (row?.v === SEED_VERSION) return;
   // Take a lock so two cold starts don't seed at the same time.
