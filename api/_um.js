@@ -3,7 +3,7 @@
 // Tables are prefixed um_. The site is seeded once; bumping SEED_VERSION reseeds it.
 import { sql } from './_db.js';
 
-export const SEED_VERSION = '1';
+export const SEED_VERSION = '2';
 export const MAX_WRITES = 300; // per sandbox
 export const SANDBOX_DAYS = 7;
 export const FIRST_DAY = '2025-12-01';
@@ -97,7 +97,7 @@ function buildItems() {
     ['kitchen', 9, 'circuit 9 (Kitchen dishwasher)'],
     ['conf-a', 4, 'circuit 10 (Conference A)'],
     ['conf-b', 5, 'circuit 11 (Conference B)'],
-    [null, 6, 'circuit 12 (new, not assigned)'],
+    [null, 6, 'circuit 12 (new circuit)'],
   ].forEach(([room, k, label, wk], i) => outlet('pdu-floor1', i + 1, room, k, label, { wkend: wk ?? 0.3 }));
   return items;
 }

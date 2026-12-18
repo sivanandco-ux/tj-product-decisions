@@ -222,7 +222,7 @@
 
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const money = (n, d = 2) => '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const money = (n, d = 2) => '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: d });
   const MONTHS = ['2025-12', '2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11'];
   const monthName = (p) => new Date(p + '-01T00:00:00Z').toLocaleString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 
@@ -386,6 +386,7 @@
     rooms = [];
     d.departments.forEach((dep) => dep.rooms.forEach((r) => rooms.push({ ...r, dept: dep.name })));
     d.shared.forEach((r) => rooms.push({ ...r, dept: 'Shared' }));
+    rooms.sort((a, b) => a.name.localeCompare(b.name));
   }
   $('as-filter').addEventListener('change', loadAssign);
   async function loadAssign() {
@@ -406,7 +407,7 @@
         if (i.infrastructure) roomCell = `${esc(i.room)} <span class="tag">Infrastructure</span>`;
         else if (!i.active) roomCell = '<span class="muted">Spare (not in use)</span>';
         else roomCell = `<select data-item="${esc(i.id)}" aria-label="Room for ${esc(i.label)}"><option value="">Not assigned</option>${
-          rooms.map((r) => `<option value="${esc(r.id)}"${r.id === i.room_id ? ' selected' : ''}>${esc(r.name)}</option>`).join('')}</select>`;
+          rooms.map((r) => `<option value="${esc(r.id)}"${r.id === i.room_id ? ' selected' : ''}>${esc(r.name)} · ${esc(r.dept)}</option>`).join('')}</select>`;
         const dept = i.department || (i.active ? '<span class="tag sim">Not charged</span>' : '<span class="muted">—</span>');
         return `<tr><td><b>${esc(i.label)}</b>${i.changed_in_sandbox ? ' <span class="tag mine">Your change</span>' : ''}<br><span class="mono">${esc(i.id)}</span></td>
           <td>${i.kind === 'switch port' ? 'Switch port' : 'Power circuit'}</td><td>${roomCell}</td><td>${dept}</td>
