@@ -132,7 +132,13 @@ function lineRate(l) {
   return `$${l.rate}${per}`;
 }
 
-export async function renderStatement({ R, code, insights, checks, prevR, daily, generated }) {
+export async function renderStatement({ R, code, insights, checks, prevR, daily, generated, state = { status: 'Draft' } }) {
+  const ts = (x) => new Date(x).toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
+  const stColor = { Draft: C.warn, Approved: C.accent, Posted: C.good }[state.status] || C.warn;
+  const foot = state.status === 'Posted'
+    ? `Posted ${ts(state.posted_at)} by ${state.posted_by}; approved ${ts(state.approved_at)} by ${state.approved_by}. SHA-256 fingerprint ${state.fingerprint}`
+    : state.status === 'Approved' ? `Approved ${ts(state.approved_at)} by ${state.approved_by}. A fingerprint is added when the statement is posted.`
+    : 'Draft: a fingerprint is added when the statement is posted.';
   const st = R.stmts[code];
   const p = R.period;
   const prev = prevR?.stmts[code];
@@ -140,7 +146,7 @@ export async function renderStatement({ R, code, insights, checks, prevR, daily,
   header(doc, {
     kicker: 'Intelligent Utilization Report · Chargeback statement',
     title: `${st.name} · ${periodName(p, R.months)}`,
-    right: [['Statement no.', statementNumber(p, code)], ['Period', p.label], ['Cost center', st.cost_center || 'n/a'], ['Status', 'DRAFT', C.warn], ['Generated', generated]],
+    right: [['Statement no.', statementNumber(p, code)], ['Period', p.label], ['Cost center', st.cost_center || 'n/a'], ['Status', state.status.toUpperCase(), stColor], ['Generated', state.status === 'Posted' ? ts(state.posted_at) : generated]],
   });
 
   // Summary
@@ -217,7 +223,16 @@ export async function renderStatement({ R, code, insights, checks, prevR, daily,
   table(doc, [{ h: 'Charge', w: 150 }, { h: 'Version', w: 60 }, { h: 'Rate', w: 90, align: 'right' }, { h: 'Effective', w: 90 }, { h: 'Where', w: 122 }],
     Object.entries(ru).map(([c, r]) => ({ cells: [c, `v${r.version}`, r.rate == null ? 'from bill' : String(r.rate), r.effective, r.sandbox ? 'visitor sandbox' : 'shared rate card'] })), { fontSize: 7.8 });
 
-  footer(doc, 'Draft: a fingerprint is added when the statement is posted.');
+  if (state.status === 'Posted') {
+    heading(doc, 'Posting record');
+    table(doc, [{ h: 'Field', w: 120 }, { h: 'Value', w: 392 }], [
+      { cells: ['Approved by', `${state.approved_by}, ${ts(state.approved_at)}`] },
+      { cells: ['Posted by', `${state.posted_by}, ${ts(state.posted_at)}`] },
+      { cells: ['SHA-256 fingerprint', state.fingerprint] },
+      { cells: ['What it covers', 'The statement number, total and every line (quantity, rate, version, amount), plus who approved and posted it and when. This copy is frozen; later changes to rates, bills or assignments do not alter it.'] },
+    ], { fontSize: 7.8 });
+  }
+  footer(doc, foot);
   doc.end();
   return done;
 }

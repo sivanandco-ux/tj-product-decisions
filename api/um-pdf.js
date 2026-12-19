@@ -16,6 +16,7 @@ export default async function handler(req, res) {
     const pdf = rep.kind === 'finance'
       ? await renderFinance({ ...rep, generated })
       : await renderStatement({ ...rep, generated });
+    res.setHeader('X-Statement-Status', rep.state?.status || 'Draft');
     const name = rep.kind === 'finance' ? `finance-summary-${rep.R.period.label}.pdf` : `${statementNumber(rep.R.period, rep.code)}.pdf`;
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `inline; filename="${name}"`);

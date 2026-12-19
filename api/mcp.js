@@ -14,6 +14,7 @@ import { sql } from './_db.js';
 import { init, parsePeriod, FIRST_DAY, LAST_DAY, MAX_WRITES, SANDBOX_DAYS } from './_um.js';
 import { buildReport } from './_um_report.js';
 import { statementNumber } from './_um_engine.js';
+import { approve, post, ensureStatementsTable } from './_um_post.js';
 
 export const config = { maxDuration: 60 };
 
@@ -39,8 +40,11 @@ async function useSandbox(sb, tool, args) {
     ON CONFLICT (id) DO UPDATE SET last_seen = now(), writes = um_sandboxes.writes + 1 RETURNING writes`;
   if (row.writes > MAX_WRITES) throw new Error(`This sandbox has reached its limit of ${MAX_WRITES} changes. Use Reset to start over.`);
   if (Math.random() < 0.05) await cleanup();
-  await sql`INSERT INTO um_audit (sandbox, tool, args, outcome) VALUES (${sb}, ${tool}, ${JSON.stringify(args)}, 'ok')`;
+  const [a] = await sql`INSERT INTO um_audit (sandbox, tool, args, outcome) VALUES (${sb}, ${tool}, ${JSON.stringify(args)}, 'ok') RETURNING id`;
+  return a.id;
 }
+// Record a refused change honestly in the audit log.
+const refused = (id, e) => sql`UPDATE um_audit SET outcome = ${'refused: ' + String(e.message || e).slice(0, 200)} WHERE id = ${id}`;
 async function cleanup() {
   const old = await sql`DELETE FROM um_sandboxes WHERE last_seen < now() - make_interval(days => ${SANDBOX_DAYS}) RETURNING id`;
   const ids = old.map((r) => r.id);
@@ -49,11 +53,13 @@ async function cleanup() {
   await sql`DELETE FROM um_bills WHERE sandbox = ANY(${ids})`;
   await sql`DELETE FROM um_assign WHERE sandbox = ANY(${ids})`;
   await sql`DELETE FROM um_audit WHERE sandbox = ANY(${ids})`;
+  await ensureStatementsTable();
+  await sql`DELETE FROM um_statements WHERE sandbox = ANY(${ids})`;
 }
 
 function buildServer(sb, readOnly = false) {
   const where = sb ? 'your sandbox' : 'shared demo data';
-  const server = new McpServer({ name: 'utilization-report', version: '0.3.0' }, {
+  const server = new McpServer({ name: 'utilization-report', version: '0.4.0' }, {
     instructions: 'Department chargeback for a simulated office site, built from SNMP readings (power per outlet or circuit, traffic per switch port). '
       + `Data covers ${FIRST_DAY.slice(0, 7)} to ${LAST_DAY.slice(0, 7)}. Periods look like 2026-11 or 2026-Q3. `
       + (sb && !readOnly ? 'This connection has a sandbox: change tools are available and affect only this sandbox.' : 'This connection is read-only.'),
@@ -210,7 +216,7 @@ function buildServer(sb, readOnly = false) {
     const rep = await buildReport(sb, period, department);
     const st = rep.R.stmts[rep.code]; const prev = rep.prevR?.stmts[rep.code];
     return ok({
-      data: where, statement_no: statementNumber(rep.R.period, rep.code), status: 'Draft', method: 'Chargeback',
+      data: where, statement_no: statementNumber(rep.R.period, rep.code), status: rep.state.status, approval: rep.state.status === 'Draft' && !rep.state.note ? undefined : rep.state, method: 'Chargeback',
       department: { code: rep.code, name: st.name, cost_center: st.cost_center, rooms: st.rooms },
       period: rep.R.period.label, total: cents(st.total_cents),
       previous: prev ? { period: rep.prevR.period.label, total: cents(prev.total_cents) } : null,
@@ -339,13 +345,40 @@ function buildServer(sb, readOnly = false) {
       message: r ? `${it.label} assigned to ${r.name} in your sandbox.` : `${it.label} is now unassigned in your sandbox.` });
   }));
 
+  const ROLE = z.enum(['finance_approver', 'department_viewer']).describe('The simulated role you are acting as');
+  server.registerTool('approve_statement', {
+    title: 'Approve a statement',
+    description: 'Approve one department statement. Only the finance_approver role can approve, and only when all automatic checks pass. If a rate, bill or assignment later changes the statement, the approval lapses and it returns to Draft.',
+    inputSchema: { period: PERIOD, department: z.enum(['ENG', 'FIN', 'SAL', 'PPL', 'OPS']), acting_as: ROLE },
+    annotations: CHANGE,
+  }, run(async ({ period, department, acting_as }) => {
+    const auditId = await useSandbox(sb, 'approve_statement', { period, department, acting_as });
+    const rep = await buildReport(sb, period, department);
+    let state;
+    try { state = await approve(sb, rep, acting_as); } catch (e) { await refused(auditId, e); throw e; }
+    return ok({ statement_no: statementNumber(rep.R.period, rep.code), ...state, total: cents(rep.R.stmts[rep.code].total_cents) });
+  }));
+
+  server.registerTool('post_statement', {
+    title: 'Post a statement',
+    description: 'Post an approved statement to the general ledger (simulated). Posting freezes a copy of the statement and adds a SHA-256 fingerprint; a posted statement never changes. Only the finance_approver role can post.',
+    inputSchema: { period: PERIOD, department: z.enum(['ENG', 'FIN', 'SAL', 'PPL', 'OPS']), acting_as: ROLE },
+    annotations: CHANGE,
+  }, run(async ({ period, department, acting_as }) => {
+    const auditId = await useSandbox(sb, 'post_statement', { period, department, acting_as });
+    const rep = await buildReport(sb, period, department);
+    let state;
+    try { state = await post(sb, rep, acting_as); } catch (e) { await refused(auditId, e); throw e; }
+    return ok({ statement_no: statementNumber(rep.R.period, rep.code), ...state, total: cents(rep.R.stmts[rep.code].total_cents) });
+  }));
+
   server.registerTool('get_activity', {
     title: 'Get change history',
     description: 'The audit log of changes made in your sandbox, newest first.',
     inputSchema: {},
     annotations: READ_ONLY,
   }, run(async () => {
-    const rows = await sql`SELECT ts, tool, args FROM um_audit WHERE sandbox = ${sb} ORDER BY id DESC LIMIT 50`;
+    const rows = await sql`SELECT ts, tool, args, outcome FROM um_audit WHERE sandbox = ${sb} ORDER BY id DESC LIMIT 100`;
     return ok({ changes: rows });
   }));
 
@@ -358,12 +391,15 @@ function buildServer(sb, readOnly = false) {
     const [a] = await sql`SELECT count(*)::int AS n FROM um_rates WHERE sandbox = ${sb}`;
     const [b] = await sql`SELECT count(*)::int AS n FROM um_bills WHERE sandbox = ${sb}`;
     const [c] = await sql`SELECT count(*)::int AS n FROM um_assign WHERE sandbox = ${sb}`;
+    await ensureStatementsTable();
+    const [d] = await sql`SELECT count(*)::int AS n FROM um_statements WHERE sandbox = ${sb}`;
+    await sql`DELETE FROM um_statements WHERE sandbox = ${sb}`;
     await sql`DELETE FROM um_rates WHERE sandbox = ${sb}`;
     await sql`DELETE FROM um_bills WHERE sandbox = ${sb}`;
     await sql`DELETE FROM um_assign WHERE sandbox = ${sb}`;
     await sql`DELETE FROM um_audit WHERE sandbox = ${sb}`;
     await sql`UPDATE um_sandboxes SET writes = 0, last_seen = now() WHERE id = ${sb}`;
-    return ok({ removed: { rate_versions: a.n, bills: b.n, assignments: c.n }, message: 'Sandbox reset to the shared demo data.' });
+    return ok({ removed: { rate_versions: a.n, bills: b.n, assignments: c.n, approvals_and_postings: d.n }, message: 'Sandbox reset to the shared demo data.' });
   }));
 
   return server;

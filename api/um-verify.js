@@ -127,6 +127,8 @@ export default async function handler(req, res) {
       topic: String(f.topic || '').slice(0, 80), detail: String(f.detail || '').slice(0, 600), evidence: String(f.evidence || '').slice(0, 300) })) : [];
     await sql`UPDATE um_verifications SET verdict = ${verdict}, summary = ${String(report.summary || '').slice(0, 600)},
       findings = ${JSON.stringify(findings)}, tool_calls = ${trace.length}, cost_cents = ${spent}, model = ${model} WHERE id = ${runId}`;
+    if (sb) await sql`INSERT INTO um_audit (sandbox, tool, args, outcome) VALUES (${sb}, 'ai_review', ${JSON.stringify({ period: p.label, department: dept, tool_calls: trace.length })},
+      ${`${verdict}, ${findings.filter((f) => f.severity !== 'ok').length} findings to review, $${(spent / 100).toFixed(2)}`})`.catch(() => {});
     return ok(res, 200, { period: p.label, department: dept, verdict, summary: report.summary || '', findings,
       tool_calls: trace.map(({ tool, input, error }) => ({ tool, input, error })), cost_usd: spent / 100, model, own_claude_prompt: prompt });
   } catch (e) {
