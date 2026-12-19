@@ -51,12 +51,12 @@ async function cleanup() {
   await sql`DELETE FROM um_audit WHERE sandbox = ANY(${ids})`;
 }
 
-function buildServer(sb) {
+function buildServer(sb, readOnly = false) {
   const where = sb ? 'your sandbox' : 'shared demo data';
   const server = new McpServer({ name: 'utilization-report', version: '0.3.0' }, {
     instructions: 'Department chargeback for a simulated office site, built from SNMP readings (power per outlet or circuit, traffic per switch port). '
       + `Data covers ${FIRST_DAY.slice(0, 7)} to ${LAST_DAY.slice(0, 7)}. Periods look like 2026-11 or 2026-Q3. `
-      + (sb ? 'This connection has a sandbox: change tools are available and affect only this sandbox.' : 'This connection is read-only.'),
+      + (sb && !readOnly ? 'This connection has a sandbox: change tools are available and affect only this sandbox.' : 'This connection is read-only.'),
   });
   const S = sb || null; // used in SQL; null means base data only
 
@@ -270,7 +270,7 @@ function buildServer(sb) {
     };
   }));
 
-  if (!sb) return server;
+  if (!sb || readOnly) return server;
 
   // ---------------- Change tools (sandbox connections only) ----------------
   server.registerTool('set_rate', {
@@ -384,9 +384,13 @@ export default async function handler(req, res) {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ jsonrpc: '2.0', error: { code: -32000, message: 'Use POST. This server is stateless and has no event stream.' }, id: null });
   }
-  const raw = String(req.headers['x-sandbox-id'] || '');
+  // The sandbox comes from the X-Sandbox-Id header (the web page) or, read-only, from ?sb=...&ro=1
+  // (used by the AI verifier, which reaches this server through the Claude API's MCP connector).
+  const q = req.query || {};
+  const raw = String(req.headers['x-sandbox-id'] || q.sb || '');
   const sb = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(raw) ? raw : null;
-  const server = buildServer(sb);
+  const readOnly = !req.headers['x-sandbox-id'];
+  const server = buildServer(sb, readOnly);
   const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
   res.on('close', () => { transport.close(); server.close(); });
   try {

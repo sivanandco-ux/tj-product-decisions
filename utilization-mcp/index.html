@@ -104,6 +104,10 @@
   ul.insights { margin: 0 0 14px; padding-left: 20px; } ul.insights li { margin-bottom: 4px; }
   tr.total td { font-weight: 700; background: #eceff4 !important; }
   .res { color: var(--good); font-weight: 700; } .res.fail { color: var(--bad); }
+  .sev { font-weight: 700; white-space: nowrap; } .sev.ok { color: var(--good); } .sev.warning { color: var(--warn); } .sev.problem { color: var(--bad); }
+  .verdict { display: inline-block; font-weight: 700; padding: 2px 10px; border-radius: 999px; }
+  .verdict.pass { background: var(--good-bg); color: var(--good); } .verdict.pass_with_warnings { background: var(--warn-bg); color: var(--warn); } .verdict.fail { background: var(--bad-bg); color: var(--bad); }
+  .act-name .via { font-weight: 600; color: #6b4bc4; }
   .act-detail pre { margin: 0; background: #f6f8fa; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 11.5px; line-height: 1.45; max-height: 220px; overflow: auto; white-space: pre-wrap; word-break: break-word; }
 </style>
 </head>
@@ -227,11 +231,21 @@
           <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
             <button class="btn" type="button" id="st-pdf">Create PDF</button>
             <button class="btn" type="button" id="st-checks">Run automatic checks</button>
+            <button class="btn" type="button" id="st-verify">Verify with AI</button>
             <span id="st-link" class="small" style="align-self:center"></span>
           </div>
           <div class="msg" id="st-msg" role="status"></div>
         </div>
         <div id="st-out"></div>
+        <div class="card" id="own-claude">
+          <div class="card-head"><h2>Verify with your own Claude</h2><span class="small muted">Read-only, shared demo data</span></div>
+          <p class="small muted">Anyone can connect Claude Code to this MCP server and run the same review at no cost to this site. Outside connections are read-only and see the shared demo data, not your sandbox changes.</p>
+          <p class="small" style="margin-bottom:4px"><b>1. Connect once</b> (in a terminal):</p>
+          <pre class="mono" style="white-space:pre-wrap;background:#f6f8fa;border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin:0 0 10px">claude mcp add --transport http utilization https://tj-product-decisions.vercel.app/api/mcp</pre>
+          <p class="small" style="margin-bottom:4px"><b>2. Ask Claude</b> (in a new Claude Code session):</p>
+          <pre class="mono" id="own-prompt" style="white-space:pre-wrap;background:#f6f8fa;border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin:0 0 8px"></pre>
+          <button class="btn small" type="button" id="copy-prompt">Copy prompt</button> <span class="small muted" id="copy-msg"></span>
+        </div>
       </section>
     </main>
 
@@ -302,9 +316,9 @@
   }
   function renderLog() {
     $('act-list').innerHTML = log.map((e, i) => {
-      const name = e.method === 'tools/call' ? e.params.name : e.method;
+      const name = (e.via ? `<span class="via">${esc(e.via)} → </span>` : '') + esc(e.method === 'tools/call' ? e.params.name : e.method);
       return `<li><button type="button" aria-expanded="false" data-i="${i}">
-        <span class="act-name">${esc(name)}<span class="st ${e.error ? 'err' : 'ok'}">${e.error ? 'error' : 'ok'}</span></span>
+        <span class="act-name">${name}<span class="st ${e.error ? 'err' : 'ok'}">${e.error ? 'error' : 'ok'}</span></span>
         <span class="act-meta">${e.at.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })} · ${e.ms} ms</span>
         <span class="act-sum">${esc(e.error ? e.error : summary(e))}</span></button></li>`;
     }).join('');
@@ -517,6 +531,51 @@
       $('st-link').innerHTML = `<a class="btn primary small" href="${esc(d.pdf)}" target="_blank" rel="noopener">Open ${esc(d.file)}</a>`;
     } catch (e) { msg.className = 'msg err'; msg.textContent = e.message; }
   });
+  // ---------- AI verifier ----------
+  const DEPT_NAME = { ENG: 'Engineering', FIN: 'Finance', SAL: 'Sales', PPL: 'People', OPS: 'Operations' };
+  const VERDICT = { pass: 'Pass', pass_with_warnings: 'Pass with warnings', fail: 'Fail' };
+  function ownPrompt() {
+    const dept = $('st-dept').value === 'ALL' ? 'ENG' : $('st-dept').value;
+    $('own-prompt').textContent = `Using the utilization MCP server, verify the ${DEPT_NAME[dept]} chargeback statement for ${$('st-period').value}. `
+      + 'Read it with preview_statement, recompute the metered lines from get_usage and get_rate_card, count active ports with get_assignments, '
+      + 'check each insight against the daily data, look for anything unfair in the assignments, and run run_checks. '
+      + 'Then give a verdict (pass, pass with warnings, or fail) with each finding and the numbers behind it.';
+  }
+  ['st-dept', 'st-period', 'st-kind'].forEach((id) => $(id).addEventListener('change', ownPrompt)); ownPrompt();
+  $('copy-prompt').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($('own-prompt').textContent); $('copy-msg').textContent = 'Copied.'; }
+    catch { $('copy-msg').textContent = 'Select the text above and copy it.'; }
+  });
+  $('st-verify').addEventListener('click', async () => {
+    const msg = $('st-msg'); msg.className = 'msg';
+    const dept = $('st-dept').value, period = $('st-period').value;
+    if (dept === 'ALL') { msg.className = 'msg err'; msg.textContent = 'Choose one department to verify.'; return; }
+    msg.textContent = 'Claude is reviewing the statement through the MCP server. This usually takes 30 to 90 seconds…';
+    $('st-verify').disabled = true;
+    const t0 = performance.now();
+    try {
+      const r = await fetch('/api/um-verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ period, department: dept, sb: SB }) });
+      const d = await r.json();
+      (d.tool_calls || []).forEach((t) => record({ method: 'tools/call', via: 'Claude', params: { name: t.tool, arguments: t.input || {} },
+        body: { called_by: 'Claude, through the Claude API MCP connector (read-only, your sandbox)', tool: t.tool, arguments: t.input }, json: null, error: t.error ? 'Tool error' : null, ms: 0 }));
+      record({ method: 'AI review', params: null, body: { POST: '/api/um-verify', period, department: dept }, json: { result: d }, error: r.ok ? null : d.error, ms: Math.round(performance.now() - t0) });
+      if (!r.ok) {
+        msg.className = 'msg err'; msg.textContent = d.error || 'The AI review failed.';
+        if (d.own_claude_prompt) $('own-claude').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+      msg.textContent = '';
+      $('st-out').insertAdjacentHTML('afterbegin', `<div class="card"><div class="card-head"><h2>AI review · ${esc(DEPT_NAME[d.department])} · ${esc(d.period)}</h2>
+        <span class="verdict ${esc(d.verdict)}">${esc(VERDICT[d.verdict])}</span></div>
+        <p>${esc(d.summary)}</p>
+        <div class="tbl-wrap"><table><thead><tr><th>Finding</th><th>Topic</th><th>Detail</th><th>Evidence</th></tr></thead><tbody>
+        ${d.findings.map((f) => `<tr><td class="sev ${esc(f.severity)}">${esc(f.severity === 'ok' ? 'OK' : f.severity[0].toUpperCase() + f.severity.slice(1))}</td><td>${esc(f.topic)}</td><td class="small">${esc(f.detail)}</td><td class="small muted">${esc(f.evidence)}</td></tr>`).join('')}
+        </tbody></table></div>
+        <p class="small muted" style="margin-top:8px">Claude made ${d.tool_calls.length} MCP tool calls (shown in the activity panel) using ${esc(d.model)}. This review cost about ${money(d.cost_usd)}. The AI's findings are advice; a person decides.</p></div>`);
+    } catch (e) { msg.className = 'msg err'; msg.textContent = e.message; }
+    finally { $('st-verify').disabled = false; }
+  });
+
   $('st-checks').addEventListener('click', async () => {
     const msg = $('st-msg'); msg.className = 'msg'; msg.textContent = 'Recomputing from raw data…';
     try {
