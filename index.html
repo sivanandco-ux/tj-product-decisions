@@ -236,7 +236,7 @@ try { var v = new URLSearchParams(location.search).get('view');
     <article class="card" aria-labelledby="p-um">
       <div class="card-top"><span class="badge wip">Prototype · in progress</span><span class="when">December 2026</span></div>
       <h2 id="p-um">Intelligent Utilization Report using MCP</h2>
-      <p class="decision">Charge each department for the power and network it uses, measured by SNMP, with statements an AI agent double-checks.</p>
+      <p class="decision">Built an MCP server that charges each department for the power and network it uses, measured by SNMP, with statements an AI agent double-checks.</p>
       <dl>
         <dt>Problem</dt><dd>
           <ul class="dd-list">
@@ -246,7 +246,7 @@ try { var v = new URLSearchParams(location.search).get('view');
         </dd>
         <dt>Solution</dt><dd>
           <ul class="dd-list">
-            <li>An MCP server that turns SNMP readings, a versioned rate card and monthly bills into monthly and quarterly chargeback PDFs</li>
+            <li><b>Built a working MCP server</b> (18 tools, live on Vercel) that turns SNMP readings, a versioned rate card and monthly bills into monthly and quarterly chargeback PDFs</li>
             <li>The page itself is an MCP client: every button is a live tool call, shown in an activity panel</li>
             <li>Automatic checks recompute every total, and Claude reviews each statement through the same server, read-only</li>
           </ul>
@@ -270,6 +270,7 @@ try { var v = new URLSearchParams(location.search).get('view');
       <div class="links">
         <a class="btn primary" href="/utilization-mcp/">Take the tour</a>
         <a class="btn f-blue" href="/api/um-pdf?period=2026-11&amp;department=ENG">Sample statement (PDF)</a>
+        <a class="btn f-purple" href="/api/mcp">The MCP server</a>
       </div>
       <p class="note">Portfolio concept. The site, departments and readings are invented.</p>
     </article>

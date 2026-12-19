@@ -27,6 +27,7 @@
   .back { font-size: 13px; text-decoration: none; }
   h1 { font-size: clamp(22px, 4vw, 30px); margin: 12px 0 0; letter-spacing: -0.02em; }
   .sub { color: var(--muted); margin: 6px 0 0; max-width: 780px; }
+  .built { margin: 10px 0 0; max-width: 780px; background: var(--accent-soft); border-left: 4px solid var(--accent); border-radius: 6px; padding: 8px 12px; }
   h2 { font-size: 18px; margin: 0 0 4px; letter-spacing: -0.01em; }
   p { margin: 0 0 10px; }
   .muted { color: var(--muted); }
@@ -149,7 +150,8 @@
   <header>
     <a class="back" href="/">← All prototypes</a>
     <h1>Intelligent Utilization Report using MCP</h1>
-    <p class="sub">Charge departments for the power and network they use, measured by SNMP. This page is an <b>MCP client</b>: every action below is a call to a live MCP server, shown in the activity panel. <span class="tag sim">Simulated data</span></p>
+    <p class="built"><b>Built: a working MCP server</b> with 18 tools that turns SNMP readings into department chargeback statements. Live at <span class="mono">tj-product-decisions.vercel.app/api/mcp</span>; any MCP client, including Claude Code, can connect.</p>
+    <p class="sub">This page is an <b>MCP client</b> of that server: every action below is a live tool call, shown in the activity panel. <span class="tag sim">Simulated data</span></p>
     <div class="bar">
       <span id="conn"><span class="dot"></span>Connecting to the MCP server…</span>
       <span>Your sandbox: <span class="mono" id="sbid"></span> <span class="muted">(your changes stay here; nobody else sees them)</span></span>

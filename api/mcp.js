@@ -412,8 +412,13 @@ export default async function handler(req, res) {
     return res.status(200).send(JSON.stringify({
       name: 'Intelligent Utilization Report (MCP server)',
       transport: 'Streamable HTTP, stateless. POST JSON-RPC to this URL.',
-      access: 'Read-only. Simulated demo data.',
+      built_for: 'Department chargeback from SNMP usage: rates, bills, statements, PDFs and automatic checks.',
+      access: 'Read-only for outside clients. The web page adds change tools inside a per-visitor sandbox. Simulated demo data.',
       connect: 'claude mcp add --transport http utilization https://tj-product-decisions.vercel.app/api/mcp',
+      try_it: 'https://tj-product-decisions.vercel.app/utilization-mcp/',
+      read_tools: Object.entries(buildServer(null)._registeredTools).map(([name, t]) => ({ name, description: t.description })),
+      change_tools_in_sandbox: Object.keys(buildServer('00000000-0000-4000-8000-000000000000')._registeredTools)
+        .filter((n) => !buildServer(null)._registeredTools[n]),
     }, null, 2));
   }
   if (req.method !== 'POST') {
