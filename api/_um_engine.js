@@ -261,9 +261,10 @@ export async function insightsFor(sb, R, code, prevR) {
     }
     flagged.sort((a, b) => b.days.length - a.days.length);
     for (const g of flagged.slice(0, 2)) {
-      const peak = Math.max(...g.days.map((d) => d[g.f]));
+      const xs = g.days.map((d) => d[g.f] / g.normal), lo = Math.min(...xs).toFixed(1), hi = Math.max(...xs).toFixed(1);
+      const unit = g.f === 'kwh' ? 'kWh' : 'GB';
       out.push({ type: 'unusual', priority: 1,
-        text: `${g.it.label} used about ${(peak / g.normal).toFixed(1)}× its normal level on ${g.days.length} day${g.days.length > 1 ? 's' : ''} (${g.days.slice(0, 5).map((d) => dayFmt(d.day)).join(', ')}${g.days.length > 5 ? ', …' : ''}).`,
+        text: `${g.it.label} used ${lo === hi ? `${hi}×` : `${lo}× to ${hi}×`} its normal ${Math.round(g.normal * 10) / 10} ${unit} a day on ${g.days.length} day${g.days.length > 1 ? 's' : ''} (${g.days.slice(0, 5).map((d) => dayFmt(d.day)).join(', ')}${g.days.length > 5 ? ', …' : ''}). Normal is the median weekday of the 28 days before the period.`,
         evidence: { item: g.it.id, normal_weekday: Math.round(g.normal * 10) / 10, unit: g.f === 'kwh' ? 'kWh/day' : 'GB/day', days: g.days.map((d) => ({ day: d.day, value: d[g.f] })) } });
     }
   }
