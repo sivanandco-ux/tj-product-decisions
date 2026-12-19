@@ -136,7 +136,7 @@ export async function renderStatement({ R, code, insights, checks, prevR, daily,
   const ts = (x) => new Date(x).toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
   const stColor = { Draft: C.warn, Approved: C.accent, Posted: C.good }[state.status] || C.warn;
   const foot = state.status === 'Posted'
-    ? `Posted ${ts(state.posted_at)} by ${state.posted_by}; approved ${ts(state.approved_at)} by ${state.approved_by}. SHA-256 fingerprint ${state.fingerprint}`
+    ? `Posted ${ts(state.posted_at)}. SHA-256 fingerprint ${state.fingerprint.slice(0, 12)}…${state.fingerprint.slice(-6)} (full value in the posting record).`
     : state.status === 'Approved' ? `Approved ${ts(state.approved_at)} by ${state.approved_by}. A fingerprint is added when the statement is posted.`
     : 'Draft: a fingerprint is added when the statement is posted.';
   const st = R.stmts[code];

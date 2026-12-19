@@ -108,6 +108,39 @@
   .verdict { display: inline-block; font-weight: 700; padding: 2px 10px; border-radius: 999px; }
   .verdict.pass { background: var(--good-bg); color: var(--good); } .verdict.pass_with_warnings { background: var(--warn-bg); color: var(--warn); } .verdict.fail { background: var(--bad-bg); color: var(--bad); }
   .act-name .via { font-weight: 600; color: #6b4bc4; }
+  .modes { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; padding: 3px; background: var(--surface); margin: 0 0 14px; }
+  .modes button { border: 0; background: none; padding: 6px 14px; border-radius: 999px; font: inherit; font-size: 14px; color: var(--muted); cursor: pointer; }
+  .modes button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  ol.steps { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; padding: 0; }
+  ol.steps button { border: 1px solid var(--border); background: var(--surface); border-radius: 999px; padding: 4px 11px; font: inherit; font-size: 13px; color: var(--muted); cursor: pointer; }
+  ol.steps button.done { border-color: var(--good); color: var(--good); }
+  ol.steps button[aria-current="step"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .tour-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 22px; align-items: start; }
+  @media (max-width: 860px) { .tour-grid { grid-template-columns: 1fr; } }
+  .t-step h2 { margin: 0 0 6px; font-size: 19px; }
+  .t-step p { margin: 0 0 10px; line-height: 1.55; }
+  .t-out { margin-top: 12px; }
+  .t-nav { display: flex; gap: 8px; margin-top: 16px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 4px 0 10px; }
+  .chip { font-family: ui-monospace, Menlo, monospace; font-size: 12px; background: var(--stripe); border-radius: 6px; padding: 2px 7px; }
+  .chip.chg { background: var(--warn-bg); }
+  .sidebyside { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 640px) { .sidebyside { grid-template-columns: 1fr; } }
+  .sidebyside pre { margin: 0; font-size: 11.5px; background: #f6f8fa; border: 1px solid var(--border); border-radius: 8px; padding: 8px; max-height: 220px; overflow: auto; }
+  figure.diagram { margin: 0; }
+  .dg { width: 100%; height: auto; display: block; }
+  .dg rect { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; transition: fill .3s, stroke .3s; }
+  .dg line { stroke: var(--border); stroke-width: 2; transition: stroke .3s; }
+  .dg text { font-size: 12px; fill: var(--subtle); text-anchor: middle; font-family: inherit; }
+  .dg text.t1 { font-weight: 600; fill: var(--muted); }
+  .dg g.on rect { fill: var(--accent-soft); stroke: var(--accent); }
+  .dg g.on text.t1 { fill: var(--accent); }
+  .dg line.on { stroke: var(--accent); }
+  .dg g.busy rect { stroke-dasharray: 5 3; }
+  figcaption#d-label { font-size: 13px; color: var(--muted); min-height: 38px; margin-top: 6px; text-align: center; }
+  @media (prefers-reduced-motion: reduce) { .dg rect, .dg line { transition: none; } }
+  .stag { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 9px; border-radius: 999px; }
+  .stag.Draft { background: var(--warn-bg); color: var(--warn); } .stag.Approved { background: var(--accent-soft); color: var(--accent); } .stag.Posted { background: var(--good-bg); color: var(--good); }
   .act-detail pre { margin: 0; background: #f6f8fa; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 11.5px; line-height: 1.45; max-height: 220px; overflow: auto; white-space: pre-wrap; word-break: break-word; }
 </style>
 </head>
@@ -120,17 +153,49 @@
     <div class="bar">
       <span id="conn"><span class="dot"></span>Connecting to the MCP server…</span>
       <span>Your sandbox: <span class="mono" id="sbid"></span> <span class="muted">(your changes stay here; nobody else sees them)</span></span>
+      <label class="small">Acting as <select id="role"><option value="finance_approver">Finance approver</option><option value="department_viewer">Department viewer</option></select> <span class="muted">(simulated role)</span></label>
       <button class="btn small" id="reset" type="button">Reset sandbox</button>
     </div>
   </header>
 
   <div class="layout">
     <main>
+      <div class="modes" role="group" aria-label="How to use this page">
+        <button type="button" id="m-tour" aria-pressed="true">Guided tour</button>
+        <button type="button" id="m-free" aria-pressed="false">Use it freely</button>
+      </div>
+
+      <section id="tour" aria-label="Guided tour">
+        <div class="card">
+          <ol class="steps" id="t-steps"></ol>
+          <div class="tour-grid">
+            <div id="t-body" class="t-step" aria-live="polite"></div>
+            <figure class="diagram" aria-label="How the pieces connect">
+              <svg class="dg" viewBox="0 0 400 240" role="img" aria-labelledby="d-title">
+                <title id="d-title">Your browser and Claude talk to the MCP server; only the server reads the database and makes the PDF.</title>
+                <line id="e-cs" x1="200" y1="42" x2="200" y2="98"/>
+                <line id="e-bs" x1="100" y1="120" x2="152" y2="120"/>
+                <line id="e-sd" x1="248" y1="120" x2="300" y2="120"/>
+                <line id="e-sp" x1="200" y1="142" x2="200" y2="198"/>
+                <g id="n-c"><rect x="146" y="6" width="108" height="36" rx="8"/><text class="t1" x="200" y="22">Claude</text><text x="200" y="36">AI reviewer</text></g>
+                <g id="n-b"><rect x="4" y="98" width="96" height="44" rx="8"/><text class="t1" x="52" y="117">Your browser</text><text x="52" y="132">MCP client</text></g>
+                <g id="n-s"><rect x="152" y="98" width="96" height="44" rx="8"/><text class="t1" x="200" y="117">MCP server</text><text x="200" y="132">on Vercel</text></g>
+                <g id="n-d"><rect x="300" y="98" width="96" height="44" rx="8"/><text class="t1" x="348" y="117">Database</text><text x="348" y="132" id="d-db-sub">simulated site</text></g>
+                <g id="n-p"><rect x="152" y="198" width="96" height="36" rx="8"/><text class="t1" x="200" y="220">PDF report</text></g>
+              </svg>
+              <figcaption id="d-label">Each step lights up the path it uses.</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <div id="free" hidden>
       <nav class="tabs" role="tablist">
         <button role="tab" aria-selected="true" data-tab="rates">Rate card</button>
         <button role="tab" aria-selected="false" data-tab="bills">Bills to allocate</button>
         <button role="tab" aria-selected="false" data-tab="assign">Assignments</button>
         <button role="tab" aria-selected="false" data-tab="stmt">Statements</button>
+        <button role="tab" aria-selected="false" data-tab="audit">Audit log</button>
       </nav>
 
       <!-- Rate card -->
@@ -232,6 +297,8 @@
             <button class="btn" type="button" id="st-pdf">Create PDF</button>
             <button class="btn" type="button" id="st-checks">Run automatic checks</button>
             <button class="btn" type="button" id="st-verify">Verify with AI</button>
+            <button class="btn" type="button" id="st-approve">Approve</button>
+            <button class="btn" type="button" id="st-post">Post</button>
             <span id="st-link" class="small" style="align-self:center"></span>
           </div>
           <div class="msg" id="st-msg" role="status"></div>
@@ -247,6 +314,16 @@
           <button class="btn small" type="button" id="copy-prompt">Copy prompt</button> <span class="small muted" id="copy-msg"></span>
         </div>
       </section>
+
+      <!-- Audit log -->
+      <section class="panel" id="p-audit">
+        <div class="card">
+          <div class="card-head"><h2>Audit log</h2><span class="small muted">Tool: <span class="mono">get_activity</span> · <button class="btn small" type="button" id="audit-refresh">Refresh</button></span></div>
+          <p class="small muted">Every change, approval, posting and AI review in your sandbox, newest first, including attempts that were refused.</p>
+          <div class="tbl-wrap"><table><thead><tr><th>Time</th><th>Action</th><th>Details</th><th>Outcome</th></tr></thead><tbody id="audit-body"></tbody></table></div>
+        </div>
+      </section>
+      </div>
     </main>
 
     <aside class="activity" aria-label="MCP activity">
@@ -338,12 +415,25 @@
       <h3>Received (response)</h3><pre>${esc(out)}</pre></div>`);
   });
 
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const when = (x) => new Date(x).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const role = () => $('role').value;
+  $('role').value = localStorage.getItem('um-role') || 'finance_approver';
+  $('role').addEventListener('change', () => localStorage.setItem('um-role', role()));
+  function approvalLine(d) {
+    const a = d.approval; if (!a) return '';
+    if (a.status === 'Posted') return `<p class="small">Posted ${esc(when(a.posted_at))} by ${esc(a.posted_by)}. Approved ${esc(when(a.approved_at))}. Fingerprint <span class="mono">${esc(a.fingerprint.slice(0, 16))}…</span> This copy is frozen; later changes do not alter it.</p>`;
+    if (a.status === 'Approved') return `<p class="small">Approved ${esc(when(a.approved_at))} by ${esc(a.approved_by)}. Post it to lock it and add a fingerprint.</p>`;
+    return a.note ? `<p class="small" style="color:var(--warn)">${esc(a.note)}</p>` : '';
+  }
+
   // ---------- Tabs ----------
   const loaded = {};
   document.querySelectorAll('nav.tabs button').forEach((b) => b.addEventListener('click', () => show(b.dataset.tab)));
   function show(tab) {
     document.querySelectorAll('nav.tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
     document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('on', p.id === 'p-' + tab));
+    if (tab === 'audit') return loadAudit();
     if (!loaded[tab]) { loaded[tab] = true; ({ rates: loadRates, bills: loadBills, assign: loadAssign, stmt: loadStmt })[tab](); }
   }
 
@@ -508,7 +598,8 @@
       } else {
         const d = await tool('preview_statement', { period, department: dept });
         $('st-out').innerHTML = `<div class="card"><div class="card-head"><h2>${esc(d.department.name)} · ${esc(d.period)}</h2>
-          <span class="small muted">${esc(d.statement_no)} · ${esc(d.department.cost_center)} · <span class="tag sim">${esc(d.status)}</span></span></div>
+          <span class="small muted">${esc(d.statement_no)} · ${esc(d.department.cost_center)} · <span class="stag ${esc(d.status)}">${esc(d.status)}</span></span></div>
+          ${approvalLine(d)}
           <div class="tiles"><div class="tile"><span>Total charge</span><b>${dollars(d.total)}</b></div>
           <div class="tile"><span>Previous period</span><b>${d.previous ? dollars(d.previous.total) : '—'}</b></div>
           <div class="tile"><span>Automatic checks</span><b class="${d.checks.all_passed ? 'good' : 'bad'}">${d.checks.passed} of ${d.checks.total} passed</b></div></div>
@@ -546,19 +637,23 @@
     try { await navigator.clipboard.writeText($('own-prompt').textContent); $('copy-msg').textContent = 'Copied.'; }
     catch { $('copy-msg').textContent = 'Select the text above and copy it.'; }
   });
+  async function aiVerify(period, dept) {
+    const t0 = performance.now();
+    const r = await fetch('/api/um-verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ period, department: dept, sb: SB }) });
+    const d = await r.json();
+    (d.tool_calls || []).forEach((t) => record({ method: 'tools/call', via: 'Claude', params: { name: t.tool, arguments: t.input || {} },
+      body: { called_by: 'Claude, through the Claude API MCP connector (read-only, your sandbox)', tool: t.tool, arguments: t.input }, json: null, error: t.error ? 'Tool error' : null, ms: 0 }));
+    record({ method: 'AI review', params: null, body: { POST: '/api/um-verify', period, department: dept }, json: { result: d }, error: r.ok ? null : d.error, ms: Math.round(performance.now() - t0) });
+    return { r, d };
+  }
   $('st-verify').addEventListener('click', async () => {
     const msg = $('st-msg'); msg.className = 'msg';
     const dept = $('st-dept').value, period = $('st-period').value;
     if (dept === 'ALL') { msg.className = 'msg err'; msg.textContent = 'Choose one department to verify.'; return; }
     msg.textContent = 'Claude is reviewing the statement through the MCP server. This usually takes 30 to 90 seconds…';
     $('st-verify').disabled = true;
-    const t0 = performance.now();
     try {
-      const r = await fetch('/api/um-verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ period, department: dept, sb: SB }) });
-      const d = await r.json();
-      (d.tool_calls || []).forEach((t) => record({ method: 'tools/call', via: 'Claude', params: { name: t.tool, arguments: t.input || {} },
-        body: { called_by: 'Claude, through the Claude API MCP connector (read-only, your sandbox)', tool: t.tool, arguments: t.input }, json: null, error: t.error ? 'Tool error' : null, ms: 0 }));
-      record({ method: 'AI review', params: null, body: { POST: '/api/um-verify', period, department: dept }, json: { result: d }, error: r.ok ? null : d.error, ms: Math.round(performance.now() - t0) });
+      const { r, d } = await aiVerify(period, dept);
       if (!r.ok) {
         msg.className = 'msg err'; msg.textContent = d.error || 'The AI review failed.';
         if (d.own_claude_prompt) $('own-claude').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -576,6 +671,38 @@
     finally { $('st-verify').disabled = false; }
   });
 
+  // ---------- Approve and post ----------
+  for (const [btn, name, verb] of [['st-approve', 'approve_statement', 'Approved'], ['st-post', 'post_statement', 'Posted']]) {
+    $(btn).addEventListener('click', async () => {
+      const msg = $('st-msg'), dept = $('st-dept').value;
+      if (dept === 'ALL') { msg.className = 'msg err'; msg.textContent = 'Choose one department. The finance summary is not approved on its own.'; return; }
+      msg.className = 'msg'; msg.textContent = '…';
+      try {
+        const d = await tool(name, { period: $('st-period').value, department: dept, acting_as: role() });
+        await loadStmt();
+        msg.className = 'msg ok';
+        msg.textContent = `${verb} ${d.statement_no} (${money(d.total)}).` + (d.fingerprint ? ` Fingerprint ${d.fingerprint.slice(0, 16)}…` : '');
+      } catch (e) { msg.className = 'msg err'; msg.textContent = e.message; }
+    });
+  }
+
+  // ---------- Audit log ----------
+  const ACTION = { set_rate: 'Changed a rate', set_bill: 'Entered a bill', assign_item: 'Changed an assignment', approve_statement: 'Approve statement',
+    post_statement: 'Post statement', ai_review: 'AI review' };
+  async function loadAudit() {
+    try {
+      const d = await tool('get_activity');
+      $('audit-body').innerHTML = d.changes.length ? d.changes.map((c) => {
+        const a = typeof c.args === 'string' ? JSON.parse(c.args) : c.args || {};
+        const det = Object.entries(a).filter(([k]) => k !== 'tool_calls').map(([k, v]) => `${k.replace(/_/g, ' ')}: ${v === null ? 'none' : v}`).join(', ');
+        const refusedOut = /^refused/.test(c.outcome || '');
+        return `<tr><td class="small">${esc(when(c.ts))}</td><td>${esc(ACTION[c.tool] || c.tool)}</td><td class="small">${esc(det)}</td>
+          <td class="small ${refusedOut ? 'res fail' : ''}">${esc(c.outcome || 'ok')}</td></tr>`;
+      }).join('') : '<tr><td colspan="4" class="muted">No changes yet in this sandbox.</td></tr>';
+    } catch (e) { $('audit-body').innerHTML = `<tr><td colspan="4" class="res fail">${esc(e.message)}</td></tr>`; }
+  }
+  $('audit-refresh').addEventListener('click', loadAudit);
+
   $('st-checks').addEventListener('click', async () => {
     const msg = $('st-msg'); msg.className = 'msg'; msg.textContent = 'Recomputing from raw data…';
     try {
@@ -588,6 +715,141 @@
     } catch (e) { msg.className = 'msg err'; msg.textContent = e.message; }
   });
 
+  // ---------- Guided tour and live diagram ----------
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function dClear() { document.querySelectorAll('.dg g, .dg line').forEach((e) => e.classList.remove('on', 'busy')); $('d-db-sub').textContent = 'simulated site'; }
+  async function dPlay(seq) {
+    for (const s of seq) {
+      (s.nodes || []).forEach((n) => $('n-' + n).classList.add('on'));
+      (s.edges || []).forEach((e) => $('e-' + e).classList.add('on'));
+      (s.busy || []).forEach((n) => $('n-' + n).classList.add('busy'));
+      (s.idle || []).forEach((n) => $('n-' + n).classList.remove('busy'));
+      if (s.label) $('d-label').textContent = s.label;
+      if (!reduced) await wait(600);
+    }
+  }
+  const OUT = (html) => `<div class="t-out">${html}</div>`;
+  const STEPS = [
+    { title: '1. The data',
+      text: 'SNMP polls every power circuit (energy in kWh) and every switch port (traffic in GB) each hour, and daily totals are stored. This simulated office has 9 devices and 12 months of readings. Lobby and kitchen belong to Operations; each conference room belongs to one department.',
+      run: 'Read November usage',
+      async go() {
+        await dPlay([{ nodes: ['b'], label: 'Your browser asks for November usage' }, { edges: ['bs'], nodes: ['s'], label: 'tools/call get_usage' }, { edges: ['sd'], nodes: ['d'], label: 'The server reads daily readings from the database' }]);
+        const d = await tool('get_usage', { period: '2026-11' });
+        const kw = d.by_item.filter((i) => i.kwh != null).sort((a, b) => b.kwh - a.kwh).slice(0, 3);
+        const gb = d.by_item.filter((i) => i.gb != null).sort((a, b) => b.gb - a.gb).slice(0, 3);
+        await dPlay([{ label: `${d.by_item.length} items returned to your browser` }]);
+        return OUT(`<p><b>November 2026:</b> ${d.totals.kwh.toLocaleString()} kWh and ${d.totals.gb.toLocaleString()} GB from ${d.by_item.length} circuits and ports.</p>
+          <div class="tbl-wrap"><table><thead><tr><th>Busiest items</th><th>Room</th><th class="num">November</th></tr></thead><tbody>
+          ${[...kw.map((i) => [i, `${i.kwh.toLocaleString()} kWh`]), ...gb.map((i) => [i, `${i.gb.toLocaleString()} GB`])].map(([i, v]) => `<tr><td>${esc(i.label)}</td><td>${esc(i.room || 'Not assigned')}</td><td class="num">${v}</td></tr>`).join('')}
+          </tbody></table></div>`);
+      } },
+    { title: '2. Connecting over MCP',
+      text: 'Before using a server, an MCP client asks what it can do. The answer is a menu of tools, each with a name, a description written for an AI to read, and the inputs it takes. Your browser gets read tools and change tools; anyone else\'s Claude gets only the read tools.',
+      run: 'Ask for the tool list',
+      async go() {
+        await dPlay([{ nodes: ['b'], label: 'Your browser sends tools/list' }, { edges: ['bs'], nodes: ['s'], label: 'No database needed: the server describes itself' }]);
+        const list = await rpc('tools/list');
+        const reads = list.tools.filter((t) => t.annotations?.readOnlyHint), changes = list.tools.filter((t) => !t.annotations?.readOnlyHint);
+        await dPlay([{ label: `${list.tools.length} tools offered to your browser` }]);
+        return OUT(`<p><b>${reads.length} read tools</b> (anyone can use these):</p><div class="chips">${reads.map((t) => `<span class="chip" title="${esc(t.description)}">${esc(t.name)}</span>`).join('')}</div>
+          <p><b>${changes.length} change tools</b> (only with your sandbox):</p><div class="chips">${changes.map((t) => `<span class="chip chg" title="${esc(t.description)}">${esc(t.name)}</span>`).join('')}</div>
+          <p class="small muted">Hover a tool to read the description an AI sees.</p>`);
+      } },
+    { title: '3. Calling a tool',
+      text: 'A tool call is a small JSON message: the tool\'s name and its inputs. The server runs it and answers with JSON. This is the same message whether it comes from this page, Claude Code or any other MCP client.',
+      run: 'Call get_rate_card',
+      async go() {
+        await dPlay([{ nodes: ['b'], label: 'tools/call get_rate_card' }, { edges: ['bs'], nodes: ['s'], label: 'The server checks the inputs' }, { edges: ['sd'], nodes: ['d'], label: 'It reads the rates in effect today' }]);
+        const d = await tool('get_rate_card');
+        await dPlay([{ label: `${d.rates.length} rates returned` }]);
+        const sent = { jsonrpc: '2.0', method: 'tools/call', params: { name: 'get_rate_card', arguments: {} } };
+        const got = d.rates.slice(0, 3).map((r) => ({ charge: r.charge, rate: r.rate, unit: r.unit, version: r.version, gl_account: r.gl_account }));
+        return OUT(`<div class="sidebyside"><div><p class="small"><b>Sent</b></p><pre>${esc(JSON.stringify(sent, null, 2))}</pre></div>
+          <div><p class="small"><b>Received</b> (first 3 of ${d.rates.length})</p><pre>${esc(JSON.stringify(got, null, 2))}</pre></div></div>
+          <p class="small muted">Every call also appears in the activity panel, where you can open the full request and response.</p>`);
+      } },
+    { title: '4. Changing data safely',
+      text: 'Changes go to your own sandbox, layered over the shared data, so nobody else sees them. A rate is never edited in place: a new version is added with an effective date, and old statements keep the rate they used.',
+      run: 'Set power to $0.21 from Nov 1',
+      async go() {
+        $('d-db-sub').textContent = 'your sandbox';
+        await dPlay([{ nodes: ['b'], label: 'tools/call set_rate (power, $0.21, from 2026-11-01)' }, { edges: ['bs'], nodes: ['s'], label: 'The server checks the rate and the date' }, { edges: ['sd'], nodes: ['d'], label: 'A new version is saved in your sandbox' }]);
+        const s = await tool('set_rate', { charge: 'power', rate: 0.21, effective: '2026-11-01' });
+        const h = await tool('get_rate_history', { charge: 'power' });
+        await dPlay([{ label: `Power version ${s.saved.version} saved; earlier versions kept` }]);
+        return OUT(`<p>${esc(s.message)}</p><div class="tbl-wrap"><table><thead><tr><th>Version</th><th class="num">Rate</th><th>Effective</th><th>Where</th></tr></thead><tbody>
+          ${h.versions.map((v) => `<tr><td>v${v.version}</td><td class="num">${money(v.rate, 3)}/kWh</td><td>${esc(v.effective)}</td><td>${esc(v.source)}</td></tr>`).join('')}</tbody></table></div>`);
+      } },
+    { title: '5. Turning usage into charges',
+      text: 'The cost engine runs inside the server, in code, not in an AI. Measured usage times the rate gives each department\'s own charges. Shared costs (server room, maintenance, insurance, depreciation) are split by usage share, and gas by floor area. Amounts are worked out in whole cents so everything adds up exactly.',
+      run: 'Preview Engineering, Nov 2026',
+      async go() {
+        await dPlay([{ nodes: ['b'], label: 'tools/call preview_statement (ENG, 2026-11)' }, { edges: ['bs'], nodes: ['s'], label: 'The server reads usage, rates and bills' }, { edges: ['sd'], nodes: ['d'], busy: ['s'], label: 'Calculating charges and checking the totals' }]);
+        const d = await tool('preview_statement', { period: '2026-11', department: 'ENG' });
+        await dPlay([{ idle: ['s'], label: `${d.lines.length} charge lines, total ${money(d.total)}` }]);
+        const pw = d.lines.find((l) => l.charge === 'Power'), sh = d.lines.find((l) => l.method === 'allocated');
+        return OUT(`<div class="tbl-wrap"><table><tbody>
+          ${pw ? `<tr><td>Power</td><td class="num">${pw.quantity.toLocaleString()} kWh × ${pw.rate == null ? 'rate' : money(pw.rate, 3)}</td><td class="num"><b>${money(pw.amount)}</b></td></tr>` : ''}
+          ${sh ? `<tr><td>${esc(sh.charge)}</td><td class="num">${sh.quantity}% share of ${money(sh.pool)}</td><td class="num"><b>${money(sh.amount)}</b></td></tr>` : ''}
+          <tr class="total"><td>Total (${d.lines.length} lines)</td><td></td><td class="num">${money(d.total)}</td></tr></tbody></table></div>
+          <p class="small">Automatic checks: <b class="${d.checks.all_passed ? 'res' : 'res fail'}">${d.checks.passed} of ${d.checks.total} passed</b>. They recompute the totals separately from the raw readings.${pw && pw.rate === 0.21 ? ' Power uses the $0.21 rate you set in step 4.' : ''}</p>`);
+      } },
+    { title: '6. The report',
+      text: 'The server builds the PDF and returns a link to it, a kind of answer any MCP client understands. The statement explains what stands out, shows each charge, how it was worked out, the checks, and an appendix with the readings and bills behind every line.',
+      run: 'Create the PDF',
+      async go() {
+        await dPlay([{ nodes: ['b'], label: 'tools/call build_statement_pdf' }, { edges: ['bs'], nodes: ['s'], label: 'The server assembles the statement' }, { edges: ['sp'], nodes: ['p'], label: 'The PDF is drawn on request' }]);
+        const d = await tool('build_statement_pdf', { period: '2026-11', department: 'ENG' });
+        await dPlay([{ label: 'A link to the PDF is returned' }]);
+        return OUT(`<p><a class="btn primary" href="${esc(d.pdf)}" target="_blank" rel="noopener">Open ${esc(d.file)}</a></p>
+          <p class="small muted">It starts as a Draft. In free use, a Finance approver can approve it once the checks pass, then post it: posting freezes a copy and adds a SHA-256 fingerprint.</p>`);
+      } },
+    { title: '7. Verify the report',
+      text: 'An AI agent reviews the statement like an auditor. Claude connects to the same MCP server through the Claude API, with read-only access to your sandbox, recomputes the numbers and checks each insight against the data. Its findings are advice; a person decides.',
+      run: 'Run the AI review (about 30 s)',
+      async go() {
+        dClear(); $('d-db-sub').textContent = 'your sandbox';
+        await dPlay([{ nodes: ['c'], busy: ['c'], label: 'Claude starts the review' }, { edges: ['cs'], nodes: ['s'], label: 'It calls read tools on the MCP server' }, { edges: ['sd'], nodes: ['d'], label: 'Reading usage, rates and assignments…' }]);
+        const { r, d } = await aiVerify('2026-11', 'ENG');
+        await dPlay([{ idle: ['c'], label: r.ok ? `Claude made ${d.tool_calls.length} tool calls: ${VERDICT[d.verdict]}` : 'The AI review did not run' }]);
+        if (!r.ok) return OUT(`<p class="res fail">${esc(d.error)}</p><p>You can run the same review with your own Claude Code: see “Verify with your own Claude” under Statements in free use.</p>`);
+        const issues = d.findings.filter((f) => f.severity !== 'ok');
+        return OUT(`<p><span class="verdict ${esc(d.verdict)}">${esc(VERDICT[d.verdict])}</span> ${esc(d.summary)}</p>
+          ${issues.length ? `<ul class="insights">${issues.map((f) => `<li><b>${esc(f.topic)}:</b> ${esc(f.detail)}</li>`).join('')}</ul>` : ''}
+          <p class="small muted">Its ${d.tool_calls.length} tool calls are in the activity panel, marked “Claude →”. Cost of this review: about ${money(d.cost_usd)}, within the site's daily cap.</p>`);
+      } },
+  ];
+  let cur = 0; const results = []; const done = new Set();
+  function renderTour() {
+    $('t-steps').innerHTML = STEPS.map((s, i) => `<li><button type="button" data-s="${i}" class="${done.has(i) ? 'done' : ''}" ${i === cur ? 'aria-current="step"' : ''}>${i + 1}</button></li>`).join('');
+    const s = STEPS[cur];
+    $('t-body').innerHTML = `<h2>${esc(s.title)}</h2><p>${esc(s.text)}</p>
+      <button class="btn primary" type="button" id="t-run">${esc(s.run)}</button>
+      <div id="t-result">${results[cur] || ''}</div>
+      <div class="t-nav">${cur > 0 ? '<button class="btn" type="button" id="t-back">Back</button>' : ''}
+      ${cur < STEPS.length - 1 ? '<button class="btn" type="button" id="t-next">Next step</button>' : '<button class="btn primary" type="button" id="t-free">Now try it yourself</button>'}</div>`;
+    $('t-run').addEventListener('click', async () => {
+      const b = $('t-run'); b.disabled = true; dClear();
+      try { results[cur] = await s.go(); done.add(cur); }
+      catch (e) { results[cur] = OUT(`<p class="res fail">${esc(e.message)}</p>`); }
+      renderTour();
+    });
+    $('t-back')?.addEventListener('click', () => { cur--; dClear(); $('d-label').textContent = 'Each step lights up the path it uses.'; renderTour(); });
+    $('t-next')?.addEventListener('click', () => { cur++; dClear(); $('d-label').textContent = 'Each step lights up the path it uses.'; renderTour(); });
+    $('t-free')?.addEventListener('click', () => { setMode('free'); show('stmt'); });
+  }
+  $('t-steps').addEventListener('click', (ev) => { const b = ev.target.closest('button[data-s]'); if (!b) return; cur = +b.dataset.s; dClear(); renderTour(); });
+  function setMode(m) {
+    localStorage.setItem('um-mode', m);
+    $('m-tour').setAttribute('aria-pressed', String(m === 'tour')); $('m-free').setAttribute('aria-pressed', String(m === 'free'));
+    $('tour').hidden = m !== 'tour'; $('free').hidden = m !== 'free';
+  }
+  $('m-tour').addEventListener('click', () => setMode('tour'));
+  $('m-free').addEventListener('click', () => setMode('free'));
+  renderTour();
+  setMode(localStorage.getItem('um-mode') === 'free' ? 'free' : 'tour');
+
   // ---------- Reset ----------
   $('reset').addEventListener('click', async () => {
     try {
@@ -597,6 +859,7 @@
       $('rate-msg').className = 'msg ok';
       $('rate-msg').textContent = `Sandbox reset: removed ${r.rate_versions} rate version(s), ${r.bills} bill(s) and ${r.assignments} assignment change(s).`;
       Object.keys(loaded).forEach((k) => { if (loaded[k]) ({ rates: loadRates, bills: loadBills, assign: loadAssign, stmt: loadStmt })[k](); });
+      loadAudit();
     } catch (e) { $('rate-msg').className = 'msg err'; $('rate-msg').textContent = e.message; }
   });
 
