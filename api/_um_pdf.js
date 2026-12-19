@@ -78,6 +78,7 @@ function footer(doc, status) {
   const range = doc.bufferedPageRange();
   for (let i = 0; i < range.count; i++) {
     doc.switchToPage(i);
+    doc.page.margins.bottom = 0; // the footer sits below the normal text area; don't let it start a new page
     doc.moveTo(L, 742).lineTo(L + W, 742).lineWidth(0.5).strokeColor(C.line).stroke();
     doc.font('Helvetica').fontSize(7).fillColor(C.muted);
     doc.text(`Simulated demo data for a fictional site. Designed to support ISO/IEC 20000, ISO 50001 and ISO/IEC 27001 audits. ${status}`,
