@@ -417,7 +417,7 @@ export default async function handler(req, res) {
       connect: 'claude mcp add --transport http utilization https://tj-product-decisions.vercel.app/api/mcp',
       try_it: 'https://tj-product-decisions.vercel.app/utilization-mcp/',
       read_tools: Object.entries(buildServer(null)._registeredTools).map(([name, t]) => ({ name, description: t.description })),
-      change_tools_in_sandbox: Object.keys(buildServer('00000000-0000-4000-8000-000000000000')._registeredTools)
+      sandbox_only_tools: Object.keys(buildServer('00000000-0000-4000-8000-000000000000')._registeredTools)
         .filter((n) => !buildServer(null)._registeredTools[n]),
     }, null, 2));
   }
