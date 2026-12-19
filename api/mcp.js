@@ -12,6 +12,8 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { z } from 'zod';
 import { sql } from './_db.js';
 import { init, parsePeriod, FIRST_DAY, LAST_DAY, MAX_WRITES, SANDBOX_DAYS } from './_um.js';
+import { buildReport } from './_um_report.js';
+import { statementNumber } from './_um_engine.js';
 
 export const config = { maxDuration: 60 };
 
@@ -51,7 +53,7 @@ async function cleanup() {
 
 function buildServer(sb) {
   const where = sb ? 'your sandbox' : 'shared demo data';
-  const server = new McpServer({ name: 'utilization-report', version: '0.2.0' }, {
+  const server = new McpServer({ name: 'utilization-report', version: '0.3.0' }, {
     instructions: 'Department chargeback for a simulated office site, built from SNMP readings (power per outlet or circuit, traffic per switch port). '
       + `Data covers ${FIRST_DAY.slice(0, 7)} to ${LAST_DAY.slice(0, 7)}. Periods look like 2026-11 or 2026-Q3. `
       + (sb ? 'This connection has a sandbox: change tools are available and affect only this sandbox.' : 'This connection is read-only.'),
@@ -191,6 +193,81 @@ function buildServer(sb) {
       })),
       source: 'Daily readings (rolled up from hourly SNMP polls)',
     });
+  }));
+
+
+  // ---------------- Statements (read-only; inside a sandbox they use the visitor's rates, bills and assignments) ----------------
+  const cents = (c) => Math.round(c) / 100;
+  const PERIOD = z.string().describe('Month (2026-11) or quarter (2026-Q3)');
+  const SITE = 'https://tj-product-decisions.vercel.app';
+
+  server.registerTool('preview_statement', {
+    title: 'Preview a department statement',
+    description: 'The chargeback statement for one department and period: every charge line with quantity, rate, amount and general ledger account, the total, the change from the previous period, rule-based insights with their evidence, and the result of the automatic checks. Amounts are in dollars.',
+    inputSchema: { period: PERIOD, department: z.enum(['ENG', 'FIN', 'SAL', 'PPL', 'OPS']).describe('Department code') },
+    annotations: READ_ONLY,
+  }, run(async ({ period, department }) => {
+    const rep = await buildReport(sb, period, department);
+    const st = rep.R.stmts[rep.code]; const prev = rep.prevR?.stmts[rep.code];
+    return ok({
+      data: where, statement_no: statementNumber(rep.R.period, rep.code), status: 'Draft', method: 'Chargeback',
+      department: { code: rep.code, name: st.name, cost_center: st.cost_center, rooms: st.rooms },
+      period: rep.R.period.label, total: cents(st.total_cents),
+      previous: prev ? { period: rep.prevR.period.label, total: cents(prev.total_cents) } : null,
+      lines: st.lines.map((l) => ({ charge: l.label, gl_account: l.gl, method: l.kind, quantity: l.qty, unit: l.unit,
+        rate: l.rate, rate_version: l.rate_version, amount: cents(l.cents), split_basis: l.kind === 'allocated' ? l.basis : undefined,
+        pool: l.pool_cents != null ? cents(l.pool_cents) : undefined, note: l.rate_note || l.qty_note })),
+      by_month: rep.R.period.kind === 'quarter' ? st.by_month.map((m) => ({ month: m.month, amount: cents(m.cents) })) : undefined,
+      insights: rep.insights.map((i) => ({ type: i.type, text: i.text, evidence: i.evidence })),
+      checks: { passed: rep.checks.passed, total: rep.checks.total, all_passed: rep.checks.all_passed },
+    });
+  }));
+
+  server.registerTool('finance_summary', {
+    title: 'Finance summary',
+    description: 'All departments for a period: total per department and cost center, the unassigned line, the overall total and how it reconciles, the shared pools, insights, and the automatic checks. Amounts are in dollars.',
+    inputSchema: { period: PERIOD },
+    annotations: READ_ONLY,
+  }, run(async ({ period }) => {
+    const rep = await buildReport(sb, period, 'ALL');
+    const R = rep.R;
+    const rows = [...R.depts.map((d) => R.stmts[d.code]), R.stmts.UNASSIGNED].map((st) => ({
+      department: st.department, name: st.name, cost_center: st.cost_center, total: cents(st.total_cents),
+      previous: rep.prevR ? cents(rep.prevR.stmts[st.department].total_cents) : undefined }));
+    const sum = Object.values(R.stmts).reduce((s, st) => s + st.total_cents, 0);
+    return ok({ data: where, period: R.period.label, total_cost: cents(R.total_cents), statements_add_up_to: cents(sum),
+      reconciled: sum === R.total_cents, departments: rows,
+      insights: rep.insights.map((i) => ({ type: i.type, text: i.text, evidence: i.evidence })),
+      checks: { passed: rep.checks.passed, total: rep.checks.total, all_passed: rep.checks.all_passed } });
+  }));
+
+  server.registerTool('run_checks', {
+    title: 'Run automatic checks',
+    description: 'Recompute the period independently from raw readings, rates and bills and compare with the statements: reconciliation, rate versions, line math, double counting, complete splits of shared costs, and sources for every line.',
+    inputSchema: { period: PERIOD },
+    annotations: READ_ONLY,
+  }, run(async ({ period }) => {
+    const rep = await buildReport(sb, period, 'ALL');
+    return ok({ data: where, period: rep.R.period.label, ...rep.checks });
+  }));
+
+  server.registerTool('build_statement_pdf', {
+    title: 'Build a PDF',
+    description: 'Create the PDF for one department statement, or the finance summary when department is ALL. Returns a link to the PDF.',
+    inputSchema: { period: PERIOD, department: z.enum(['ENG', 'FIN', 'SAL', 'PPL', 'OPS', 'ALL']).describe('Department code, or ALL for the finance summary') },
+    annotations: READ_ONLY,
+  }, run(async ({ period, department }) => {
+    const p = parsePeriod(period);
+    const q = new URLSearchParams({ period: p.label, department });
+    if (sb) q.set('sb', sb);
+    const uri = `${SITE}/api/um-pdf?${q}`;
+    const name = department === 'ALL' ? `finance-summary-${p.label}.pdf` : `${statementNumber(p, department)}.pdf`;
+    return {
+      content: [
+        { type: 'text', text: JSON.stringify({ pdf: uri, file: name, data: where, note: NOTE }, null, 2) },
+        { type: 'resource_link', uri, name, mimeType: 'application/pdf', description: department === 'ALL' ? `Finance summary, ${p.label}` : `Chargeback statement ${name}` },
+      ],
+    };
   }));
 
   if (!sb) return server;

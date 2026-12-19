@@ -6,6 +6,7 @@
     "@anthropic-ai/sdk": "^1.6.0",
     "@modelcontextprotocol/sdk": "^1.32.3",
     "@neondatabase/serverless": "0.10.4",
+    "pdfkit": "^0.21.0",
     "zod": "^4.6.7"
   }
 }
