@@ -97,8 +97,8 @@ function checksBlock(doc, checks) {
 // Small bar chart of daily use (one series, so no legend; labeled axis).
 function dailyChart(doc, daily, field, label) {
   if (!daily?.length) return;
+  ensure(doc, 150);
   heading(doc, label);
-  ensure(doc, 120);
   const x0 = L + 34, y0 = doc.y + 4, w = W - 40, h = 90;
   const max = Math.max(...daily.map((d) => d[field]), 1);
   const step = Math.pow(10, Math.floor(Math.log10(max))); const top = Math.ceil(max / step) * step;
@@ -128,7 +128,7 @@ function lineQty(l) {
 function lineRate(l) {
   if (l.kind === 'allocated') return l.pool_cents != null && l.qty != null ? `of ${usd(l.pool_cents)} pool` : 'see method';
   if (l.rate == null) return 'varies';
-  const per = { kWh: '/kWh', GB: '/GB', ports: '/port' }[l.unit] || '';
+  const per = { kWh: '/kWh', GB: '/GB', ports: '/port', 'port-months': '/port/month' }[l.unit] || '';
   return `$${l.rate}${per}`;
 }
 

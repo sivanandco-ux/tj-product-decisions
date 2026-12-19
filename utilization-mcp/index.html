@@ -474,7 +474,7 @@
   function rateText(l) {
     if (l.method === 'allocated') return l.pool != null && l.quantity != null ? `of ${dollars(l.pool)}` : '';
     if (l.rate == null) return 'varies';
-    return `${money(l.rate, 3)}/${l.unit === 'ports' ? 'port' : l.unit}`;
+    return `${money(l.rate, 3)}/${l.unit === 'ports' ? 'port' : l.unit === 'port-months' ? 'port/month' : l.unit}`;
   }
   async function loadStmt() {
     const period = $('st-period').value, dept = $('st-dept').value;

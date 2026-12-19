@@ -207,6 +207,7 @@ export async function computePeriod(sb, period) {
       const out = { ...a, qty: a.kind === 'allocated' ? (a.months.length === 1 ? a.months[0].qty : null) : Math.round(a.qty * 100) / 100,
         rate: a.kind === 'allocated' ? null : r.length === 1 ? r[0] : null, rate_note: r.length > 1 ? 'Rate changed during the period; see monthly detail' : undefined };
       out.rate_version = a.versions.size === 1 ? [...a.versions][0] : null;
+      if (a.unit === 'ports' && a.months.length > 1) out.unit = 'port-months';
       delete out.rates; delete out.versions;
       if (a.kind === 'allocated' && a.months.length > 1) out.qty_note = a.months.map((m) => `${m.month}: ${m.qty}%`).join(', ');
       return out;
