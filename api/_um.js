@@ -3,7 +3,7 @@
 // Tables are prefixed um_. The site is seeded once; bumping SEED_VERSION reseeds it.
 import { sql } from './_db.js';
 
-export const SEED_VERSION = '2';
+export const SEED_VERSION = '3';
 export const MAX_WRITES = 300; // per sandbox
 export const SANDBOX_DAYS = 7;
 export const FIRST_DAY = '2025-12-01';
@@ -188,7 +188,7 @@ export const init = () => (ready ??= (async () => {
       purchased date, value_usd numeric, maint_annual_usd numeric, eos date)`;
     await sql`CREATE TABLE um_items (id text PRIMARY KEY, kind text NOT NULL, device text NOT NULL, label text NOT NULL,
       room text, active boolean NOT NULL, infra boolean NOT NULL, note text)`;
-    await sql`CREATE TABLE um_daily (day date NOT NULL, item text NOT NULL, kwh real NOT NULL DEFAULT 0, gb real NOT NULL DEFAULT 0,
+    await sql`CREATE TABLE um_daily (day date NOT NULL, item text NOT NULL, kwh numeric(10,2) NOT NULL DEFAULT 0, gb numeric(10,2) NOT NULL DEFAULT 0,
       PRIMARY KEY (item, day))`;
     await sql`CREATE TABLE um_rates (id serial PRIMARY KEY, sandbox text NOT NULL DEFAULT 'base', charge text NOT NULL, label text NOT NULL,
       unit text NOT NULL, method text NOT NULL, basis text NOT NULL, rate numeric, gl_account text NOT NULL,
@@ -215,7 +215,7 @@ export const init = () => (ready ??= (async () => {
         D.push(day); I.push(it.id); K.push(it.kind === 'outlet' ? v : 0); G.push(it.kind === 'port' ? v : 0);
       }
       await sql`INSERT INTO um_daily (day, item, kwh, gb)
-        SELECT * FROM unnest(${D}::date[], ${I}::text[], ${K}::real[], ${G}::real[])`;
+        SELECT * FROM unnest(${D}::date[], ${I}::text[], ${K}::numeric[], ${G}::numeric[])`;
     }
     await sql`INSERT INTO um_meta VALUES ('seed', ${SEED_VERSION}) ON CONFLICT (k) DO UPDATE SET v = excluded.v`;
   } finally {

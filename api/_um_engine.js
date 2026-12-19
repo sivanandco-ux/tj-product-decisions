@@ -109,10 +109,12 @@ function computeMonth(month, D) {
       const key = o.owner === 'SHARED' ? 'SHARED' : `${o.owner}|${o.scope}`;
       (groups[key] ||= []).push(o);
     }
-    const qty = Object.fromEntries(Object.entries(groups).map(([k, v]) => [k, v.reduce((s, o) => s + o[m.field], 0)]));
-    const totalQty = Object.values(qty).reduce((a, b) => a + b, 0);
-    const totalCents = Math.round(totalQty * r.rate * 100);
-    const split = allocate(totalCents, qty);
+    // Quantities in whole hundredths (readings are recorded to 0.01), so sums are exact.
+    const hund = Object.fromEntries(Object.entries(groups).map(([k, v]) => [k, v.reduce((s, o) => s + Math.round(o[m.field] * 100), 0)]));
+    const qty = Object.fromEntries(Object.entries(hund).map(([k, h]) => [k, h / 100]));
+    const totalHund = Object.values(hund).reduce((a, b) => a + b, 0);
+    const totalCents = Math.round(totalHund * r.rate);
+    const split = allocate(totalCents, hund);
     for (const [k, list] of Object.entries(groups)) {
       if (k === 'SHARED') { sharedPools[m.charge] = { cents: split[k], qty: qty[k], unit: m.unit, rate: r, items: itemSrc(list, m.field) }; continue; }
       const [owner, scope] = k.split('|');
@@ -128,8 +130,9 @@ function computeMonth(month, D) {
   }
 
   // Cooling: server room power × cooling rate, a shared pool.
-  const srvKwh = owned.filter((o) => o.owner === 'SHARED').reduce((s, o) => s + o.kwh, 0);
-  const coolCents = Math.round(srvKwh * rate.cooling.rate * 100);
+  const srvHund = owned.filter((o) => o.owner === 'SHARED').reduce((s, o) => s + Math.round(o.kwh * 100), 0);
+  const srvKwh = srvHund / 100;
+  const coolCents = Math.round(srvHund * rate.cooling.rate);
 
   // Depreciation: each device's cost spread over its useful life; fully depreciated devices add nothing.
   const life = rate.depreciation.rate;

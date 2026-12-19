@@ -41,8 +41,10 @@ export async function runChecks(sb, R) {
     const mi = (d) => d.getUTCFullYear() * 12 + d.getUTCMonth();
     const now = mi(new Date(start + 'T00:00:00Z'));
     const dep = devs.reduce((s, d) => { const age = now - mi(new Date(d.purchased)); return s + (age >= 0 && age < life ? d.v / life : 0); }, 0);
-    const expected = Math.round(raw.kwh * rates.power.rate * 100) + Math.round(raw.srv_kwh * rates.cooling.rate * 100)
-      + Math.round(raw.gb * rates.network.rate * 100) + Math.round(ports.n * rates.ports.rate * 100)
+    // Readings are exact decimals (numeric); work in whole hundredths so the sums are exact.
+    const H = (x) => Math.round(x * 100);
+    const expected = Math.round(H(raw.kwh) * rates.power.rate) + Math.round(H(raw.srv_kwh) * rates.cooling.rate)
+      + Math.round(H(raw.gb) * rates.network.rate) + Math.round(ports.n * 100 * rates.ports.rate)
       + bills.reduce((s, b) => s + Math.round(b.amount * 100), 0) + Math.round(dep * 100);
     const billed = codes.reduce((s, c) => s + Object.values(pm.lines[c]).reduce((a, l) => a + l.cents, 0), 0);
     if (expected !== billed) { reconOk = false; reconDetail.push(`${m}: raw data gives ${usd(expected)}, statements add up to ${usd(billed)}`); }
