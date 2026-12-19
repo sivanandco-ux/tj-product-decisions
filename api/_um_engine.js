@@ -198,8 +198,8 @@ export async function computePeriod(sb, period) {
   for (const c of codes) {
     const agg = {};
     for (const pm of per) for (const l of Object.values(pm.lines[c])) {
-      const a = (agg[l.key] ||= { ...l, cents: 0, qty: 0, rates: new Set(), versions: new Set(), months: [] });
-      a.cents += l.cents; a.qty += l.kind === 'allocated' ? 0 : l.qty; if (l.rate != null) a.rates.add(l.rate); if (l.rate_version != null) a.versions.add(l.rate_version);
+      const a = (agg[l.key] ||= { ...l, cents: 0, qty: 0, pool_cents: l.pool_cents != null ? 0 : null, rates: new Set(), versions: new Set(), months: [] });
+      a.cents += l.cents; if (a.pool_cents != null) a.pool_cents += l.pool_cents || 0; a.qty += l.kind === 'allocated' ? 0 : l.qty; if (l.rate != null) a.rates.add(l.rate); if (l.rate_version != null) a.versions.add(l.rate_version);
       a.months.push({ month: pm.month, qty: l.qty, rate: l.rate, cents: l.cents });
     }
     const lines = Object.values(agg).map((a) => {
