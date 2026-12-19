@@ -1,6 +1,6 @@
 // Intelligent Utilization Report: PDF rendering (files starting with "_" are not routes).
 import PDFDocument from 'pdfkit';
-import { statementNumber } from './_um_engine.js';
+import { statementNumber, compare } from './_um_engine.js';
 
 const C = { fg: '#1b1f24', muted: '#5b6472', accent: '#2459c7', stripe: '#f1f4f8', head: '#eceff4', line: '#dfe3e9',
   good: '#1f7a3d', goodBg: '#e6f4ea', bad: '#b42318', badBg: '#fde8e6', warnBg: '#fdf1d8', warn: '#8a5a00', bar: '#257de0' };
@@ -9,7 +9,7 @@ const usd = (c) => (c < 0 ? '-$' : '$') + (Math.abs(c) / 100).toLocaleString('en
 const n = (x, d = 1) => Number(x).toLocaleString('en-US', { maximumFractionDigits: d });
 const clean = (s) => String(s ?? '').replace(/−/g, '-').replace(/≠/g, '!=').replace(/[←-⇿✀-➿]/g, '');
 const monthName = (m) => new Date(m + '-01T00:00:00Z').toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-const periodName = (p) => (p.kind === 'month' ? monthName(p.label) : `${p.label.slice(5)} ${p.label.slice(0, 4)} (${monthName(p.months[0]).split(' ')[0]} to ${monthName(p.months[2]).split(' ')[0]})`);
+const periodName = (p, have) => (p.kind === 'month' ? monthName(p.label) : `${p.label.slice(5)} ${p.label.slice(0, 4)} (${monthName(p.months[0]).split(' ')[0]} to ${monthName((have || p.months)[(have || p.months).length - 1]).split(' ')[0]}${have && have.length < 3 ? ', so far' : ''})`);
 
 function newDoc(title) {
   const doc = new PDFDocument({ size: 'LETTER', margins: { top: 50, bottom: 40, left: L, right: L }, bufferPages: true,
@@ -138,7 +138,7 @@ export async function renderStatement({ R, code, insights, checks, prevR, daily,
   const { doc, done } = newDoc(`Chargeback statement ${statementNumber(p, code)}`);
   header(doc, {
     kicker: 'Intelligent Utilization Report · Chargeback statement',
-    title: `${st.name} · ${periodName(p)}`,
+    title: `${st.name} · ${periodName(p, R.months)}`,
     right: [['Statement no.', statementNumber(p, code)], ['Period', p.label], ['Cost center', st.cost_center || 'n/a'], ['Status', 'DRAFT', C.warn], ['Generated', generated]],
   });
 
@@ -148,10 +148,12 @@ export async function renderStatement({ R, code, insights, checks, prevR, daily,
   doc.roundedRect(L, sy, W, 58, 6).fill(C.stripe);
   doc.font('Helvetica').fontSize(8).fillColor(C.muted).text('TOTAL CHARGE', L + 14, sy + 10);
   doc.font('Helvetica-Bold').fontSize(22).fillColor(C.fg).text(usd(st.total_cents), L + 14, sy + 22);
+  const k = prevR ? compare(R, prevR) : null;
   if (prev) {
-    const ch = prev.total_cents ? Math.round(((st.total_cents - prev.total_cents) / prev.total_cents) * 1000) / 10 : 0;
-    doc.font('Helvetica').fontSize(8).fillColor(C.muted).text(`VS ${prevR.period.label}`, L + 190, sy + 10);
-    doc.font('Helvetica-Bold').fontSize(13).fillColor(C.fg).text(`${ch >= 0 ? '+' : ''}${ch}%  (${usd(prev.total_cents)})`, L + 190, sy + 26);
+    const now = k.f(st.total_cents), was = k.g(prev.total_cents);
+    const ch = was ? Math.round(((now - was) / was) * 1000) / 10 : 0;
+    doc.font('Helvetica').fontSize(8).fillColor(C.muted).text(`VS ${prevR.period.label}${k.perMonth ? ', PER MONTH' : ''}`, L + 190, sy + 10);
+    doc.font('Helvetica-Bold').fontSize(13).fillColor(C.fg).text(`${ch >= 0 ? '+' : ''}${ch}%  (${usd(Math.round(was))}${k.perMonth ? '/mo' : ''})`, L + 190, sy + 26);
   }
   doc.font('Helvetica').fontSize(8).fillColor(C.muted).text('AUTOMATIC CHECKS', L + 370, sy + 10);
   doc.font('Helvetica-Bold').fontSize(13).fillColor(checks.all_passed ? C.good : C.bad).text(`${checks.passed} of ${checks.total} passed`, L + 370, sy + 26);
@@ -164,12 +166,12 @@ export async function renderStatement({ R, code, insights, checks, prevR, daily,
   heading(doc, 'Charges');
   const rows = st.lines.map((l) => {
     const before = prev?.lines.find((x) => x.key === l.key)?.cents;
-    const chg = before == null ? 'new' : usd(l.cents - before);
+    const chg = before == null ? 'new' : usd(Math.round(k.f(l.cents) - k.g(before)));
     return { cells: [l.label, l.gl, lineQty(l), lineRate(l), usd(l.cents), prev ? chg : ''] };
   });
-  rows.push({ cells: ['Total', '', '', '', usd(st.total_cents), prev ? usd(st.total_cents - prev.total_cents) : ''], bold: true, fill: C.head });
+  rows.push({ cells: ['Total', '', '', '', usd(st.total_cents), prev ? usd(Math.round(k.f(st.total_cents) - k.g(prev.total_cents))) : ''], bold: true, fill: C.head });
   table(doc, [{ h: 'Charge', w: 170 }, { h: 'GL', w: 38 }, { h: 'Quantity', w: 88, align: 'right' }, { h: 'Rate', w: 80, align: 'right' },
-    { h: 'Amount', w: 70, align: 'right' }, { h: prev ? `Change vs ${prevR.period.label}` : '', w: 66, align: 'right' }], rows);
+    { h: 'Amount', w: 70, align: 'right' }, { h: prev ? `${k.perMonth ? 'Per month vs' : 'Change vs'} ${prevR.period.label}` : '', w: 66, align: 'right' }], rows);
 
   if (p.kind === 'quarter') {
     heading(doc, 'By month');
@@ -224,7 +226,7 @@ export async function renderFinance({ R, insights, checks, prevR, generated }) {
   const { doc, done } = newDoc(`Finance summary ${p.label}`);
   header(doc, {
     kicker: 'Intelligent Utilization Report · Finance summary',
-    title: `All departments · ${periodName(p)}`,
+    title: `All departments · ${periodName(p, R.months)}`,
     right: [['Period', p.label], ['Departments', String(R.depts.length)], ['Status', 'DRAFT', C.warn], ['Generated', generated]],
   });
   doc.y += 6;
@@ -242,15 +244,16 @@ export async function renderFinance({ R, insights, checks, prevR, generated }) {
 
   heading(doc, 'Charges by department');
   const own = (st) => st.lines.filter((l) => l.kind !== 'allocated').reduce((s, l) => s + l.cents, 0);
+  const k = prevR ? compare(R, prevR) : null;
+  const chg = (now, before) => (before == null ? '' : before ? `${Math.round(((k.f(now) - k.g(before)) / k.g(before)) * 1000) / 10}%` : 'new');
   const rows = [...R.depts.map((d) => R.stmts[d.code]), R.stmts.UNASSIGNED].map((st) => {
     const before = prevR?.stmts[st.department]?.total_cents;
-    return { cells: [st.name, st.cost_center || '-', usd(own(st)), usd(st.total_cents - own(st)), usd(st.total_cents),
-      before == null ? '' : before ? `${Math.round(((st.total_cents - before) / before) * 1000) / 10}%` : 'new'] };
+    return { cells: [st.name, st.cost_center || '-', usd(own(st)), usd(st.total_cents - own(st)), usd(st.total_cents), chg(st.total_cents, before)] };
   });
   const sum = Object.values(R.stmts).reduce((s, st) => s + st.total_cents, 0);
-  rows.push({ cells: ['Total', '', '', '', usd(sum), prevR ? `${Math.round(((sum - prevR.total_cents) / prevR.total_cents) * 1000) / 10}%` : ''], bold: true, fill: C.head });
+  rows.push({ cells: ['Total', '', '', '', usd(sum), prevR ? chg(sum, prevR.total_cents) : ''], bold: true, fill: C.head });
   table(doc, [{ h: 'Department', w: 130 }, { h: 'Cost center', w: 70 }, { h: 'Measured', w: 80, align: 'right' }, { h: 'Shared & allocated', w: 90, align: 'right' },
-    { h: 'Total', w: 80, align: 'right' }, { h: prevR ? `vs ${prevR.period.label}` : '', w: 62, align: 'right' }], rows, { boldFirst: true });
+    { h: 'Total', w: 80, align: 'right' }, { h: prevR ? `vs ${prevR.period.label}${k.perMonth ? ' /mo' : ''}` : '', w: 62, align: 'right' }], rows, { boldFirst: true });
   doc.font('Helvetica').fontSize(8).fillColor(C.muted).text(`Reconciliation: departments plus unassigned add up to ${usd(sum)}; total cost from raw readings, rates and bills is ${usd(R.total_cents)}.`, L, doc.y + 2, { width: W });
 
   heading(doc, 'Shared and allocated pools');

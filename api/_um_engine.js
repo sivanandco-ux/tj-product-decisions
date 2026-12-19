@@ -198,15 +198,16 @@ export async function computePeriod(sb, period) {
   for (const c of codes) {
     const agg = {};
     for (const pm of per) for (const l of Object.values(pm.lines[c])) {
-      const a = (agg[l.key] ||= { ...l, cents: 0, qty: 0, rates: new Set(), months: [] });
-      a.cents += l.cents; a.qty += l.kind === 'allocated' ? 0 : l.qty; if (l.rate != null) a.rates.add(l.rate);
+      const a = (agg[l.key] ||= { ...l, cents: 0, qty: 0, rates: new Set(), versions: new Set(), months: [] });
+      a.cents += l.cents; a.qty += l.kind === 'allocated' ? 0 : l.qty; if (l.rate != null) a.rates.add(l.rate); if (l.rate_version != null) a.versions.add(l.rate_version);
       a.months.push({ month: pm.month, qty: l.qty, rate: l.rate, cents: l.cents });
     }
     const lines = Object.values(agg).map((a) => {
       const r = [...a.rates];
       const out = { ...a, qty: a.kind === 'allocated' ? (a.months.length === 1 ? a.months[0].qty : null) : Math.round(a.qty * 100) / 100,
         rate: a.kind === 'allocated' ? null : r.length === 1 ? r[0] : null, rate_note: r.length > 1 ? 'Rate changed during the period; see monthly detail' : undefined };
-      delete out.rates;
+      out.rate_version = a.versions.size === 1 ? [...a.versions][0] : null;
+      delete out.rates; delete out.versions;
       if (a.kind === 'allocated' && a.months.length > 1) out.qty_note = a.months.map((m) => `${m.month}: ${m.qty}%`).join(', ');
       return out;
     }).sort((x, y) => ORDER.indexOf(x.key) - ORDER.indexOf(y.key));
@@ -220,6 +221,12 @@ export async function computePeriod(sb, period) {
   }
   return { period: p, months, per, stmts, depts: D.depts, rooms: D.rooms, items: D.items,
     total_cents: per.reduce((s, pm) => s + pm.totalCost, 0) };
+}
+
+// Periods of different length (a quarter with only some months of data) are compared per month.
+export function compare(R, prevR) {
+  const a = R.months.length, b = prevR.months.length;
+  return { perMonth: a !== b, f: (c) => (a !== b ? c / a : c), g: (c) => (a !== b ? c / b : c), note: a !== b ? ` (per month; ${R.period.label} has ${a} month${a > 1 ? 's' : ''} of data so far)` : '' };
 }
 
 // ---------- Insights (rule-based, every one tied to the data behind it) ----------
@@ -288,12 +295,13 @@ export async function insightsFor(sb, R, code, prevR) {
 
   // 3. Change in the total against the previous period, and the line that moved most.
   if (prevR) {
-    const before = prevR.stmts[code];
-    const ch = pct(st.total_cents, before.total_cents);
+    const before = prevR.stmts[code]; const k = compare(R, prevR);
+    const now = Math.round(k.f(st.total_cents)), was = Math.round(k.g(before.total_cents));
+    const ch = pct(now, was);
     if (ch != null && Math.abs(ch) >= 3) {
-      const moves = st.lines.map((l) => ({ l, d: l.cents - (before.lines.find((x) => x.key === l.key)?.cents || 0) })).sort((p, q) => Math.abs(q.d) - Math.abs(p.d));
+      const moves = st.lines.map((l) => ({ l, d: Math.round(k.f(l.cents) - k.g(before.lines.find((x) => x.key === l.key)?.cents || 0)) })).sort((p, q) => Math.abs(q.d) - Math.abs(p.d));
       const m = moves[0];
-      out.push({ type: 'change', priority: 3, text: `Total is ${ch > 0 ? 'up' : 'down'} ${Math.abs(ch)}% from ${prevR.period.label} (${usd(before.total_cents)} to ${usd(st.total_cents)}). The biggest move is ${m.l.label} (${m.d > 0 ? '+' : '−'}${usd(Math.abs(m.d))}).`,
+      out.push({ type: 'change', priority: 3, text: `${k.perMonth ? 'Average per month' : 'Total'} is ${ch > 0 ? 'up' : 'down'} ${Math.abs(ch)}% from ${prevR.period.label} (${usd(was)} to ${usd(now)})${k.note}. The biggest move is ${m.l.label} (${m.d > 0 ? '+' : '−'}${usd(Math.abs(m.d))}).`,
         evidence: { previous_cents: before.total_cents, current_cents: st.total_cents, line: m.l.key, line_change_cents: m.d } });
     }
   }
@@ -324,12 +332,14 @@ export function financeInsights(R, prevR) {
       evidence: { items: uniq.map((i) => i.item), cents: un.total_cents } });
   }
   if (prevR) {
-    const moves = R.depts.map((d) => ({ d, now: R.stmts[d.code].total_cents, before: prevR.stmts[d.code].total_cents }))
+    const k = compare(R, prevR);
+    const moves = R.depts.map((d) => ({ d, now: k.f(R.stmts[d.code].total_cents), before: k.g(prevR.stmts[d.code].total_cents) }))
       .map((x) => ({ ...x, ch: pct(x.now, x.before) })).filter((x) => x.ch != null).sort((a, b) => Math.abs(b.ch) - Math.abs(a.ch));
-    if (moves[0] && Math.abs(moves[0].ch) >= 5) out.push({ type: 'change', text: `${moves[0].d.name} moved the most: ${moves[0].ch > 0 ? 'up' : 'down'} ${Math.abs(moves[0].ch)}% from ${prevR.period.label}.`,
+    if (moves[0] && Math.abs(moves[0].ch) >= 5) out.push({ type: 'change', text: `${moves[0].d.name} moved the most: ${moves[0].ch > 0 ? 'up' : 'down'} ${Math.abs(moves[0].ch)}% from ${prevR.period.label}${k.perMonth ? ', per month' : ''}.`,
       evidence: { department: moves[0].d.code, previous_cents: moves[0].before, current_cents: moves[0].now } });
-    const ch = pct(R.total_cents, prevR.total_cents);
-    out.push({ type: 'total', text: `Total cost is ${ch >= 0 ? 'up' : 'down'} ${Math.abs(ch)}% from ${prevR.period.label} (${usd(prevR.total_cents)} to ${usd(R.total_cents)}).`, evidence: { previous_cents: prevR.total_cents, current_cents: R.total_cents } });
+    const now = Math.round(k.f(R.total_cents)), was = Math.round(k.g(prevR.total_cents));
+    const ch = pct(now, was);
+    out.push({ type: 'total', text: `${k.perMonth ? 'Average cost per month' : 'Total cost'} is ${ch >= 0 ? 'up' : 'down'} ${Math.abs(ch)}% from ${prevR.period.label} (${usd(was)} to ${usd(now)})${k.note}.`, evidence: { previous_cents: prevR.total_cents, current_cents: R.total_cents, per_month: k.perMonth } });
   }
   const top = R.depts.map((d) => ({ d, c: R.stmts[d.code].total_cents })).sort((a, b) => b.c - a.c)[0];
   if (top && R.total_cents) out.push({ type: 'driver', text: `${top.d.name} carries the largest share: ${usd(top.c)}, ${Math.round((top.c / R.total_cents) * 100)}% of total cost.`, evidence: { department: top.d.code, cents: top.c } });

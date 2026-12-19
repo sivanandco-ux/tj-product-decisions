@@ -95,6 +95,15 @@
   .st.ok { color: var(--good); } .st.err { color: var(--bad); }
   .act-detail { padding: 0 16px 12px; }
   .act-detail h3 { font-size: 11.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 8px 0 4px; }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 4px 0 14px; }
+  @media (max-width: 640px) { .tiles { grid-template-columns: 1fr; } }
+  .tile { background: var(--stripe); border-radius: 10px; padding: 12px 14px; }
+  .tile span { display: block; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+  .tile b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+  .tile b.good { color: var(--good); } .tile b.bad { color: var(--bad); }
+  ul.insights { margin: 0 0 14px; padding-left: 20px; } ul.insights li { margin-bottom: 4px; }
+  tr.total td { font-weight: 700; background: #eceff4 !important; }
+  .res { color: var(--good); font-weight: 700; } .res.fail { color: var(--bad); }
   .act-detail pre { margin: 0; background: #f6f8fa; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 11.5px; line-height: 1.45; max-height: 220px; overflow: auto; white-space: pre-wrap; word-break: break-word; }
 </style>
 </head>
@@ -117,6 +126,7 @@
         <button role="tab" aria-selected="true" data-tab="rates">Rate card</button>
         <button role="tab" aria-selected="false" data-tab="bills">Bills to allocate</button>
         <button role="tab" aria-selected="false" data-tab="assign">Assignments</button>
+        <button role="tab" aria-selected="false" data-tab="stmt">Statements</button>
       </nav>
 
       <!-- Rate card -->
@@ -200,6 +210,28 @@
             <tbody id="assign-body"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
           </table></div>
         </div>
+      </section>
+      <!-- Statements -->
+      <section class="panel" id="p-stmt">
+        <div class="card">
+          <div class="card-head"><h2>Chargeback statements</h2><span class="small muted">Tools: <span class="mono">preview_statement</span>, <span class="mono">finance_summary</span>, <span class="mono">run_checks</span>, <span class="mono">build_statement_pdf</span></span></div>
+          <p class="small muted">Statements use your sandbox's rates, bills and assignments. Insights are found by rules in the server, and every one points to the readings behind it. The automatic checks recompute the totals separately from the raw data.</p>
+          <form class="form" id="st-form">
+            <div><label for="st-kind">Period type</label><select id="st-kind"><option value="month">Monthly</option><option value="quarter">Quarterly</option></select></div>
+            <div><label for="st-period">Period</label><select id="st-period"></select></div>
+            <div><label for="st-dept">Department</label>
+              <select id="st-dept"><option value="ALL">All departments (finance summary)</option><option value="ENG">Engineering</option><option value="FIN">Finance</option>
+                <option value="SAL">Sales</option><option value="PPL">People</option><option value="OPS">Operations</option></select></div>
+            <div><button class="btn primary" type="submit">Preview</button></div>
+          </form>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
+            <button class="btn" type="button" id="st-pdf">Create PDF</button>
+            <button class="btn" type="button" id="st-checks">Run automatic checks</button>
+            <span id="st-link" class="small" style="align-self:center"></span>
+          </div>
+          <div class="msg" id="st-msg" role="status"></div>
+        </div>
+        <div id="st-out"></div>
       </section>
     </main>
 
@@ -298,7 +330,7 @@
   function show(tab) {
     document.querySelectorAll('nav.tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
     document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('on', p.id === 'p-' + tab));
-    if (!loaded[tab]) { loaded[tab] = true; ({ rates: loadRates, bills: loadBills, assign: loadAssign })[tab](); }
+    if (!loaded[tab]) { loaded[tab] = true; ({ rates: loadRates, bills: loadBills, assign: loadAssign, stmt: loadStmt })[tab](); }
   }
 
   // ---------- Rate card ----------
@@ -425,6 +457,78 @@
     } catch (e) { msg.className = 'msg err'; msg.textContent = e.message; }
   });
 
+  // ---------- Statements ----------
+  const QUARTERS = ['2026-Q4', '2026-Q3', '2026-Q2', '2026-Q1'];
+  const qName = (q) => `${q.slice(5)} ${q.slice(0, 4)}${q === '2026-Q4' ? ' (Oct–Nov so far)' : ''}`;
+  function fillPeriods() {
+    const k = $('st-kind').value;
+    $('st-period').innerHTML = k === 'month' ? MONTHS.slice().reverse().map((m) => `<option value="${m}">${monthName(m)}</option>`).join('')
+      : QUARTERS.map((q) => `<option value="${q}">${qName(q)}</option>`).join('');
+  }
+  $('st-kind').addEventListener('change', fillPeriods); fillPeriods();
+  const dollars = (x) => money(x, 2);
+  function qtyText(l) {
+    if (l.method === 'allocated') return l.quantity == null ? 'Share varies' : `${l.quantity}% share`;
+    return `${Number(l.quantity).toLocaleString('en-US', { maximumFractionDigits: 1 })} ${l.unit === 'ports' ? (l.quantity === 1 ? 'port' : 'ports') : l.unit}`;
+  }
+  function rateText(l) {
+    if (l.method === 'allocated') return l.pool != null && l.quantity != null ? `of ${dollars(l.pool)}` : '';
+    if (l.rate == null) return 'varies';
+    return `${money(l.rate, 3)}/${l.unit === 'ports' ? 'port' : l.unit}`;
+  }
+  async function loadStmt() {
+    const period = $('st-period').value, dept = $('st-dept').value;
+    const msg = $('st-msg'); msg.className = 'msg'; msg.textContent = 'Building…'; $('st-link').textContent = '';
+    try {
+      if (dept === 'ALL') {
+        const d = await tool('finance_summary', { period });
+        $('st-out').innerHTML = `<div class="card"><div class="card-head"><h2>Finance summary · ${esc(d.period)}</h2><span class="tag sim">Draft</span></div>
+          <div class="tiles"><div class="tile"><span>Total cost</span><b>${dollars(d.total_cost)}</b></div>
+          <div class="tile"><span>Not assigned</span><b>${dollars(d.departments.find((x) => x.department === 'UNASSIGNED').total)}</b></div>
+          <div class="tile"><span>Automatic checks</span><b class="${d.checks.all_passed ? 'good' : 'bad'}">${d.checks.passed} of ${d.checks.total} passed</b></div></div>
+          ${d.insights.length ? `<h2>What stands out</h2><ul class="insights">${d.insights.map((i) => `<li>${esc(i.text)}</li>`).join('')}</ul>` : ''}
+          <div class="tbl-wrap"><table><thead><tr><th>Department</th><th>Cost center</th><th class="num">Total</th><th class="num">Previous period</th></tr></thead><tbody>
+          ${d.departments.map((x) => `<tr><td><b>${esc(x.name)}</b></td><td class="mono">${esc(x.cost_center || '—')}</td><td class="num">${dollars(x.total)}</td><td class="num">${x.previous == null ? '—' : dollars(x.previous)}</td></tr>`).join('')}
+          <tr class="total"><td>Total</td><td></td><td class="num">${dollars(d.statements_add_up_to)}</td><td></td></tr></tbody></table></div>
+          <p class="small muted" style="margin-top:8px">${d.reconciled ? 'Reconciled: the statements add up exactly to the total cost worked out from raw readings, rates and bills.' : 'Not reconciled: see the automatic checks.'}</p></div>`;
+      } else {
+        const d = await tool('preview_statement', { period, department: dept });
+        $('st-out').innerHTML = `<div class="card"><div class="card-head"><h2>${esc(d.department.name)} · ${esc(d.period)}</h2>
+          <span class="small muted">${esc(d.statement_no)} · ${esc(d.department.cost_center)} · <span class="tag sim">${esc(d.status)}</span></span></div>
+          <div class="tiles"><div class="tile"><span>Total charge</span><b>${dollars(d.total)}</b></div>
+          <div class="tile"><span>Previous period</span><b>${d.previous ? dollars(d.previous.total) : '—'}</b></div>
+          <div class="tile"><span>Automatic checks</span><b class="${d.checks.all_passed ? 'good' : 'bad'}">${d.checks.passed} of ${d.checks.total} passed</b></div></div>
+          ${d.insights.length ? `<h2>What stands out</h2><ul class="insights">${d.insights.map((i) => `<li>${esc(i.text)}</li>`).join('')}</ul>` : ''}
+          <div class="tbl-wrap"><table><thead><tr><th>Charge</th><th>GL</th><th class="num">Quantity</th><th class="num">Rate</th><th class="num">Amount</th></tr></thead><tbody>
+          ${d.lines.map((l) => `<tr><td>${esc(l.charge)}${l.split_basis ? `<br><span class="small muted">Split by ${esc(l.split_basis.toLowerCase())}</span>` : ''}</td><td class="mono">${esc(l.gl_account)}</td>
+            <td class="num">${qtyText(l)}</td><td class="num">${rateText(l)}</td><td class="num">${dollars(l.amount)}</td></tr>`).join('')}
+          <tr class="total"><td>Total</td><td></td><td></td><td></td><td class="num">${dollars(d.total)}</td></tr></tbody></table></div>
+          ${d.by_month ? `<p class="small muted" style="margin-top:8px">By month: ${d.by_month.map((m) => `${monthName(m.month)} ${dollars(m.amount)}`).join(' · ')}</p>` : ''}</div>`;
+      }
+      msg.textContent = '';
+    } catch (e) { msg.className = 'msg err'; msg.textContent = e.message; }
+  }
+  $('st-form').addEventListener('submit', (ev) => { ev.preventDefault(); loadStmt(); });
+  $('st-pdf').addEventListener('click', async () => {
+    const msg = $('st-msg'); msg.className = 'msg'; msg.textContent = 'Asking the server for the PDF…';
+    try {
+      const d = await tool('build_statement_pdf', { period: $('st-period').value, department: $('st-dept').value });
+      msg.textContent = '';
+      $('st-link').innerHTML = `<a class="btn primary small" href="${esc(d.pdf)}" target="_blank" rel="noopener">Open ${esc(d.file)}</a>`;
+    } catch (e) { msg.className = 'msg err'; msg.textContent = e.message; }
+  });
+  $('st-checks').addEventListener('click', async () => {
+    const msg = $('st-msg'); msg.className = 'msg'; msg.textContent = 'Recomputing from raw data…';
+    try {
+      const d = await tool('run_checks', { period: $('st-period').value });
+      msg.textContent = '';
+      $('st-out').insertAdjacentHTML('afterbegin', `<div class="card"><div class="card-head"><h2>Automatic checks · ${esc(d.period)}: ${d.passed} of ${d.total} passed</h2></div>
+        <div class="tbl-wrap"><table><thead><tr><th>Result</th><th>Check</th><th>Detail</th></tr></thead><tbody>
+        ${d.checks.map((c) => `<tr><td class="res ${c.passed ? '' : 'fail'}">${c.passed ? 'Pass' : 'Fail'}</td><td>${esc(c.name)}</td><td class="small">${esc(c.detail)}</td></tr>`).join('')}
+        </tbody></table></div></div>`);
+    } catch (e) { msg.className = 'msg err'; msg.textContent = e.message; }
+  });
+
   // ---------- Reset ----------
   $('reset').addEventListener('click', async () => {
     try {
@@ -433,7 +537,7 @@
       const r = d.removed;
       $('rate-msg').className = 'msg ok';
       $('rate-msg').textContent = `Sandbox reset: removed ${r.rate_versions} rate version(s), ${r.bills} bill(s) and ${r.assignments} assignment change(s).`;
-      Object.keys(loaded).forEach((k) => { if (loaded[k]) ({ rates: loadRates, bills: loadBills, assign: loadAssign })[k](); });
+      Object.keys(loaded).forEach((k) => { if (loaded[k]) ({ rates: loadRates, bills: loadBills, assign: loadAssign, stmt: loadStmt })[k](); });
     } catch (e) { $('rate-msg').className = 'msg err'; $('rate-msg').textContent = e.message; }
   });
 
