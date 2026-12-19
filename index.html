@@ -257,13 +257,14 @@ try { var v = new URLSearchParams(location.search).get('view');
             <li>Set rates, enter bills and assign ports and circuits to rooms in your own sandbox</li>
             <li>Statements go Draft, Approved, then Posted, with a SHA-256 fingerprint and an audit log of every change</li>
             <li>Connect your own Claude Code to the server and ask it questions, read-only</li>
+            <li><b>Audit-ready by design:</b> supports ISO/IEC 20000-1, ISO 50001 and ISO/IEC 27001 audits with versioned rates, traceable charges, approval roles, an audit log and fingerprinted statements (a tool can't itself be certified)</li>
           </ul>
         </dd>
         <dt>Built with</dt><dd>
           <ul class="dd-list">
             <li><b>Claude Code</b> — Anthropic's agentic coding tool, run in the terminal.</li>
             <li><b>Stack:</b> MCP TypeScript SDK · Claude API (MCP connector) · Neon Postgres · PDFKit · Vercel</li>
-            <li><b>All usage, rates and bills are simulated.</b> Designed to support ISO/IEC 20000, ISO 50001 and ISO/IEC 27001 audits; not certified.</li>
+            <li><b>All usage, rates and bills are simulated.</b></li>
           </ul>
         </dd>
       </dl>

@@ -162,6 +162,16 @@
 
   <div class="layout">
     <main>
+      <div class="card" id="audit-ready">
+        <div class="card-head"><h2>Audit-ready by design</h2><span class="small muted">Designed to support these audits; a software tool cannot itself be ISO certified</span></div>
+        <div class="tbl-wrap"><table><thead><tr><th>Standard</th><th>What auditors look for</th><th>What this tool provides</th></tr></thead><tbody>
+          <tr><td><b>ISO/IEC 20000-1</b><br><span class="small muted">IT service management</span></td><td>IT services are charged by an approved, consistent method</td><td>A versioned rate card that is never edited in place; every charge traces to its readings, rate version and bill</td></tr>
+          <tr><td><b>ISO 50001</b><br><span class="small muted">Energy management</span></td><td>Energy use is measured, not estimated, and tracked over time</td><td>kWh measured per circuit by SNMP, with 12 months of daily history and unusual days flagged</td></tr>
+          <tr><td><b>ISO/IEC 27001</b><br><span class="small muted">Information security</span></td><td>Access control, change records and tamper-evident results</td><td>Approval roles, an audit log that includes refused attempts, and posted statements frozen with a SHA-256 fingerprint</td></tr>
+        </tbody></table></div>
+        <p class="small muted" style="margin-top:8px">Also: totals reconcile to the cent through independent checks, a statement can't be approved until they pass, and each PDF has a methodology page and a sources appendix.</p>
+      </div>
+
       <div class="modes" role="group" aria-label="How to use this page">
         <button type="button" id="m-tour" aria-pressed="true">Guided tour</button>
         <button type="button" id="m-free" aria-pressed="false">Use it freely</button>
