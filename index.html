@@ -236,6 +236,18 @@ try { var v = new URLSearchParams(location.search).get('view');
     <article class="card" aria-labelledby="p-um">
       <div class="card-top"><span class="badge wip">Prototype · in progress</span><span class="when">December 2026</span></div>
       <h2 id="p-um">Intelligent Utilization Report using MCP</h2>
+      <div class="carousel" data-carousel aria-roledescription="carousel" aria-label="Screenshots">
+        <div class="track" tabindex="0">
+          <figure class="slide"><a href="/utilization-mcp/"><img src="/news/img/c/um-tour.jpg" alt="Guided tour: each step is a live MCP call, and the diagram lights up the path it uses" loading="lazy" width="1440" height="810"></a><figcaption>Guided tour: each step is a live MCP call, and the diagram lights up the path it uses</figcaption></figure>
+          <figure class="slide"><a href="/utilization-mcp/"><img src="/news/img/c/um-tools.jpg" alt="The MCP server offers 18 tools: 11 anyone can read, 7 only inside a visitor’s sandbox" loading="lazy" width="1440" height="810"></a><figcaption>The MCP server offers 18 tools: 11 anyone can read, 7 only inside a visitor’s sandbox</figcaption></figure>
+          <figure class="slide"><a href="/utilization-mcp/"><img src="/news/img/c/um-statement.jpg" alt="Chargeback statement: what stands out, every charge line, and 6 of 6 automatic checks" loading="lazy" width="1440" height="810"></a><figcaption>Chargeback statement: what stands out, every charge line, and 6 of 6 automatic checks</figcaption></figure>
+          <figure class="slide"><a href="/utilization-mcp/"><img src="/news/img/c/um-ai.jpg" alt="Claude reviews the statement through the same MCP server, read-only, and shows its evidence" loading="lazy" width="1440" height="810"></a><figcaption>Claude reviews the statement through the same MCP server, read-only, and shows its evidence</figcaption></figure>
+          <figure class="slide"><a href="/api/um-pdf?period=2026-11&amp;department=ENG"><img src="/news/img/c/um-pdf.jpg" alt="The PDF statement: posted, fingerprinted and ready for finance" loading="lazy" width="1440" height="810"></a><figcaption>The PDF statement: posted, fingerprinted and ready for finance</figcaption></figure>
+          <figure class="slide"><a href="/utilization-mcp/"><img src="/news/img/c/um-audit.jpg" alt="Audit log: every change, approval, posting and AI review, including refused attempts" loading="lazy" width="1440" height="810"></a><figcaption>Audit log: every change, approval, posting and AI review, including refused attempts</figcaption></figure>
+        </div>
+        <button class="nav prev" type="button" aria-label="Previous screenshot">‹</button><button class="nav next" type="button" aria-label="Next screenshot">›</button>
+        <div class="dots" aria-hidden="true"></div>
+      </div>
       <p class="decision">Built an MCP server that charges each department for the power and network it uses, measured by SNMP, with statements an AI agent double-checks.</p>
       <dl>
         <dt>Problem</dt><dd>
