@@ -762,10 +762,11 @@
       async go() {
         await dPlay([{ nodes: ['b'], label: 'Your browser sends tools/list' }, { edges: ['bs'], nodes: ['s'], label: 'No database needed: the server describes itself' }]);
         const list = await rpc('tools/list');
-        const reads = list.tools.filter((t) => t.annotations?.readOnlyHint), changes = list.tools.filter((t) => !t.annotations?.readOnlyHint);
+        const SB_ONLY = (t) => !t.annotations?.readOnlyHint || t.name === 'get_activity';
+        const reads = list.tools.filter((t) => !SB_ONLY(t)), changes = list.tools.filter(SB_ONLY);
         await dPlay([{ label: `${list.tools.length} tools offered to your browser` }]);
         return OUT(`<p><b>${reads.length} read tools</b> (anyone can use these):</p><div class="chips">${reads.map((t) => `<span class="chip" title="${esc(t.description)}">${esc(t.name)}</span>`).join('')}</div>
-          <p><b>${changes.length} change tools</b> (only with your sandbox):</p><div class="chips">${changes.map((t) => `<span class="chip chg" title="${esc(t.description)}">${esc(t.name)}</span>`).join('')}</div>
+          <p><b>${changes.length} sandbox tools</b> (only with your sandbox: changes, plus your change history):</p><div class="chips">${changes.map((t) => `<span class="chip chg" title="${esc(t.description)}">${esc(t.name)}</span>`).join('')}</div>
           <p class="small muted">Hover a tool to read the description an AI sees.</p>`);
       } },
     { title: '3. Calling a tool',
