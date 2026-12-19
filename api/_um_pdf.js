@@ -177,8 +177,8 @@ export async function renderStatement({ R, code, insights, checks, prevR, daily,
     return { cells: [l.label, l.gl, lineQty(l), lineRate(l), usd(l.cents), prev ? chg : ''] };
   });
   rows.push({ cells: ['Total', '', '', '', usd(st.total_cents), prev ? usd(Math.round(k.f(st.total_cents) - k.g(prev.total_cents))) : ''], bold: true, fill: C.head });
-  table(doc, [{ h: 'Charge', w: 170 }, { h: 'GL', w: 38 }, { h: 'Quantity', w: 88, align: 'right' }, { h: 'Rate', w: 80, align: 'right' },
-    { h: 'Amount', w: 70, align: 'right' }, { h: prev ? `${k.perMonth ? 'Per month vs' : 'Change vs'} ${prevR.period.label}` : '', w: 66, align: 'right' }], rows);
+  table(doc, [{ h: 'Charge', w: 162 }, { h: 'GL', w: 36 }, { h: 'Quantity', w: 86, align: 'right' }, { h: 'Rate', w: 80, align: 'right' },
+    { h: 'Amount', w: 70, align: 'right' }, { h: prev ? `${k.perMonth ? '/mo vs' : 'vs'} ${prevR.period.label}` : '', w: 78, align: 'right' }], rows);
 
   if (p.kind === 'quarter') {
     heading(doc, 'By month');
