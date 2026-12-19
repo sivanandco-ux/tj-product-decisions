@@ -728,7 +728,7 @@
   });
 
   // ---------- Guided tour and live diagram ----------
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   function dClear() { document.querySelectorAll('.dg g, .dg line').forEach((e) => e.classList.remove('on', 'busy')); $('d-db-sub').textContent = 'simulated site'; }
   async function dPlay(seq) {
     for (const s of seq) {
