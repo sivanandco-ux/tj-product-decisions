@@ -187,6 +187,7 @@ try { var v = new URLSearchParams(location.search).get('view');
       <section>
         <h3>Data Center &amp; Network</h3>
         <ul>
+          <li><a href="#p-um">Intelligent Utilization Report using MCP</a></li>
           <li><a href="#p-snmp">Device Monitoring Using SNMP v2c</a></li>
           <li><a href="#p-dcr">Data Center Rack Manager</a></li>
           <li><a href="#p0">VPN Outage to Resolution</a></li>
@@ -232,6 +233,47 @@ try { var v = new URLSearchParams(location.search).get('view');
   <a class="to-index" href="#index">↑ Index · <b id="now"></b></a>
 
   <main>
+    <article class="card" aria-labelledby="p-um">
+      <div class="card-top"><span class="badge wip">Prototype · in progress</span><span class="when">December 2026</span></div>
+      <h2 id="p-um">Intelligent Utilization Report using MCP</h2>
+      <p class="decision">Charge each department for the power and network it uses, measured by SNMP, with statements an AI agent double-checks.</p>
+      <dl>
+        <dt>Problem</dt><dd>
+          <ul class="dd-list">
+            <li>Shared power, network and equipment costs sit in one IT budget, so no department sees what it uses</li>
+            <li>Chargeback statements need numbers finance can trust and auditors can trace</li>
+          </ul>
+        </dd>
+        <dt>Solution</dt><dd>
+          <ul class="dd-list">
+            <li>An MCP server that turns SNMP readings, a versioned rate card and monthly bills into monthly and quarterly chargeback PDFs</li>
+            <li>The page itself is an MCP client: every button is a live tool call, shown in an activity panel</li>
+            <li>Automatic checks recompute every total, and Claude reviews each statement through the same server, read-only</li>
+          </ul>
+        </dd>
+        <dt>How it works</dt><dd>
+          <ul class="dd-list">
+            <li>A 7-step guided tour with a live diagram shows how the pieces connect</li>
+            <li>Set rates, enter bills and assign ports and circuits to rooms in your own sandbox</li>
+            <li>Statements go Draft, Approved, then Posted, with a SHA-256 fingerprint and an audit log of every change</li>
+            <li>Connect your own Claude Code to the server and ask it questions, read-only</li>
+          </ul>
+        </dd>
+        <dt>Built with</dt><dd>
+          <ul class="dd-list">
+            <li><b>Claude Code</b> — Anthropic's agentic coding tool, run in the terminal.</li>
+            <li><b>Stack:</b> MCP TypeScript SDK · Claude API (MCP connector) · Neon Postgres · PDFKit · Vercel</li>
+            <li><b>All usage, rates and bills are simulated.</b> Designed to support ISO/IEC 20000, ISO 50001 and ISO/IEC 27001 audits; not certified.</li>
+          </ul>
+        </dd>
+      </dl>
+      <div class="links">
+        <a class="btn primary" href="/utilization-mcp/">Take the tour</a>
+        <a class="btn f-blue" href="/api/um-pdf?period=2026-11&amp;department=ENG">Sample statement (PDF)</a>
+      </div>
+      <p class="note">Portfolio concept. The site, departments and readings are invented.</p>
+    </article>
+
     <article class="card" aria-labelledby="p-snmp">
       <div class="card-top"><span class="badge wip">Prototype · in progress</span><span class="when">Plan · December 2026</span></div>
       <h2 id="p-snmp">Device Monitoring Using SNMP v2c</h2>
