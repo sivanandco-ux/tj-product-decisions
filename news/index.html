@@ -339,7 +339,7 @@
       c.querySelectorAll('.decision').forEach(function (p) {
         var q = document.createElement('p'); q.className = 'pull'; q.textContent = p.textContent; out.appendChild(q);
       });
-      var dl = c.querySelector('dl');
+      var dl = c.querySelector('details.more dl') || c.querySelector('dl');
       if (dl) {
         var body = document.createElement('div'); body.className = 'body';
         dl.querySelectorAll('dt').forEach(function (dt) {
@@ -352,7 +352,7 @@
         out.appendChild(body);
       }
       var ag = c.querySelector('.agents'); if (ag) out.appendChild(ag.cloneNode(true));
-      var ln = c.querySelector('.links'); if (ln) out.appendChild(ln.cloneNode(true));
+      c.querySelectorAll('.links').forEach(function (ln) { out.appendChild(ln.cloneNode(true)); });
       var nt = c.querySelector('.note'); if (nt) out.appendChild(nt.cloneNode(true));
       $('art-b').innerHTML = ''; $('art-b').appendChild(out);
     });

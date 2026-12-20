@@ -97,6 +97,16 @@ try { var v = new URLSearchParams(location.search).get('view');
   h2 { font-size: 22px; letter-spacing: -0.01em; margin: 12px 0 4px; }
   .decision { font-size: 16px; color: var(--muted); margin: 0 0 20px; }
   dl + .decision { margin-top: 24px; }
+  .decision { font-size: 18px; font-weight: 600; color: var(--fg); margin: 2px 0 18px; }
+  .built { font-size: 13.5px; color: var(--subtle); margin: 16px 0 0; }
+  .built b { font-weight: 600; }
+  details.more { margin-top: 18px; border-top: 1px solid var(--border); padding-top: 12px; }
+  details.more > summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--accent); list-style: none; width: max-content; }
+  details.more > summary::-webkit-details-marker { display: none; }
+  details.more > summary::after { content: " \25BE"; }
+  details.more[open] > summary::after { content: " \25B4"; }
+  details.more > dl { margin-top: 16px; }
+  details.more .decision { font-size: 16px; font-weight: 400; color: var(--muted); }
   .agents { list-style: none; margin: -6px 0 24px; padding: 0; display: grid; gap: 10px; }
   .agents li { display: grid; grid-template-columns: 88px 128px 1fr; align-items: baseline; gap: 4px 12px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); font-size: 14.5px; }
   .agent-num { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--subtle); }
@@ -248,6 +258,19 @@ try { var v = new URLSearchParams(location.search).get('view');
         <div class="dots" aria-hidden="true"></div>
       </div>
       <p class="decision">Built an MCP server that charges each department for the power and network it uses, measured by SNMP, with statements an AI agent double-checks.</p>
+      <dl class="summary">
+        <dt>Problem</dt><dd>Shared power and network costs sit in one IT budget, so no department sees what it uses.</dd>
+        <dt>Solution</dt><dd>A working MCP server that turns SNMP readings into monthly chargeback statements, and Claude double-checks each one.</dd>
+        <dt>Result</dt><dd>Live with 18 MCP tools. Each statement gets 6 automatic checks and an AI review.</dd>
+      </dl>
+      <p class="built"><b>Built with:</b> Claude Code · Claude API · MCP TypeScript SDK · Neon · Vercel</p>
+      <div class="links">
+        <a class="btn primary" href="/utilization-mcp/">Take the tour</a>
+        <a class="btn f-blue" href="/api/um-pdf?period=2026-11&amp;department=ENG">Sample statement (PDF)</a>
+        <a class="btn f-purple" href="/api/mcp">The MCP server</a>
+      </div>
+      <details class="more">
+        <summary>More details</summary>
       <dl>
         <dt>Problem</dt><dd>
           <ul class="dd-list">
@@ -279,18 +302,26 @@ try { var v = new URLSearchParams(location.search).get('view');
           </ul>
         </dd>
       </dl>
-      <div class="links">
-        <a class="btn primary" href="/utilization-mcp/">Take the tour</a>
-        <a class="btn f-blue" href="/api/um-pdf?period=2026-11&amp;department=ENG">Sample statement (PDF)</a>
-        <a class="btn f-purple" href="/api/mcp">The MCP server</a>
-      </div>
       <p class="note">Portfolio concept. The site, departments and readings are invented.</p>
+      </details>
     </article>
 
     <article class="card" aria-labelledby="p-snmp">
       <div class="card-top"><span class="badge proto">Prototype</span><span class="when">Plan · December 2026</span></div>
       <h2 id="p-snmp">Device Monitoring Using SNMP v2c</h2>
       <p class="decision">Use SNMP to discover and manage every device that supports SNMP.</p>
+      <dl class="summary">
+        <dt>Problem</dt><dd>Sites need to monitor every device, and SNMP is the one protocol nearly all of them support.</dd>
+        <dt>Solution</dt><dd>A three-phase plan and a demo: discover a subnet, see every device, and poll it on a schedule.</dd>
+      </dl>
+      <p class="built"><b>Built with:</b> Claude Code · HTML and JavaScript · Neon · Vercel</p>
+      <div class="links">
+        <a class="btn primary" href="/snmp-support/#demo">Try the demo</a>
+        <a class="btn f-blue" href="/snmp-support/#plan">Plan</a>
+        <a class="btn f-purple" href="/snmp-support/#ref">MIBs &amp; database</a>
+      </div>
+      <details class="more">
+        <summary>More details</summary>
       <dl>
         <dt>Problem</dt><dd>
           <ul class="dd-list">
@@ -320,12 +351,8 @@ try { var v = new URLSearchParams(location.search).get('view');
           </ul>
         </dd>
       </dl>
-      <div class="links">
-        <a class="btn primary" href="/snmp-support/#demo">Try the demo</a>
-        <a class="btn f-blue" href="/snmp-support/#plan">Plan</a>
-        <a class="btn f-purple" href="/snmp-support/#ref">MIBs &amp; database</a>
-      </div>
       <p class="note">Portfolio concept. All devices and values are invented.</p>
+      </details>
     </article>
 
     <article class="card" aria-labelledby="p0g">
@@ -345,6 +372,19 @@ try { var v = new URLSearchParams(location.search).get('view');
         <div class="dots" aria-hidden="true"></div>
       </div>
       <p class="decision">Build fast, but nothing reaches everyone without passing security tests.</p>
+      <dl class="summary">
+        <dt>Problem</dt><dd>AI tools change every week based on feedback, and every change can open a security gap.</dd>
+        <dt>Solution</dt><dd>One release process: the PM plans releases, IT runs security tests, and tools roll out to Pilot, then Department, then Everyone.</dd>
+        <dt>Result</dt><dd>Try it: watch Contract Clause Checker v1.4 fail a security test, then fix it and roll it out.</dd>
+      </dl>
+      <p class="built"><b>Built with:</b> Claude Code · HTML and JavaScript · no AI model, sample data</p>
+      <div class="links">
+        <a class="btn primary" href="/ai-tools/">Try the demo</a>
+        <a class="btn f-blue" href="/ai-tools/#it">IT Harness</a>
+        <a class="btn f-purple" href="/ai-tools/#tools">Deployed Tools</a>
+      </div>
+      <details class="more">
+        <summary>More details</summary>
       <dl>
         <dt>Problem</dt><dd>A company builds many AI tools for non-engineering teams. Each tool keeps changing based on feedback.
           <ul class="dd-list">
@@ -376,12 +416,8 @@ try { var v = new URLSearchParams(location.search).get('view');
           </ul>
         </dd>
       </dl>
-      <div class="links">
-        <a class="btn primary" href="/ai-tools/">Try the demo</a>
-        <a class="btn f-blue" href="/ai-tools/#it">IT Harness</a>
-        <a class="btn f-purple" href="/ai-tools/#tools">Deployed Tools</a>
-      </div>
       <p class="note">Portfolio concept. All people and data are fictional.</p>
+      </details>
     </article>
     <article class="card" aria-labelledby="p-dcr">
       <div class="card-top"><span class="badge proto">Prototype</span><span class="when">Concept · December 2026</span></div>
@@ -400,6 +436,18 @@ try { var v = new URLSearchParams(location.search).get('view');
         <div class="dots" aria-hidden="true"></div>
       </div>
       <p class="decision">Track every network device in every rack, at a glance.</p>
+      <dl class="summary">
+        <dt>Problem</dt><dd>Data center teams lose track of what is installed where, and whether it is reachable.</dd>
+        <dt>Solution</dt><dd>One inventory for every device in every rack, with live ping status and Excel export.</dd>
+        <dt>Result</dt><dd>Live on Vercel with a Neon database since December 8, 2026.</dd>
+      </dl>
+      <p class="built"><b>Built with:</b> Kiro CLI · Next.js · Neon · Vercel</p>
+      <div class="links">
+        <a class="btn primary" href="https://datacenter-rack-manager-7jdb.vercel.app/" target="_blank" rel="noopener">Try the demo ↗</a>
+        <a class="btn f-blue" href="https://github.com/sivanandco-ux/datacenter-rack-manager" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+      <details class="more">
+        <summary>More details</summary>
       <dl>
         <dt>Problem</dt><dd>Data center teams lose track of what is installed where.
           <ul class="dd-list">
@@ -437,11 +485,8 @@ try { var v = new URLSearchParams(location.search).get('view');
           </ul>
         </dd>
       </dl>
-      <div class="links">
-        <a class="btn primary" href="https://datacenter-rack-manager-7jdb.vercel.app/" target="_blank" rel="noopener">Try the demo ↗</a>
-        <a class="btn f-blue" href="https://github.com/sivanandco-ux/datacenter-rack-manager" target="_blank" rel="noopener">GitHub ↗</a>
-      </div>
       <p class="note">Portfolio concept. All racks, devices and contacts are fictional. Built entirely with Kiro CLI — no manual code written.</p>
+      </details>
     </article>
 
     <article class="card" aria-labelledby="p0f">
@@ -459,6 +504,17 @@ try { var v = new URLSearchParams(location.search).get('view');
         <div class="dots" aria-hidden="true"></div>
       </div>
       <p class="decision">One request, eight checkpoints.</p>
+      <dl class="summary">
+        <dt>Problem</dt><dd>AI agents read files, call tools and send email, so one trick or mistake can leak company data.</dd>
+        <dt>Solution</dt><dd>8 controls, from sign-in to human approval, shown through one request at a fictional company.</dd>
+      </dl>
+      <p class="built"><b>Built with:</b> Claude Code · HTML and JavaScript · Vercel</p>
+      <div class="links">
+        <a class="btn primary" href="/ai-architecture/secure/">See the 8 controls</a>
+        <a class="btn f-blue" href="/ai-architecture/">Reference architecture</a>
+      </div>
+      <details class="more">
+        <summary>More details</summary>
       <dl>
         <dt>Problem</dt><dd>AI agents read files, call tools and send email for people.
           <ul class="dd-list">
@@ -489,11 +545,8 @@ try { var v = new URLSearchParams(location.search).get('view');
           </ul>
         </dd>
       </dl>
-      <div class="links">
-        <a class="btn primary" href="/ai-architecture/secure/">See the 8 controls</a>
-        <a class="btn f-blue" href="/ai-architecture/">Reference architecture</a>
-      </div>
       <p class="note">General guidance with fictional examples. Not legal or security advice for any specific company.</p>
+      </details>
     </article>
 
     <article class="card" aria-labelledby="p0e">
@@ -509,6 +562,19 @@ try { var v = new URLSearchParams(location.search).get('view');
         <div class="dots" aria-hidden="true"></div>
       </div>
       <p class="decision">Find the problem before picking the tool.</p>
+      <dl class="summary">
+        <dt>Problem</dt><dd>AI requests arrive by email and chat, vague and often duplicated.</dd>
+        <dt>Solution</dt><dd>One form. AI sums up each request, suggests urgency and links duplicates. A person sends every follow-up.</dd>
+        <dt>Result</dt><dd>Live with 17 requests across 10 departments.</dd>
+      </dl>
+      <p class="built"><b>Built with:</b> Claude Code · Claude Sonnet 5.5 · Neon · Vercel</p>
+      <div class="links">
+        <a class="btn primary" href="/ai-intake/">Try the demo</a>
+        <a class="btn f-blue" href="/ai-intake/#dash">Dashboard</a>
+        <a class="btn f-purple" href="/ai-intake/#log">Activity log</a>
+      </div>
+      <details class="more">
+        <summary>More details</summary>
       <dl>
         <dt>Problem</dt><dd>Employees know which tasks eat their time, but the AI team rarely hears about them.
           <ul class="dd-list">
@@ -550,12 +616,8 @@ try { var v = new URLSearchParams(location.search).get('view');
           </ul>
         </dd>
       </dl>
-      <div class="links">
-        <a class="btn primary" href="/ai-intake/">Try the demo</a>
-        <a class="btn f-blue" href="/ai-intake/#dash">Dashboard</a>
-        <a class="btn f-purple" href="/ai-intake/#log">Activity log</a>
-      </div>
       <p class="note">Portfolio concept. All people and data are fictional. Emails open in your own mail app; nothing is sent automatically.</p>
+      </details>
     </article>
 
     <article class="card" aria-labelledby="p0d">
@@ -571,6 +633,20 @@ try { var v = new URLSearchParams(location.search).get('view');
         <button class="nav prev" type="button" aria-label="Previous screenshot">‹</button><button class="nav next" type="button" aria-label="Next screenshot">›</button>
         <div class="dots" aria-hidden="true"></div>
       </div>
+      <p class="decision">One AI drafts, a second AI checks, and the employee decides.</p>
+      <dl class="summary">
+        <dt>Problem</dt><dd>Employees are short on headspace, and most workplace AI adds noise or acts without oversight.</dd>
+        <dt>Solution</dt><dd>A personal assistant: one AI drafts, a second AI checks, and the person approves every draft.</dd>
+        <dt>Result</dt><dd>All 7 of Rachel's test requests passed. 4 had mistakes caught and fixed before she saw them. <a href="https://prima-assistant.vercel.app/demo/recruiter/visual?tab=tested">What we tested →</a></dd>
+      </dl>
+      <p class="built"><b>Built with:</b> Claude Code · Claude Opus 5.5 (two agents) · Next.js · Vercel</p>
+      <div class="links">
+        <a class="btn primary" href="https://prima-assistant.vercel.app/">Try the demo ↗</a>
+        <a class="btn f-blue" href="https://prima-assistant.vercel.app/program">Program ↗</a>
+        <a class="btn f-purple" href="https://prima-assistant.vercel.app/how">How it works ↗</a>
+      </div>
+      <details class="more">
+        <summary>More details</summary>
       <dl>
         <dt>Problem</dt><dd>Employees are short on headspace, not information.
           <ul class="dd-list">
@@ -611,13 +687,11 @@ try { var v = new URLSearchParams(location.search).get('view');
         <li><span class="agent-num">Employee</span><span class="agent-tag person">Decides</span><span class="agent-text">Approves, edits or rejects every draft. Nothing is sent without them.</span></li>
       </ul>
       <div class="links">
-        <a class="btn primary" href="https://prima-assistant.vercel.app/">Try the demo ↗</a>
-        <a class="btn f-blue" href="https://prima-assistant.vercel.app/program">Program ↗</a>
-        <a class="btn f-purple" href="https://prima-assistant.vercel.app/how">How it works ↗</a>
         <a class="btn f-teal" href="https://prima-assistant.vercel.app/design">System design ↗</a>
         <a class="btn f-orange" href="https://prima-assistant.vercel.app/cost">Cost ↗</a>
       </div>
       <p class="note">Portfolio concept. All people and data are fictional. Nothing is sent, approved or paid.</p>
+      </details>
     </article>
 
     <article class="card" aria-labelledby="p0c">
@@ -634,6 +708,18 @@ try { var v = new URLSearchParams(location.search).get('view');
         <div class="dots" aria-hidden="true"></div>
       </div>
       <p class="decision">AI Tools Usage</p>
+      <dl class="summary">
+        <dt>Problem</dt><dd>Companies add AI tools faster than they can tell which ones pay off.</dd>
+        <dt>Solution</dt><dd>One dashboard of usage, cost, ratings and hours saved, with a suggestion to expand, keep, fix or cut each tool.</dd>
+        <dt>Result</dt><dd>Found $99,100 a year in unused Slack AI seats and 3 tools worth expanding.</dd>
+      </dl>
+      <p class="built"><b>Built with:</b> Claude Code · Claude Opus 5.5 · Next.js · Vercel</p>
+      <div class="links">
+        <a class="btn primary" href="https://ai-program-dashboard.vercel.app/">Try the demo ↗</a>
+        <a class="btn" href="https://ai-program-dashboard.vercel.app/design">System Architecture &amp; Prompt Flow ↗</a>
+      </div>
+      <details class="more">
+        <summary>More details</summary>
       <dl>
         <dt>Problem</dt><dd>Companies add AI tools faster than they can tell what works.
           <ul class="dd-list">
@@ -675,11 +761,8 @@ try { var v = new URLSearchParams(location.search).get('view');
           </ul>
         </dd>
       </dl>
-      <div class="links">
-        <a class="btn primary" href="https://ai-program-dashboard.vercel.app/">Try the demo ↗</a>
-        <a class="btn" href="https://ai-program-dashboard.vercel.app/design">System Architecture &amp; Prompt Flow ↗</a>
-      </div>
       <p class="note">Portfolio concept. Real product names for realism only; no vendor is affiliated. All data is simulated.</p>
+      </details>
     </article>
 
     <article class="card" aria-labelledby="p0b">
@@ -694,6 +777,18 @@ try { var v = new URLSearchParams(location.search).get('view');
         <div class="dots" aria-hidden="true"></div>
       </div>
       <p class="decision">AI drafts it, rules decide what can go out.</p>
+      <dl class="summary">
+        <dt>Problem</dt><dd>Analyst briefings are slow to prepare, and one wrong number or leaked customer name can end up in a published report.</dd>
+        <dt>Solution</dt><dd>AI drafts only from approved documents, and every sentence is checked before anything leaves the company.</dd>
+        <dt>Result</dt><dd>All 20 questions drafted and checked in under 2 minutes for about $0.35. Nothing confidential reached the draft.</dd>
+      </dl>
+      <p class="built"><b>Built with:</b> Claude Code · Claude Opus 5.5 · Next.js · Vercel</p>
+      <div class="links">
+        <a class="btn primary" href="https://analyst-brief-assistant.vercel.app/brief">Try the demo ↗</a>
+        <a class="btn" href="https://analyst-brief-assistant.vercel.app/">Work search ↗</a>
+      </div>
+      <details class="more">
+        <summary>More details</summary>
       <dl>
         <dt>Problem</dt><dd>Analyst reports shape which vendors buyers shortlist.
           <ul class="dd-list">
@@ -732,11 +827,8 @@ try { var v = new URLSearchParams(location.search).get('view');
           </ul>
         </dd>
       </dl>
-      <div class="links">
-        <a class="btn primary" href="https://analyst-brief-assistant.vercel.app/brief">Try the demo ↗</a>
-        <a class="btn" href="https://analyst-brief-assistant.vercel.app/">Work search ↗</a>
-      </div>
       <p class="note">Portfolio concept. Not affiliated with Glean. All data is invented.</p>
+      </details>
     </article>
 
     <article class="card" aria-labelledby="p0">
@@ -751,6 +843,17 @@ try { var v = new URLSearchParams(location.search).get('view');
         <div class="dots" aria-hidden="true"></div>
       </div>
       <p class="decision">Fix the cause, not each ticket.</p>
+      <dl class="summary">
+        <dt>Problem</dt><dd>One failing VPN gateway can send 40+ differently worded tickets to the service desk in minutes.</dd>
+        <dt>Solution</dt><dd>AI treats the flood as one incident, fixes the cause once and keeps everyone informed.</dd>
+        <dt>Result</dt><dd>A Monday-morning outage, from first alert to closed incident, in a 1-minute demo.</dd>
+      </dl>
+      <p class="built"><b>Built with:</b> Claude Code · scripted simulation · Vercel</p>
+      <div class="links">
+        <a class="btn primary" href="/vpn-outage/">Try the demo</a>
+      </div>
+      <details class="more">
+        <summary>More details</summary>
       <dl>
         <dt>Problem</dt><dd>
           <ul class="dd-list">
@@ -783,10 +886,8 @@ try { var v = new URLSearchParams(location.search).get('view');
           </ul>
         </dd>
       </dl>
-      <div class="links">
-        <a class="btn primary" href="/vpn-outage/">Try the demo</a>
-      </div>
       <p class="note">Portfolio concept. Not affiliated with any vendor. All data is invented.</p>
+      </details>
     </article>
 
     <article class="card" aria-labelledby="p1">
@@ -801,6 +902,17 @@ try { var v = new URLSearchParams(location.search).get('view');
         <div class="dots" aria-hidden="true"></div>
       </div>
       <p class="decision">Where AI should not act alone.</p>
+      <dl class="summary">
+        <dt>Problem</dt><dd>Webinar questions arrive faster than a moderator can read them, and the best ones get buried.</dd>
+        <dt>Solution</dt><dd>AI groups duplicates and ranks questions. The moderator approves what reaches the speaker.</dd>
+        <dt>Result</dt><dd>A full webinar, from first question to follow-up, in a 2-minute demo.</dd>
+      </dl>
+      <p class="built"><b>Built with:</b> Claude Code · Claude Opus 5.5 (optional live mode) · React · Vercel</p>
+      <div class="links">
+        <a class="btn primary" href="https://live-qa-copilot.vercel.app">Try the demo ↗</a>
+      </div>
+      <details class="more">
+        <summary>More details</summary>
       <dl>
         <dt>Problem</dt><dd>Webinars bring the best customer questions, but:
           <ul class="dd-list">
@@ -833,10 +945,8 @@ try { var v = new URLSearchParams(location.search).get('view');
           </ul>
         </dd>
       </dl>
-      <div class="links">
-        <a class="btn primary" href="https://live-qa-copilot.vercel.app">Try the demo ↗</a>
-      </div>
       <p class="note">Portfolio concept. Not affiliated with Zoom. All data is invented.</p>
+      </details>
     </article>
 
     <article class="card" aria-labelledby="p2">
@@ -854,6 +964,17 @@ try { var v = new URLSearchParams(location.search).get('view');
         <div class="dots" aria-hidden="true"></div>
       </div>
       <p class="decision">From marketplace to planning tool.</p>
+      <dl class="summary">
+        <dt>Problem</dt><dd>Matching clients with home cooks made the platform liable for possibly unpermitted food sales, even with vetting.</dd>
+        <dt>Solution</dt><dd>Drop the marketplace. Offer a free calculator that shows whether selling food is worth it in your state, before you buy permits.</dd>
+        <dt>Result</dt><dd>Live and free. No signup.</dd>
+      </dl>
+      <p class="built"><b>Built with:</b> Claude Code · Claude Haiku 4.5 and Opus 4.8 · Next.js · Supabase · Vercel</p>
+      <div class="links">
+        <a class="btn primary" href="https://cookmatch-flame.vercel.app/plan">Plan a gig ↗</a>
+      </div>
+      <details class="more">
+        <summary>More details</summary>
       <dl>
         <dt>Problem</dt><dd>Matching clients with home cooks made the platform liable for possibly unpermitted food sales, even with vetting.</dd>
         <dt>Solution</dt><dd>Drop the marketplace. Offer a free calculator instead:
@@ -878,9 +999,7 @@ try { var v = new URLSearchParams(location.search).get('view');
           </ul>
         </dd>
       </dl>
-      <div class="links">
-        <a class="btn primary" href="https://cookmatch-flame.vercel.app/plan">Plan a gig ↗</a>
-      </div>
+      </details>
     </article>
 
     <article class="card" aria-labelledby="p3">
@@ -900,6 +1019,18 @@ try { var v = new URLSearchParams(location.search).get('view');
         <div class="dots" aria-hidden="true"></div>
       </div>
       <p class="decision">Grow sustainably, not with outside money.</p>
+      <dl class="summary">
+        <dt>Problem</dt><dd>2,000+ units sold and 7 of 59 wholesale prospects converted in 4 months, but growth needed outside money.</dd>
+        <dt>Solution</dt><dd>Stay small on purpose and hand operations to family, using Sivan Ops, an operations tool built in one day for under $10.</dd>
+        <dt>Result</dt><dd>Stable and growing under family operators.</dd>
+      </dl>
+      <p class="built"><b>Built with:</b> Claude Code · Next.js · Supabase · Vercel</p>
+      <div class="links">
+        <a class="btn" href="https://sivanspices.com">Visit Sivan Spices ↗</a>
+        <a class="btn" href="https://cookmatch-flame.vercel.app/vision">Goal &amp; vision ↗</a>
+      </div>
+      <details class="more">
+        <summary>More details</summary>
       <dl>
         <dt>Problem</dt><dd>
           <ul class="dd-list">
@@ -925,11 +1056,8 @@ try { var v = new URLSearchParams(location.search).get('view');
           </ul>
         </dd>
       </dl>
-      <div class="links">
-        <a class="btn" href="https://sivanspices.com">Visit Sivan Spices ↗</a>
-        <a class="btn" href="https://cookmatch-flame.vercel.app/vision">Goal &amp; vision ↗</a>
-      </div>
       <p class="note">Sivan Ops is internal and holds real customer data, so there's no public demo.</p>
+      </details>
     </article>
 
     <article class="card" aria-labelledby="p4">
@@ -941,6 +1069,17 @@ try { var v = new URLSearchParams(location.search).get('view');
         </div>
       </div>
       <p class="decision">Wind down the pilot.</p>
+      <dl class="summary">
+        <dt>Problem</dt><dd>6 deals closed through referral realtors, but growth depended on trusted local experts, long closing cycles and no open pricing data.</dd>
+        <dt>Solution</dt><dd>Growth needed a dedicated local lead, so stop the pilot instead of forcing it.</dd>
+        <dt>Result</dt><dd>Pilot wound down after 6 closed deals.</dd>
+      </dl>
+      <p class="built"><b>Built with:</b> Figma, then Claude Code · Next.js · Neon · Vercel</p>
+      <div class="links">
+        <a class="btn" href="https://sivanproperties.vercel.app/listings/cmtrx1zpz000004jzcdpgeugl">See a sample listing ↗</a>
+      </div>
+      <details class="more">
+        <summary>More details</summary>
       <dl>
         <dt>Problem</dt><dd>6 sales and rentals closed through referral realtors. But growth depended on:
           <ul class="dd-list">
@@ -965,14 +1104,13 @@ try { var v = new URLSearchParams(location.search).get('view');
           </ul>
         </dd>
       </dl>
-      <div class="links">
-        <a class="btn" href="https://sivanproperties.vercel.app/listings/cmtrx1zpz000004jzcdpgeugl">See a sample listing ↗</a>
-      </div>
+      </details>
     </article>
   </main>
 
   <footer>
     <p><a href="https://www.linkedin.com/in/tarajagan">LinkedIn ↗</a></p>
+    <p>All prototypes use fictional companies, people and data unless marked otherwise.</p>
     <p>Projects built with Claude Code and <a href="https://kiro.dev" target="_blank" rel="noopener">Kiro CLI ↗</a>.</p>
   </footer>
 </div>
