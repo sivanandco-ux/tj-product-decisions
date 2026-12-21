@@ -21,5 +21,5 @@ The user runs the deploy: `npx vercel deploy --prod --yes --scope sivanspices`. 
 
 - Visible on a card: one-line summary, one-sentence Problem and Solution, Result if any, at most 3 buttons. Everything else goes inside `<details class="more">`.
 - No visible "Built with" line. Inside details, say "Claude" with no version number; no framework versions; avoid "plain HTML", "no AI model", "scripted".
-- Prototype dates: type word only ("Concept", "Plan", "Reference"), no month or year. Ventures keep their years.
+- Prototype cards: badge only, no `.when` label (no date, no "Concept"/"Plan"). Ventures keep their years.
 - Page order: AI work first, then the "More projects" group (Data Center & Network), then "Ventures" (Marketplaces, CPG).
