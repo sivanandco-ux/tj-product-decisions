@@ -98,6 +98,9 @@ try { var v = new URLSearchParams(location.search).get('view');
   .decision { font-size: 16px; color: var(--muted); margin: 0 0 20px; }
   dl + .decision { margin-top: 24px; }
   .decision { font-size: 18px; font-weight: 600; color: var(--fg); margin: 2px 0 18px; }
+  .group-head { margin: 28px 0 0; }
+  .group-head h2 { font-size: 15px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0; }
+  .group-head p { margin: 4px 0 0; font-size: 14.5px; color: var(--muted); }
   .built { font-size: 13.5px; color: var(--subtle); margin: 16px 0 0; }
   .built b { font-weight: 600; }
   details.more { margin-top: 18px; border-top: 1px solid var(--border); padding-top: 12px; }
@@ -194,14 +197,6 @@ try { var v = new URLSearchParams(location.search).get('view');
     <p class="toc-title" id="toc-title">Index</p>
     <div class="toc-grid">
       <section>
-        <h3>Data Center &amp; Network</h3>
-        <ul>
-          <li><a href="#p-snmp">Device Monitoring Using SNMP v2c</a></li>
-          <li><a href="#p-dcr">Data Center Rack Manager</a></li>
-          <li><a href="#p0">VPN Outage to Resolution</a></li>
-        </ul>
-      </section>
-      <section>
         <h3>Platform Design</h3>
         <ul>
           <li><a href="#p-um">Intelligent Utilization Report using MCP</a></li>
@@ -225,6 +220,14 @@ try { var v = new URLSearchParams(location.search).get('view');
         </ul>
       </section>
       <section>
+        <h3>Data Center &amp; Network</h3>
+        <ul>
+          <li><a href="#p-snmp">Device Monitoring Using SNMP</a></li>
+          <li><a href="#p-dcr">Data Center Rack Manager</a></li>
+          <li><a href="#p0">VPN Outage to Resolution</a></li>
+        </ul>
+      </section>
+      <section>
         <h3>Marketplaces</h3>
         <ul>
           <li><a href="#p2">Sivan Cooks</a></li>
@@ -243,7 +246,7 @@ try { var v = new URLSearchParams(location.search).get('view');
 
   <main>
     <article class="card" aria-labelledby="p-um">
-      <div class="card-top"><span class="badge proto">Prototype</span><span class="when">December 2026</span></div>
+      <div class="card-top"><span class="badge proto">Prototype</span></div>
       <h2 id="p-um">Intelligent Utilization Report using MCP</h2>
       <div class="carousel" data-carousel aria-roledescription="carousel" aria-label="Screenshots">
         <div class="track" tabindex="0">
@@ -263,7 +266,6 @@ try { var v = new URLSearchParams(location.search).get('view');
         <dt>Solution</dt><dd>A working MCP server that turns SNMP readings into monthly chargeback statements, and Claude double-checks each one.</dd>
         <dt>Result</dt><dd>Live with 18 MCP tools. Each statement gets 6 automatic checks and an AI review.</dd>
       </dl>
-      <p class="built"><b>Built with:</b> Claude Code · Claude API · MCP TypeScript SDK · Neon · Vercel</p>
       <div class="links">
         <a class="btn primary" href="/utilization-mcp/">Take the tour</a>
         <a class="btn f-blue" href="/api/um-pdf?period=2026-11&amp;department=ENG">Sample statement (PDF)</a>
@@ -306,57 +308,8 @@ try { var v = new URLSearchParams(location.search).get('view');
       </details>
     </article>
 
-    <article class="card" aria-labelledby="p-snmp">
-      <div class="card-top"><span class="badge proto">Prototype</span><span class="when">Plan · December 2026</span></div>
-      <h2 id="p-snmp">Device Monitoring Using SNMP v2c</h2>
-      <p class="decision">Use SNMP to discover and manage every device that supports SNMP.</p>
-      <dl class="summary">
-        <dt>Problem</dt><dd>Sites need to monitor every device, and SNMP is the one protocol nearly all of them support.</dd>
-        <dt>Solution</dt><dd>A three-phase plan and a demo: discover a subnet, see every device, and poll it on a schedule.</dd>
-      </dl>
-      <p class="built"><b>Built with:</b> Claude Code · HTML and JavaScript · Neon · Vercel</p>
-      <div class="links">
-        <a class="btn primary" href="/snmp-support/#demo">Try the demo</a>
-        <a class="btn f-blue" href="/snmp-support/#plan">Plan</a>
-        <a class="btn f-purple" href="/snmp-support/#ref">MIBs &amp; database</a>
-      </div>
-      <details class="more">
-        <summary>More details</summary>
-      <dl>
-        <dt>Problem</dt><dd>
-          <ul class="dd-list">
-            <li>Sites need comprehensive monitoring of every device</li>
-            <li>SNMP is supported by most devices, so it gives the widest coverage</li>
-          </ul>
-        </dd>
-        <dt>Solution</dt><dd>
-          <ul class="dd-list">
-            <li>A three-phase plan you can check off: SNMP support, a test environment, then integration with existing management</li>
-            <li>The standard MIBs to poll, how often, and the database tables to store the values</li>
-          </ul>
-        </dd>
-        <dt>How it works</dt><dd>
-          <ul class="dd-list">
-            <li>Discover a subnet and see every device that answers</li>
-            <li>Click a device for its details, SNMP version and settings, every monitored item and its latest value</li>
-            <li>Device information is polled once a day; component information every 60 minutes, changeable per device with one click</li>
-            <li>Ports, 7-day history and a poll log, including a device that doesn't respond</li>
-          </ul>
-        </dd>
-        <dt>Built with</dt><dd>
-          <ul class="dd-list">
-            <li><b>Claude Code</b> — Anthropic's agentic coding tool, run in the terminal.</li>
-            <li><b>Stack:</b> Plain HTML · JavaScript · Neon Postgres (shared plan checklist) · Vercel</li>
-            <li><b>All devices and values are simulated.</b> No real network is scanned.</li>
-          </ul>
-        </dd>
-      </dl>
-      <p class="note">Portfolio concept. All devices and values are invented.</p>
-      </details>
-    </article>
-
     <article class="card" aria-labelledby="p0g">
-      <div class="card-top"><span class="badge proto">Prototype</span><span class="when">Concept · December 2026</span></div>
+      <div class="card-top"><span class="badge proto">Prototype</span><span class="when">Concept</span></div>
       <h2 id="p0g">AI Tool Release Management</h2>
       <div class="carousel" data-carousel aria-roledescription="carousel" aria-label="Screenshots">
         <div class="track" tabindex="0">
@@ -377,7 +330,6 @@ try { var v = new URLSearchParams(location.search).get('view');
         <dt>Solution</dt><dd>One release process: the PM plans releases, IT runs security tests, and tools roll out to Pilot, then Department, then Everyone.</dd>
         <dt>Result</dt><dd>Try it: watch Contract Clause Checker v1.4 fail a security test, then fix it and roll it out.</dd>
       </dl>
-      <p class="built"><b>Built with:</b> Claude Code · HTML and JavaScript · no AI model, sample data</p>
       <div class="links">
         <a class="btn primary" href="/ai-tools/">Try the demo</a>
         <a class="btn f-blue" href="/ai-tools/#it">IT Harness</a>
@@ -412,85 +364,16 @@ try { var v = new URLSearchParams(location.search).get('view');
         <dt>Built with</dt><dd>
           <ul class="dd-list">
             <li><b>Claude Code</b> — Anthropic's agentic coding tool, run in the terminal.</li>
-            <li><b>Stack:</b> Plain HTML · JavaScript · browser storage (no AI model; sample data)</li>
+            <li><b>Stack:</b> JavaScript · runs in the browser with sample data</li>
           </ul>
         </dd>
       </dl>
       <p class="note">Portfolio concept. All people and data are fictional.</p>
       </details>
     </article>
-    <article class="card" aria-labelledby="p-dcr">
-      <div class="card-top"><span class="badge proto">Prototype</span><span class="when">Concept · December 2026</span></div>
-      <h2 id="p-dcr">Data Center Rack Manager</h2>
-      <div class="carousel" data-carousel aria-roledescription="carousel" aria-label="Screenshots">
-        <div class="track" tabindex="0">
-          <figure class="slide"><a href="https://datacenter-rack-manager-7jdb.vercel.app/" target="_blank" rel="noopener"><img src="/news/img/c/dcr-1.jpg" alt="Status at a glance: 46 devices, how many are online, degraded or offline" loading="lazy" width="960" height="600"></a><figcaption>Status at a glance: 46 devices, how many are online, degraded or offline</figcaption></figure>
-          <figure class="slide"><a href="https://datacenter-rack-manager-7jdb.vercel.app/" target="_blank" rel="noopener"><img src="/news/img/c/dcr-2.jpg" alt="Active Devices: every device with IP, serial number, firmware and live ping status" loading="lazy" width="960" height="600"></a><figcaption>Active Devices: every device with IP, serial number, firmware and live ping status</figcaption></figure>
-          <figure class="slide"><a href="https://datacenter-rack-manager-7jdb.vercel.app/" target="_blank" rel="noopener"><img src="/news/img/c/dcr-offrack.jpg" alt="Off-Rack: staged, spare and decommissioned devices by storage location" loading="lazy" width="960" height="600"></a><figcaption>Off-Rack: staged, spare and decommissioned devices by storage location</figcaption></figure>
-          <figure class="slide"><a href="https://datacenter-rack-manager-7jdb.vercel.app/" target="_blank" rel="noopener"><img src="/news/img/c/dcr-equipment.jpg" alt="Equipment: cables, panels and tools tracked by location and quantity" loading="lazy" width="960" height="600"></a><figcaption>Equipment: cables, panels and tools tracked by location and quantity</figcaption></figure>
-          <figure class="slide"><a href="https://datacenter-rack-manager-7jdb.vercel.app/" target="_blank" rel="noopener"><img src="/news/img/c/dcr-connections.jpg" alt="Connections: 239 physical and logical links between devices" loading="lazy" width="960" height="600"></a><figcaption>Connections: 239 physical and logical links between devices</figcaption></figure>
-          <figure class="slide"><a href="https://datacenter-rack-manager-7jdb.vercel.app/" target="_blank" rel="noopener"><img src="/news/img/c/dcr-elevation.jpg" alt="Elevation: a front view of each rack, color-coded by device type" loading="lazy" width="960" height="600"></a><figcaption>Elevation: a front view of each rack, color-coded by device type</figcaption></figure>
-          <figure class="slide"><a href="https://datacenter-rack-manager-7jdb.vercel.app/" target="_blank" rel="noopener"><img src="/news/img/c/dcr-racks.jpg" alt="Racks: building, location and contact for each rack" loading="lazy" width="960" height="600"></a><figcaption>Racks: building, location and contact for each rack</figcaption></figure>
-        </div>
-        <button class="nav prev" type="button" aria-label="Previous screenshot">‹</button><button class="nav next" type="button" aria-label="Next screenshot">›</button>
-        <div class="dots" aria-hidden="true"></div>
-      </div>
-      <p class="decision">Track every network device in every rack, at a glance.</p>
-      <dl class="summary">
-        <dt>Problem</dt><dd>Data center teams lose track of what is installed where, and whether it is reachable.</dd>
-        <dt>Solution</dt><dd>One inventory for every device in every rack, with live ping status and Excel export.</dd>
-        <dt>Result</dt><dd>Live on Vercel with a Neon database since December 8, 2026.</dd>
-      </dl>
-      <p class="built"><b>Built with:</b> Kiro CLI · Next.js · Neon · Vercel</p>
-      <div class="links">
-        <a class="btn primary" href="https://datacenter-rack-manager-7jdb.vercel.app/" target="_blank" rel="noopener">Try the demo ↗</a>
-        <a class="btn f-blue" href="https://github.com/sivanandco-ux/datacenter-rack-manager" target="_blank" rel="noopener">GitHub ↗</a>
-      </div>
-      <details class="more">
-        <summary>More details</summary>
-      <dl>
-        <dt>Problem</dt><dd>Data center teams lose track of what is installed where.
-          <ul class="dd-list">
-            <li>Device records live in spreadsheets that go out of date</li>
-            <li>Serial numbers, install dates and rack contacts are scattered or missing</li>
-            <li>No one knows whether a device is reachable without walking the floor</li>
-          </ul>
-        </dd>
-        <dt>Solution</dt><dd>One inventory tool for every device across every rack.
-          <ul class="dd-list">
-            <li>Rack and device list with alternating rows for easy reading</li>
-            <li>Inline editing — fill a missing field without leaving the row</li>
-            <li>Simulated periodic ping with up / degraded / down status and latency</li>
-            <li>Per-rack contact (name, email, mobile) and a lab-level contact</li>
-            <li>One-click export to Excel with a Rack Contacts tab included</li>
-            <li>Email form that opens your mail app with the report subject pre-filled</li>
-          </ul>
-        </dd>
-        <dt>How it works</dt><dd>
-          <ul class="dd-list">
-            <li>3 simulated racks, 7 devices across Cisco, Palo Alto, Dell, HPE, Juniper and Aruba</li>
-            <li>Ping status refreshes automatically every 30 seconds</li>
-            <li>Every action and error is written to an activity log</li>
-            <li>Built to grow: the data model and API routes are structured for future features</li>
-          </ul>
-        </dd>
-        <dt>Result</dt><dd>Live on Vercel with a Neon PostgreSQL database. First deployed December 8, 2026.</dd>
-        <dt>Built with</dt><dd>
-          <ul class="dd-list">
-            <li><b>Kiro CLI</b> — an open-source, AWS-backed agentic coding tool. Free to use. Runs locally in your terminal and coordinates AI models on your behalf. <a href="https://kiro.dev" target="_blank" rel="noopener">kiro.dev ↗</a></li>
-            <li><b>Model:</b> Auto (server-selected). Kiro routes each request to the best available model. This project was built using Claude models (Anthropic) via Kiro's Auto routing. No RAG — Kiro reads your local codebase directly as context.</li>
-            <li><b>Amazon Ergo-1.0</b> is AWS's own open-weight model (1.1T parameters, MoE architecture, 1M context window), purpose-built for coding and agentic workflows. It is available in Kiro today — switch to it in Kiro CLI by running <code>/model</code> and selecting Amazon Ergo. A future version of this project could run entirely on AWS-native models.</li>
-            <li><b>Stack:</b> Next.js 16 · TypeScript · Tailwind CSS 4 · Neon PostgreSQL (serverless) · xlsx for Excel export · Vercel</li>
-            <li><b>All device data is simulated.</b> No real network devices or IP addresses.</li>
-          </ul>
-        </dd>
-      </dl>
-      <p class="note">Portfolio concept. All racks, devices and contacts are fictional. Built entirely with Kiro CLI — no manual code written.</p>
-      </details>
-    </article>
 
     <article class="card" aria-labelledby="p0f">
-      <div class="card-top"><span class="badge proto">Guide</span><span class="when">Reference · 2026</span></div>
+      <div class="card-top"><span class="badge proto">Guide</span><span class="when">Reference</span></div>
       <h2 id="p0f">Securing AI Agents: 8 Controls</h2>
       <div class="carousel" data-carousel aria-roledescription="carousel" aria-label="Screenshots">
         <div class="track" tabindex="0">
@@ -508,7 +391,6 @@ try { var v = new URLSearchParams(location.search).get('view');
         <dt>Problem</dt><dd>AI agents read files, call tools and send email, so one trick or mistake can leak company data.</dd>
         <dt>Solution</dt><dd>8 controls, from sign-in to human approval, shown through one request at a fictional company.</dd>
       </dl>
-      <p class="built"><b>Built with:</b> Claude Code · HTML and JavaScript · Vercel</p>
       <div class="links">
         <a class="btn primary" href="/ai-architecture/secure/">See the 8 controls</a>
         <a class="btn f-blue" href="/ai-architecture/">Reference architecture</a>
@@ -541,7 +423,7 @@ try { var v = new URLSearchParams(location.search).get('view');
           <ul class="dd-list">
             <li><b>Claude Code</b> — Anthropic's agentic coding tool, run in the terminal.</li>
             <li><b>Model:</b> none in the page. Written and organized with Claude.</li>
-            <li><b>Stack:</b> Plain HTML · JavaScript · Vercel</li>
+            <li><b>Stack:</b> JavaScript · Vercel</li>
           </ul>
         </dd>
       </dl>
@@ -550,7 +432,7 @@ try { var v = new URLSearchParams(location.search).get('view');
     </article>
 
     <article class="card" aria-labelledby="p0e">
-      <div class="card-top"><span class="badge proto">Prototype</span><span class="when">Concept · 2026</span></div>
+      <div class="card-top"><span class="badge proto">Prototype</span><span class="when">Concept</span></div>
       <h2 id="p0e">AI Request Intake</h2>
       <div class="carousel" data-carousel aria-roledescription="carousel" aria-label="Screenshots">
         <div class="track" tabindex="0">
@@ -567,7 +449,6 @@ try { var v = new URLSearchParams(location.search).get('view');
         <dt>Solution</dt><dd>One form. AI sums up each request, suggests urgency and links duplicates. A person sends every follow-up.</dd>
         <dt>Result</dt><dd>Live with 17 requests across 10 departments.</dd>
       </dl>
-      <p class="built"><b>Built with:</b> Claude Code · Claude Sonnet 5.5 · Neon · Vercel</p>
       <div class="links">
         <a class="btn primary" href="/ai-intake/">Try the demo</a>
         <a class="btn f-blue" href="/ai-intake/#dash">Dashboard</a>
@@ -611,8 +492,8 @@ try { var v = new URLSearchParams(location.search).get('view');
         <dt>Built with</dt><dd>
           <ul class="dd-list">
             <li><b>Claude Code</b> — Anthropic's agentic coding tool, run in the terminal.</li>
-            <li><b>Model:</b> Claude Sonnet 5.5 (Anthropic) for summaries, urgency, questions and duplicate linking</li>
-            <li><b>Stack:</b> Plain HTML · JavaScript · Vercel serverless functions · Neon PostgreSQL</li>
+            <li><b>Model:</b> Claude (Anthropic) for summaries, urgency, questions and duplicate linking</li>
+            <li><b>Stack:</b> JavaScript · Vercel serverless functions · Neon PostgreSQL</li>
           </ul>
         </dd>
       </dl>
@@ -621,7 +502,7 @@ try { var v = new URLSearchParams(location.search).get('view');
     </article>
 
     <article class="card" aria-labelledby="p0d">
-      <div class="card-top"><span class="badge proto">Prototype</span><span class="when">Concept · 2026</span></div>
+      <div class="card-top"><span class="badge proto">Prototype</span><span class="when">Concept</span></div>
       <h2 id="p0d">Prima Personal Assistant</h2>
       <div class="carousel" data-carousel aria-roledescription="carousel" aria-label="Screenshots">
         <div class="track" tabindex="0">
@@ -639,7 +520,6 @@ try { var v = new URLSearchParams(location.search).get('view');
         <dt>Solution</dt><dd>A personal assistant: one AI drafts, a second AI checks, and the person approves every draft.</dd>
         <dt>Result</dt><dd>All 7 of Rachel's test requests passed. 4 had mistakes caught and fixed before she saw them. <a href="https://prima-assistant.vercel.app/demo/recruiter/visual?tab=tested">What we tested →</a></dd>
       </dl>
-      <p class="built"><b>Built with:</b> Claude Code · Claude Opus 5.5 (two agents) · Next.js · Vercel</p>
       <div class="links">
         <a class="btn primary" href="https://prima-assistant.vercel.app/">Try the demo ↗</a>
         <a class="btn f-blue" href="https://prima-assistant.vercel.app/program">Program ↗</a>
@@ -674,8 +554,8 @@ try { var v = new URLSearchParams(location.search).get('view');
         <dt>Built with</dt><dd>
           <ul class="dd-list">
             <li><b>Claude Code</b> — Anthropic's agentic coding tool, run in the terminal.</li>
-            <li><b>Model:</b> Claude Opus 5.5 (Anthropic) for both the Creator and Checker agents</li>
-            <li><b>Stack:</b> Next.js 16 · TypeScript · Tailwind CSS 4 · Anthropic SDK · Vercel</li>
+            <li><b>Model:</b> Claude (Anthropic) for both the Creator and Checker agents</li>
+            <li><b>Stack:</b> Next.js · TypeScript · Tailwind CSS · Anthropic SDK · Vercel</li>
             <li><b>Data:</b> fictional records stored as JSON files. No database.</li>
           </ul>
         </dd>
@@ -695,7 +575,7 @@ try { var v = new URLSearchParams(location.search).get('view');
     </article>
 
     <article class="card" aria-labelledby="p0c">
-      <div class="card-top"><span class="badge proto">Prototype</span><span class="when">Concept · 2026</span></div>
+      <div class="card-top"><span class="badge proto">Prototype</span><span class="when">Concept</span></div>
       <h2 id="p0c">AI Program Dashboard</h2>
       <div class="carousel" data-carousel aria-roledescription="carousel" aria-label="Screenshots">
         <div class="track" tabindex="0">
@@ -713,7 +593,6 @@ try { var v = new URLSearchParams(location.search).get('view');
         <dt>Solution</dt><dd>One dashboard of usage, cost, ratings and hours saved, with a suggestion to expand, keep, fix or cut each tool.</dd>
         <dt>Result</dt><dd>Found $99,100 a year in unused Slack AI seats and 3 tools worth expanding.</dd>
       </dl>
-      <p class="built"><b>Built with:</b> Claude Code · Claude Opus 5.5 · Next.js · Vercel</p>
       <div class="links">
         <a class="btn primary" href="https://ai-program-dashboard.vercel.app/">Try the demo ↗</a>
         <a class="btn" href="https://ai-program-dashboard.vercel.app/design">System Architecture &amp; Prompt Flow ↗</a>
@@ -755,8 +634,8 @@ try { var v = new URLSearchParams(location.search).get('view');
         <dt>Built with</dt><dd>
           <ul class="dd-list">
             <li><b>Claude Code</b> — Anthropic's agentic coding tool, run in the terminal.</li>
-            <li><b>Model:</b> Claude Opus 5.5 (Anthropic) for recommendations</li>
-            <li><b>Stack:</b> Next.js 16 · TypeScript · Tailwind CSS 4 · Anthropic SDK · Vercel</li>
+            <li><b>Model:</b> Claude (Anthropic) for recommendations</li>
+            <li><b>Stack:</b> Next.js · TypeScript · Tailwind CSS · Anthropic SDK · Vercel</li>
             <li><b>Data:</b> simulated usage, cost and survey data stored as JSON files</li>
           </ul>
         </dd>
@@ -766,7 +645,7 @@ try { var v = new URLSearchParams(location.search).get('view');
     </article>
 
     <article class="card" aria-labelledby="p0b">
-      <div class="card-top"><span class="badge proto">Prototype</span><span class="when">Concept · 2026</span></div>
+      <div class="card-top"><span class="badge proto">Prototype</span><span class="when">Concept</span></div>
       <h2 id="p0b">Analyst Brief Assistant</h2>
       <div class="carousel" data-carousel aria-roledescription="carousel" aria-label="Screenshots">
         <div class="track" tabindex="0">
@@ -782,7 +661,6 @@ try { var v = new URLSearchParams(location.search).get('view');
         <dt>Solution</dt><dd>AI drafts only from approved documents, and every sentence is checked before anything leaves the company.</dd>
         <dt>Result</dt><dd>All 20 questions drafted and checked in under 2 minutes for about $0.35. Nothing confidential reached the draft.</dd>
       </dl>
-      <p class="built"><b>Built with:</b> Claude Code · Claude Opus 5.5 · Next.js · Vercel</p>
       <div class="links">
         <a class="btn primary" href="https://analyst-brief-assistant.vercel.app/brief">Try the demo ↗</a>
         <a class="btn" href="https://analyst-brief-assistant.vercel.app/">Work search ↗</a>
@@ -821,8 +699,8 @@ try { var v = new URLSearchParams(location.search).get('view');
         <dt>Built with</dt><dd>
           <ul class="dd-list">
             <li><b>Claude Code</b> — Anthropic's agentic coding tool, run in the terminal.</li>
-            <li><b>Model:</b> Claude Opus 5.5 (Anthropic) for drafting and checking</li>
-            <li><b>Stack:</b> Next.js 16 · TypeScript · Tailwind CSS 4 · Anthropic SDK · Vercel</li>
+            <li><b>Model:</b> Claude (Anthropic) for drafting and checking</li>
+            <li><b>Stack:</b> Next.js · TypeScript · Tailwind CSS · Anthropic SDK · Vercel</li>
             <li><b>Data:</b> 63 invented documents stored as Markdown files</li>
           </ul>
         </dd>
@@ -831,67 +709,8 @@ try { var v = new URLSearchParams(location.search).get('view');
       </details>
     </article>
 
-    <article class="card" aria-labelledby="p0">
-      <div class="card-top"><span class="badge proto">Prototype</span><span class="when">Concept · 2026</span></div>
-      <h2 id="p0">VPN Outage to Resolution</h2>
-      <div class="carousel" data-carousel aria-roledescription="carousel" aria-label="Screenshots">
-        <div class="track" tabindex="0">
-          <figure class="slide"><a href="/vpn-outage/"><img src="/news/img/c/vpn-1.jpg" alt="Pick the agent&#x27;s confidence, then watch the Monday outage play out" loading="lazy" width="960" height="600"></a><figcaption>Pick the agent&#x27;s confidence, then watch the Monday outage play out</figcaption></figure>
-          <figure class="slide"><a href="/vpn-outage/"><img src="/news/img/c/vpn-2.jpg" alt="Network, service desk and incident lifecycle side by side" loading="lazy" width="960" height="600"></a><figcaption>Network, service desk and incident lifecycle side by side</figcaption></figure>
-        </div>
-        <button class="nav prev" type="button" aria-label="Previous screenshot">‹</button><button class="nav next" type="button" aria-label="Next screenshot">›</button>
-        <div class="dots" aria-hidden="true"></div>
-      </div>
-      <p class="decision">Fix the cause, not each ticket.</p>
-      <dl class="summary">
-        <dt>Problem</dt><dd>One failing VPN gateway can send 40+ differently worded tickets to the service desk in minutes.</dd>
-        <dt>Solution</dt><dd>AI treats the flood as one incident, fixes the cause once and keeps everyone informed.</dd>
-        <dt>Result</dt><dd>A Monday-morning outage, from first alert to closed incident, in a 1-minute demo.</dd>
-      </dl>
-      <p class="built"><b>Built with:</b> Claude Code · scripted simulation · Vercel</p>
-      <div class="links">
-        <a class="btn primary" href="/vpn-outage/">Try the demo</a>
-      </div>
-      <details class="more">
-        <summary>More details</summary>
-      <dl>
-        <dt>Problem</dt><dd>
-          <ul class="dd-list">
-            <li>One failing VPN gateway can send 40+ tickets to the service desk in minutes</li>
-            <li>Each ticket is worded differently</li>
-            <li>Each is sorted by hand</li>
-          </ul>
-        </dd>
-        <dt>Solution</dt><dd>
-          <ul class="dd-list">
-            <li>Treat the flood as one incident</li>
-            <li>Fix the cause once</li>
-            <li>Keep everyone affected informed</li>
-          </ul>
-        </dd>
-        <dt>How it works</dt><dd>
-          <ul class="dd-list">
-            <li>AI links the tickets to one incident</li>
-            <li>It updates every employee and runs the fix</li>
-            <li>A person approves when the AI isn't sure</li>
-            <li>Shown as a clickable simulation</li>
-          </ul>
-        </dd>
-        <dt>Result</dt><dd>A Monday-morning outage, from first alert to closed incident, in a 1-minute demo.</dd>
-        <dt>Built with</dt><dd>
-          <ul class="dd-list">
-            <li><b>Claude Code</b> — Anthropic's agentic coding tool, run in the terminal.</li>
-            <li><b>Model:</b> none live. The AI steps are a scripted simulation.</li>
-            <li><b>Stack:</b> Plain HTML · JavaScript · Vercel</li>
-          </ul>
-        </dd>
-      </dl>
-      <p class="note">Portfolio concept. Not affiliated with any vendor. All data is invented.</p>
-      </details>
-    </article>
-
     <article class="card" aria-labelledby="p1">
-      <div class="card-top"><span class="badge proto">Prototype</span><span class="when">Concept · 2026</span></div>
+      <div class="card-top"><span class="badge proto">Prototype</span><span class="when">Concept</span></div>
       <h2 id="p1">Webinar Answer Desk</h2>
       <div class="carousel" data-carousel aria-roledescription="carousel" aria-label="Screenshots">
         <div class="track" tabindex="0">
@@ -907,7 +726,6 @@ try { var v = new URLSearchParams(location.search).get('view');
         <dt>Solution</dt><dd>AI groups duplicates and ranks questions. The moderator approves what reaches the speaker.</dd>
         <dt>Result</dt><dd>A full webinar, from first question to follow-up, in a 2-minute demo.</dd>
       </dl>
-      <p class="built"><b>Built with:</b> Claude Code · Claude Opus 5.5 (optional live mode) · React · Vercel</p>
       <div class="links">
         <a class="btn primary" href="https://live-qa-copilot.vercel.app">Try the demo ↗</a>
       </div>
@@ -940,14 +758,192 @@ try { var v = new URLSearchParams(location.search).get('view');
         <dt>Built with</dt><dd>
           <ul class="dd-list">
             <li><b>Claude Code</b> — Anthropic's agentic coding tool, run in the terminal.</li>
-            <li><b>Model:</b> offline grouping by default. Live mode uses Claude Opus 5.5 (Anthropic).</li>
-            <li><b>Stack:</b> React 19 · Vite · TypeScript · Tailwind CSS 4 · Vercel</li>
+            <li><b>Model:</b> offline grouping by default. Live mode uses Claude (Anthropic).</li>
+            <li><b>Stack:</b> React · Vite · TypeScript · Tailwind CSS · Vercel</li>
           </ul>
         </dd>
       </dl>
       <p class="note">Portfolio concept. Not affiliated with Zoom. All data is invented.</p>
       </details>
     </article>
+
+    <div class="group-head"><h2>More projects</h2><p>Network and operations work.</p></div>
+
+    <article class="card" aria-labelledby="p-snmp">
+      <div class="card-top"><span class="badge proto">Prototype</span><span class="when">Plan</span></div>
+      <h2 id="p-snmp">Device Monitoring Using SNMP</h2>
+      <p class="decision">Use SNMP to discover and manage every device that supports SNMP.</p>
+      <dl class="summary">
+        <dt>Problem</dt><dd>Sites need to monitor every device, and SNMP is the one protocol nearly all of them support.</dd>
+        <dt>Solution</dt><dd>A three-phase plan and a demo: discover a subnet, see every device, and poll it on a schedule.</dd>
+      </dl>
+      <div class="links">
+        <a class="btn primary" href="/snmp-support/#demo">Try the demo</a>
+        <a class="btn f-blue" href="/snmp-support/#plan">Plan</a>
+        <a class="btn f-purple" href="/snmp-support/#ref">MIBs &amp; database</a>
+      </div>
+      <details class="more">
+        <summary>More details</summary>
+      <dl>
+        <dt>Problem</dt><dd>
+          <ul class="dd-list">
+            <li>Sites need comprehensive monitoring of every device</li>
+            <li>SNMP is supported by most devices, so it gives the widest coverage</li>
+          </ul>
+        </dd>
+        <dt>Solution</dt><dd>
+          <ul class="dd-list">
+            <li>A three-phase plan you can check off: SNMP support, a test environment, then integration with existing management</li>
+            <li>The standard MIBs to poll, how often, and the database tables to store the values</li>
+          </ul>
+        </dd>
+        <dt>How it works</dt><dd>
+          <ul class="dd-list">
+            <li>Discover a subnet and see every device that answers</li>
+            <li>Click a device for its details, SNMP version and settings, every monitored item and its latest value</li>
+            <li>Device information is polled once a day; component information every 60 minutes, changeable per device with one click</li>
+            <li>Ports, 7-day history and a poll log, including a device that doesn't respond</li>
+          </ul>
+        </dd>
+        <dt>Built with</dt><dd>
+          <ul class="dd-list">
+            <li><b>Claude Code</b> — Anthropic's agentic coding tool, run in the terminal.</li>
+            <li><b>Stack:</b> JavaScript · Neon Postgres (shared plan checklist) · Vercel</li>
+            <li><b>All devices and values are simulated.</b> No real network is scanned.</li>
+          </ul>
+        </dd>
+      </dl>
+      <p class="note">Portfolio concept. All devices and values are invented.</p>
+      </details>
+    </article>
+    <article class="card" aria-labelledby="p-dcr">
+      <div class="card-top"><span class="badge proto">Prototype</span><span class="when">Concept</span></div>
+      <h2 id="p-dcr">Data Center Rack Manager</h2>
+      <div class="carousel" data-carousel aria-roledescription="carousel" aria-label="Screenshots">
+        <div class="track" tabindex="0">
+          <figure class="slide"><a href="https://datacenter-rack-manager-7jdb.vercel.app/" target="_blank" rel="noopener"><img src="/news/img/c/dcr-1.jpg" alt="Status at a glance: 46 devices, how many are online, degraded or offline" loading="lazy" width="960" height="600"></a><figcaption>Status at a glance: 46 devices, how many are online, degraded or offline</figcaption></figure>
+          <figure class="slide"><a href="https://datacenter-rack-manager-7jdb.vercel.app/" target="_blank" rel="noopener"><img src="/news/img/c/dcr-2.jpg" alt="Active Devices: every device with IP, serial number, firmware and live ping status" loading="lazy" width="960" height="600"></a><figcaption>Active Devices: every device with IP, serial number, firmware and live ping status</figcaption></figure>
+          <figure class="slide"><a href="https://datacenter-rack-manager-7jdb.vercel.app/" target="_blank" rel="noopener"><img src="/news/img/c/dcr-offrack.jpg" alt="Off-Rack: staged, spare and decommissioned devices by storage location" loading="lazy" width="960" height="600"></a><figcaption>Off-Rack: staged, spare and decommissioned devices by storage location</figcaption></figure>
+          <figure class="slide"><a href="https://datacenter-rack-manager-7jdb.vercel.app/" target="_blank" rel="noopener"><img src="/news/img/c/dcr-equipment.jpg" alt="Equipment: cables, panels and tools tracked by location and quantity" loading="lazy" width="960" height="600"></a><figcaption>Equipment: cables, panels and tools tracked by location and quantity</figcaption></figure>
+          <figure class="slide"><a href="https://datacenter-rack-manager-7jdb.vercel.app/" target="_blank" rel="noopener"><img src="/news/img/c/dcr-connections.jpg" alt="Connections: 239 physical and logical links between devices" loading="lazy" width="960" height="600"></a><figcaption>Connections: 239 physical and logical links between devices</figcaption></figure>
+          <figure class="slide"><a href="https://datacenter-rack-manager-7jdb.vercel.app/" target="_blank" rel="noopener"><img src="/news/img/c/dcr-elevation.jpg" alt="Elevation: a front view of each rack, color-coded by device type" loading="lazy" width="960" height="600"></a><figcaption>Elevation: a front view of each rack, color-coded by device type</figcaption></figure>
+          <figure class="slide"><a href="https://datacenter-rack-manager-7jdb.vercel.app/" target="_blank" rel="noopener"><img src="/news/img/c/dcr-racks.jpg" alt="Racks: building, location and contact for each rack" loading="lazy" width="960" height="600"></a><figcaption>Racks: building, location and contact for each rack</figcaption></figure>
+        </div>
+        <button class="nav prev" type="button" aria-label="Previous screenshot">‹</button><button class="nav next" type="button" aria-label="Next screenshot">›</button>
+        <div class="dots" aria-hidden="true"></div>
+      </div>
+      <p class="decision">Track every network device in every rack, at a glance.</p>
+      <dl class="summary">
+        <dt>Problem</dt><dd>Data center teams lose track of what is installed where, and whether it is reachable.</dd>
+        <dt>Solution</dt><dd>One inventory for every device in every rack, with live ping status and Excel export.</dd>
+        <dt>Result</dt><dd>Live on Vercel with a Neon database since December 8, 2026.</dd>
+      </dl>
+      <div class="links">
+        <a class="btn primary" href="https://datacenter-rack-manager-7jdb.vercel.app/" target="_blank" rel="noopener">Try the demo ↗</a>
+        <a class="btn f-blue" href="https://github.com/sivanandco-ux/datacenter-rack-manager" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+      <details class="more">
+        <summary>More details</summary>
+      <dl>
+        <dt>Problem</dt><dd>Data center teams lose track of what is installed where.
+          <ul class="dd-list">
+            <li>Device records live in spreadsheets that go out of date</li>
+            <li>Serial numbers, install dates and rack contacts are scattered or missing</li>
+            <li>No one knows whether a device is reachable without walking the floor</li>
+          </ul>
+        </dd>
+        <dt>Solution</dt><dd>One inventory tool for every device across every rack.
+          <ul class="dd-list">
+            <li>Rack and device list with alternating rows for easy reading</li>
+            <li>Inline editing — fill a missing field without leaving the row</li>
+            <li>Simulated periodic ping with up / degraded / down status and latency</li>
+            <li>Per-rack contact (name, email, mobile) and a lab-level contact</li>
+            <li>One-click export to Excel with a Rack Contacts tab included</li>
+            <li>Email form that opens your mail app with the report subject pre-filled</li>
+          </ul>
+        </dd>
+        <dt>How it works</dt><dd>
+          <ul class="dd-list">
+            <li>3 simulated racks, 7 devices across Cisco, Palo Alto, Dell, HPE, Juniper and Aruba</li>
+            <li>Ping status refreshes automatically every 30 seconds</li>
+            <li>Every action and error is written to an activity log</li>
+            <li>Built to grow: the data model and API routes are structured for future features</li>
+          </ul>
+        </dd>
+        <dt>Result</dt><dd>Live on Vercel with a Neon PostgreSQL database. First deployed December 8, 2026.</dd>
+        <dt>Built with</dt><dd>
+          <ul class="dd-list">
+            <li><b>Kiro CLI</b> — an open-source, AWS-backed agentic coding tool. Free to use. Runs locally in your terminal and coordinates AI models on your behalf. <a href="https://kiro.dev" target="_blank" rel="noopener">kiro.dev ↗</a></li>
+            <li><b>Model:</b> Auto (server-selected). Kiro routes each request to the best available model. This project was built using Claude models (Anthropic) via Kiro's Auto routing. No RAG — Kiro reads your local codebase directly as context.</li>
+            <li><b>Amazon Ergo-1.0</b> is AWS's own open-weight model (1.1T parameters, MoE architecture, 1M context window), purpose-built for coding and agentic workflows. It is available in Kiro today — switch to it in Kiro CLI by running <code>/model</code> and selecting Amazon Ergo. A future version of this project could run entirely on AWS-native models.</li>
+            <li><b>Stack:</b> Next.js · TypeScript · Tailwind CSS · Neon PostgreSQL (serverless) · xlsx for Excel export · Vercel</li>
+            <li><b>All device data is simulated.</b> No real network devices or IP addresses.</li>
+          </ul>
+        </dd>
+      </dl>
+      <p class="note">Portfolio concept. All racks, devices and contacts are fictional. Built entirely with Kiro CLI — no manual code written.</p>
+      </details>
+    </article>
+
+    <article class="card" aria-labelledby="p0">
+      <div class="card-top"><span class="badge proto">Prototype</span><span class="when">Concept</span></div>
+      <h2 id="p0">VPN Outage to Resolution</h2>
+      <div class="carousel" data-carousel aria-roledescription="carousel" aria-label="Screenshots">
+        <div class="track" tabindex="0">
+          <figure class="slide"><a href="/vpn-outage/"><img src="/news/img/c/vpn-1.jpg" alt="Pick the agent&#x27;s confidence, then watch the Monday outage play out" loading="lazy" width="960" height="600"></a><figcaption>Pick the agent&#x27;s confidence, then watch the Monday outage play out</figcaption></figure>
+          <figure class="slide"><a href="/vpn-outage/"><img src="/news/img/c/vpn-2.jpg" alt="Network, service desk and incident lifecycle side by side" loading="lazy" width="960" height="600"></a><figcaption>Network, service desk and incident lifecycle side by side</figcaption></figure>
+        </div>
+        <button class="nav prev" type="button" aria-label="Previous screenshot">‹</button><button class="nav next" type="button" aria-label="Next screenshot">›</button>
+        <div class="dots" aria-hidden="true"></div>
+      </div>
+      <p class="decision">Fix the cause, not each ticket.</p>
+      <dl class="summary">
+        <dt>Problem</dt><dd>One failing VPN gateway can send 40+ differently worded tickets to the service desk in minutes.</dd>
+        <dt>Solution</dt><dd>AI treats the flood as one incident, fixes the cause once and keeps everyone informed.</dd>
+        <dt>Result</dt><dd>A Monday-morning outage, from first alert to closed incident, in a 1-minute demo.</dd>
+      </dl>
+      <div class="links">
+        <a class="btn primary" href="/vpn-outage/">Try the demo</a>
+      </div>
+      <details class="more">
+        <summary>More details</summary>
+      <dl>
+        <dt>Problem</dt><dd>
+          <ul class="dd-list">
+            <li>One failing VPN gateway can send 40+ tickets to the service desk in minutes</li>
+            <li>Each ticket is worded differently</li>
+            <li>Each is sorted by hand</li>
+          </ul>
+        </dd>
+        <dt>Solution</dt><dd>
+          <ul class="dd-list">
+            <li>Treat the flood as one incident</li>
+            <li>Fix the cause once</li>
+            <li>Keep everyone affected informed</li>
+          </ul>
+        </dd>
+        <dt>How it works</dt><dd>
+          <ul class="dd-list">
+            <li>AI links the tickets to one incident</li>
+            <li>It updates every employee and runs the fix</li>
+            <li>A person approves when the AI isn't sure</li>
+            <li>Shown as a clickable simulation</li>
+          </ul>
+        </dd>
+        <dt>Result</dt><dd>A Monday-morning outage, from first alert to closed incident, in a 1-minute demo.</dd>
+        <dt>Built with</dt><dd>
+          <ul class="dd-list">
+            <li><b>Claude Code</b> — Anthropic's agentic coding tool, run in the terminal.</li>
+            <li><b>Model:</b> the AI steps are simulated, so the demo runs the same way every time.</li>
+            <li><b>Stack:</b> JavaScript · Vercel</li>
+          </ul>
+        </dd>
+      </dl>
+      <p class="note">Portfolio concept. Not affiliated with any vendor. All data is invented.</p>
+      </details>
+    </article>
+
+    <div class="group-head"><h2>Ventures</h2><p>Real customers, real decisions: grow, pivot or stop.</p></div>
 
     <article class="card" aria-labelledby="p2">
       <div class="card-top"><span class="badge pivot">Pivot</span><span class="when">Sivan Cooks · 2026</span></div>
@@ -969,7 +965,6 @@ try { var v = new URLSearchParams(location.search).get('view');
         <dt>Solution</dt><dd>Drop the marketplace. Offer a free calculator that shows whether selling food is worth it in your state, before you buy permits.</dd>
         <dt>Result</dt><dd>Live and free. No signup.</dd>
       </dl>
-      <p class="built"><b>Built with:</b> Claude Code · Claude Haiku 4.5 and Opus 4.8 · Next.js · Supabase · Vercel</p>
       <div class="links">
         <a class="btn primary" href="https://cookmatch-flame.vercel.app/plan">Plan a gig ↗</a>
       </div>
@@ -994,8 +989,8 @@ try { var v = new URLSearchParams(location.search).get('view');
         <dt>Built with</dt><dd>
           <ul class="dd-list">
             <li><b>Claude Code</b> — Anthropic's agentic coding tool, run in the terminal.</li>
-            <li><b>Models:</b> Claude Haiku 4.5 for the first check, Claude Opus 4.8 for the second check on unsure cases (Anthropic)</li>
-            <li><b>Stack:</b> Next.js 16 · TypeScript · Supabase (PostgreSQL) · Vercel</li>
+            <li><b>Models:</b> a fast Claude model for the first check, a stronger Claude model for the second check on unsure cases (Anthropic)</li>
+            <li><b>Stack:</b> Next.js · TypeScript · Supabase (PostgreSQL) · Vercel</li>
           </ul>
         </dd>
       </dl>
@@ -1024,7 +1019,6 @@ try { var v = new URLSearchParams(location.search).get('view');
         <dt>Solution</dt><dd>Stay small on purpose and hand operations to family, using Sivan Ops, an operations tool built in one day for under $10.</dd>
         <dt>Result</dt><dd>Stable and growing under family operators.</dd>
       </dl>
-      <p class="built"><b>Built with:</b> Claude Code · Next.js · Supabase · Vercel</p>
       <div class="links">
         <a class="btn" href="https://sivanspices.com">Visit Sivan Spices ↗</a>
         <a class="btn" href="https://cookmatch-flame.vercel.app/vision">Goal &amp; vision ↗</a>
@@ -1052,7 +1046,7 @@ try { var v = new URLSearchParams(location.search).get('view');
           <ul class="dd-list">
             <li><b>Claude Code</b> — Anthropic's agentic coding tool, run in the terminal.</li>
             <li><b>Model:</b> none. Sivan Ops is a plain operations tool.</li>
-            <li><b>Stack:</b> Next.js 16 · TypeScript · Supabase (PostgreSQL) · Resend email · PDF invoices · Vercel</li>
+            <li><b>Stack:</b> Next.js · TypeScript · Supabase (PostgreSQL) · Resend email · PDF invoices · Vercel</li>
           </ul>
         </dd>
       </dl>
@@ -1074,7 +1068,6 @@ try { var v = new URLSearchParams(location.search).get('view');
         <dt>Solution</dt><dd>Growth needed a dedicated local lead, so stop the pilot instead of forcing it.</dd>
         <dt>Result</dt><dd>Pilot wound down after 6 closed deals.</dd>
       </dl>
-      <p class="built"><b>Built with:</b> Figma, then Claude Code · Next.js · Neon · Vercel</p>
       <div class="links">
         <a class="btn" href="https://sivanproperties.vercel.app/listings/cmtrx1zpz000004jzcdpgeugl">See a sample listing ↗</a>
       </div>
@@ -1100,7 +1093,7 @@ try { var v = new URLSearchParams(location.search).get('view');
         <dt>Built with</dt><dd>
           <ul class="dd-list">
             <li><b>Figma</b> for the first prototype, then <b>Claude Code</b> for the rebuild</li>
-            <li><b>Stack:</b> Next.js 16 · TypeScript · Prisma · Neon PostgreSQL · NextAuth sign-in · Vercel Blob for photos · Vercel</li>
+            <li><b>Stack:</b> Next.js · TypeScript · Prisma · Neon PostgreSQL · NextAuth sign-in · Vercel Blob for photos · Vercel</li>
           </ul>
         </dd>
       </dl>
